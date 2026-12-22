@@ -40,6 +40,18 @@ for (const kind of KINDS) {
   });
 }
 
+test('a lens looks the same in the image as on the screen', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.openSample();
+  // The dark theme has the translucent grays that a filter on the page can get wrong.
+  await page.keyboard.press('t');
+  await expect(app.stage.locator('[data-yt-theme="dark"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Lens', exact: true }).click();
+  await page.getByRole('radio', { name: 'Five tones' }).click();
+  await page.keyboard.press('Escape');
+  await expectSameAsPreview(page, await app.openExport('Feed'));
+});
+
 test('format, size and page length are choices', async ({ page, app }) => {
   await app.openSample();
   const dialog = await app.openExport('Feed');

@@ -20,7 +20,14 @@
 }
 
 .content {
+  display: flex;
   position: relative;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.page {
+  flex: 1;
 }
 
 .topBar {

@@ -5,6 +5,7 @@ import { cardWidth, desktopFrame, searchLayout, watchLayout } from './layout';
 import { ChannelRow, FeedVideo } from './mobile/pages';
 import './theme.css';
 import { Thumb } from './shared/parts';
+import s from './shared/shared.module.css';
 import type { FeedItem } from './types';
 
 interface VideoCardProps {
@@ -63,9 +64,11 @@ export function VideoCard({
       className="yt"
       data-yt-theme={theme}
       data-yt-device={device}
-      style={{ width: cardWidth(surface, device, viewport) + padding * 2, padding }}
+      style={{ width: cardWidth(surface, device, viewport) + padding * 2 }}
     >
-      <ul style={{ filter }}>{card()}</ul>
+      <div className={s.filtered} style={{ filter, padding }}>
+        <ul>{card()}</ul>
+      </div>
     </div>
   );
 }

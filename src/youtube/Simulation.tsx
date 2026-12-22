@@ -21,7 +21,9 @@ import {
 } from './mobile/pages';
 import d from './desktop/desktop.module.css';
 import { cx, distinctChannels } from './shared/helpers';
+import s from './shared/shared.module.css';
 import type { SimulationProps } from './types';
+import { viewportHeight } from './viewports';
 
 const DESKTOP_PAGES = {
   home: HomePage,
@@ -63,7 +65,11 @@ function DesktopSimulation({ overlay, filter, ...props }: RootProps) {
       data-yt-device="desktop"
       style={{ width: frame.page }}
     >
-      <div style={{ filter }}>
+      {/* Even a page with few videos fills the window. */}
+      <div
+        className={s.filtered}
+        style={{ filter, minHeight: viewportHeight('desktop', props.viewport) }}
+      >
         <Masthead
           query={props.surface === 'search' ? props.searchQuery : undefined}
           channel={props.channel}
@@ -96,7 +102,7 @@ function MobileSimulation({ overlay, filter, screenHeight, ...props }: RootProps
       data-yt-device="mobile"
       style={{ width: props.viewport, height: screenHeight }}
     >
-      <div style={{ filter }}>
+      <div className={s.filtered} style={{ filter }}>
         <TopBar {...props} />
       </div>
       <div
@@ -105,13 +111,13 @@ function MobileSimulation({ overlay, filter, screenHeight, ...props }: RootProps
         {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': 'Simulated phone screen' } : {})}
       >
         <div className={m.content}>
-          <div style={{ filter }}>
+          <div className={cx(s.filtered, m.page)} style={{ filter }}>
             <Page {...props} />
           </div>
           {overlay}
         </div>
       </div>
-      <div style={{ filter }}>
+      <div className={s.filtered} style={{ filter }}>
         <BottomBar />
       </div>
     </div>

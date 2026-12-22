@@ -1,3 +1,11 @@
+/*
+ * Everything a lens changes. YouTube uses translucent grays, which a filter sees as plain black or
+ * white with nothing behind them, so the page background is repeated below them.
+ */
+.filtered {
+  background: var(--yt-bg);
+}
+
 .thumb {
   position: relative;
   width: 100%;
