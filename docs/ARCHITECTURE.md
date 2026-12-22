@@ -54,7 +54,7 @@ project.
 | `src/samples`  | Fictional videos, channels and artwork                                                      |
 | `src/app`      | Root component, hash router, notices, error boundary, page titles, links                    |
 | `e2e`          | Playwright tests. See [TESTING.md](TESTING.md)                                              |
-| `scripts`      | Generators for the sample artwork and the brand files                                       |
+| `scripts`      | Generators for the sample artwork, the brand files and the screenshots in the documents     |
 
 ESLint enforces two borders. `src/core` may not import React, state or UI. `src/youtube` may not import
 anything from the shell, so FeedLens styles cannot leak into a simulated page.
@@ -87,6 +87,10 @@ preferences, the lens, the addresses of loaded images, and notices. Which panels
 `edit(label, recipe, mergeKey)` is the only way to change a document. It keeps the previous document as an
 undo step, up to 100. Documents share the parts that did not change, so a step costs little. Quick edits with
 the same merge key, such as typing in one field, become one step.
+
+Preparing a large image takes seconds, long enough to open another project. Actions that wait before they edit
+therefore run inside `holdProject()`, and `openProject()` lets them finish first. Without that, a thumbnail would land
+in whichever project is open by then. A notice explains a wait that people can notice.
 
 ## Storage
 
