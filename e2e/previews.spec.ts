@@ -232,7 +232,8 @@ test('views and age are never torn apart on the channel page of a phone', async 
   const [first = NaN] = await linesOf('2.8M views');
   const age = await linesOf('4 months ago');
   expect(age).toHaveLength(1);
-  expect(Math.abs((age[0] ?? NaN) - first - 19)).toBeLessThan(1);
+  // Measured in Chromium. Other browsers round the height of letters and get up to a pixel less.
+  expect(Math.abs((age[0] ?? NaN) - first - 19)).toBeLessThan(1.5);
 });
 
 test('width presets and custom widths stay within what makes sense', async ({ page, app }) => {

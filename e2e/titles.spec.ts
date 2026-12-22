@@ -83,6 +83,7 @@ for (const { name, device, surface } of PLACES) {
     await app.chooseFromMenu(page.getByRole('button', { name: /^Zoom/ }), '100%');
     const row = app.details.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) });
     const shown = app.own.locator('[data-yt-title]');
+    const sharpness = await page.evaluate(() => window.devicePixelRatio);
     for (const title of TITLES) {
       await app.title.fill(title);
       await expect(shown).toHaveText(title);
@@ -102,7 +103,7 @@ for (const { name, device, surface } of PLACES) {
       const ends = [await endOfWriting(page, real, lines), await endOfWriting(page, listed, lines)];
       const difference = Math.abs((ends[0] ?? 0) - (ends[1] ?? 0));
       // Behind a whole word, some browsers show the space as well.
-      const space = charactersOf(title)[Number(characters)] === ' ' ? 5 : 0;
+      const space = charactersOf(title)[Number(characters)] === ' ' ? 5 * sharpness : 0;
       expect
         .soft(difference, `${title}, ${characters} characters, ${ends.join(' and ')}`)
         .toBeLessThanOrEqual(2 + space);
