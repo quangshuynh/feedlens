@@ -10,15 +10,21 @@ export interface Candidate {
 
 export const MAX_COMBINATIONS = 24;
 
-/** Keeps the first variation for each distinct value, so repeats are compared only once. */
+type Distinct = Variation & { names: string };
+
+/**
+ * The first variation for each distinct value, so repeats are compared only once. `names` lists
+ * everyone who shares the value.
+ */
 function distinctBy(variations: readonly Variation[], key: (item: Variation) => string) {
-  const seen = new Set<string>();
-  return variations.filter((variation) => {
+  const found = new Map<string, Distinct>();
+  for (const variation of variations) {
     const value = key(variation);
-    if (seen.has(value)) return false;
-    seen.add(value);
-    return true;
-  });
+    const first = found.get(value);
+    if (first) first.names += `, ${variation.name}`;
+    else found.set(value, { ...variation, names: variation.name });
+  }
+  return [...found.values()];
 }
 
 const thumbnailKey = (variation: Variation) => variation.thumbnail?.ref ?? '';
@@ -46,16 +52,16 @@ export function buildCandidates(
         thumbnail,
       }));
     case 'thumbnails':
-      return distinctBy(variations, thumbnailKey).map(({ id, name, thumbnail }) => ({
+      return distinctBy(variations, thumbnailKey).map(({ id, names, thumbnail }) => ({
         id: `thumbnail-${id}`,
-        label: name,
+        label: names,
         title: shared.title,
         thumbnail,
       }));
     case 'titles':
-      return distinctBy(variations, titleKey).map(({ id, name, title }) => ({
+      return distinctBy(variations, titleKey).map(({ id, names, title }) => ({
         id: `title-${id}`,
-        label: name,
+        label: names,
         title,
         thumbnail: shared.thumbnail,
       }));
@@ -73,4 +79,26 @@ export function buildCandidates(
         .slice(0, MAX_COMBINATIONS);
     }
   }
+}
+
+/** Says why several variations lead to fewer pictures than expected, if they do. */
+export function comparisonNote(
+  variations: readonly Variation[],
+  compareBy: CompareBy,
+): string | null {
+  if (variations.length < 2) return null;
+  const thumbnails = distinctBy(variations, thumbnailKey).length;
+  const titles = distinctBy(variations, titleKey).length;
+  const combinations = thumbnails * titles;
+  if (compareBy === 'thumbnails' && thumbnails === 1) {
+    return 'All variations use the same thumbnail.';
+  }
+  if (compareBy === 'titles' && titles === 1) return 'All variations have the same title.';
+  if (compareBy === 'combinations' && combinations === 1) {
+    return 'All variations have the same thumbnail and title.';
+  }
+  if (compareBy === 'combinations' && combinations > MAX_COMBINATIONS) {
+    return `Showing the first ${MAX_COMBINATIONS} of ${combinations} combinations.`;
+  }
+  return null;
 }

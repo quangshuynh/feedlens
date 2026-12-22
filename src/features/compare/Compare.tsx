@@ -2,7 +2,7 @@ import { Copy, Plus } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { hrefTo } from '@/app/router';
-import { buildCandidates, comparedIn, type Candidate } from '@/core/candidates';
+import { buildCandidates, comparedIn, comparisonNote, type Candidate } from '@/core/candidates';
 import type { Project } from '@/core/types';
 import { addThumbnails, copyVariation, keepAsVariation, showVariation } from '@/state/actions';
 import { setLab } from '@/state/studio';
@@ -56,6 +56,7 @@ export function Compare({ project }: { project: Project }) {
   const testButton = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const compareBy = comparedIn(lab);
+  const note = comparisonNote(doc.variations, compareBy);
   const candidates = useMemo(
     () => buildCandidates(doc.variations, compareBy, lab.sharedVariationId),
     [doc.variations, compareBy, lab.sharedVariationId],
@@ -156,6 +157,7 @@ export function Compare({ project }: { project: Project }) {
           onStop={stop}
         />
       )}
+      {note && <p className={s.note}>{note}</p>}
       {doc.variations.length < 2 ? (
         <NotEnough project={project} />
       ) : View ? (

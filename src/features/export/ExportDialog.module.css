@@ -61,6 +61,11 @@
   gap: 14px;
 }
 
+.note {
+  color: var(--fl-text-2);
+  font: var(--fl-type-small);
+}
+
 .pair {
   display: flex;
   gap: 8px;

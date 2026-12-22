@@ -16,6 +16,12 @@
   scrollbar-color: var(--fl-stage-line) transparent;
 }
 
+.note {
+  flex: none;
+  padding: 16px 28px 0;
+  color: var(--fl-stage-text-2);
+}
+
 .label {
   display: flex;
   align-items: center;
@@ -91,6 +97,10 @@
 }
 
 @media (max-width: 759px) {
+  .note {
+    padding: 12px 12px 0;
+  }
+
   .canvas {
     padding: 12px 12px 28px;
   }

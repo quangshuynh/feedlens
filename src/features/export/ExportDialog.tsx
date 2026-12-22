@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { useMemo, useState, type ReactNode } from 'react';
-import { buildCandidates, comparedIn } from '@/core/candidates';
+import { buildCandidates, comparedIn, comparisonNote } from '@/core/candidates';
 import { DEFAULT_LAB, refsInDoc } from '@/core/project';
 import { toFileName } from '@/core/text';
 import type { Project } from '@/core/types';
@@ -126,6 +126,7 @@ function ExportForm({ project: current, compare }: ExportProps) {
   const { variations } = project.doc;
   const compareBy = comparedIn(project.lab);
   const candidates = buildCandidates(variations, compareBy, project.lab.sharedVariationId);
+  const note = comparisonNote(variations, compareBy);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [image, setImage] = useState<HTMLDivElement | null>(null);
   const room = useElementSize(stage);
@@ -195,6 +196,7 @@ function ExportForm({ project: current, compare }: ExportProps) {
   );
   const canCopy = 'ClipboardItem' in window && 'write' in (navigator.clipboard ?? {});
   const comparing = kind === 'comparison' || kind === 'sheet';
+  const missingPair = comparing && candidates.length < 2;
   const size = imageSize(natural.width, natural.height, Number(scale));
 
   return (
@@ -248,6 +250,7 @@ function ExportForm({ project: current, compare }: ExportProps) {
                 />
               </>
             )}
+            {comparing && !missingPair && note && <p className={s.note}>{note}</p>}
             {isLensActive(currentLens) && (
               <Switch
                 label="Keep the current lens"
@@ -265,10 +268,14 @@ function ExportForm({ project: current, compare }: ExportProps) {
       <div ref={setStage} className={s.stage}>
         {kind === 'project' ? (
           <ProjectFileInfo project={project} />
-        ) : comparing && candidates.length < 2 ? (
+        ) : missingPair ? (
           <div className={s.info}>
-            <h3>There is only one variation</h3>
-            <p>Add another thumbnail or title first, then compare them here.</p>
+            <h3>{note ? 'There is nothing to compare' : 'There is only one variation'}</h3>
+            <p>
+              {note
+                ? `${note} Compare something else, or add a different one first.`
+                : 'Add another thumbnail or title first, then compare them here.'}
+            </p>
           </div>
         ) : (
           room.width > 0 && (
@@ -283,7 +290,7 @@ function ExportForm({ project: current, compare }: ExportProps) {
         )}
       </div>
       <footer className={s.foot}>
-        {kind !== 'project' && natural.width > 0 && (
+        {kind !== 'project' && !missingPair && natural.width > 0 && (
           <p>
             {size.width} × {size.height} pixels
             {size.reduced && ', the most this browser can draw'}
@@ -301,14 +308,18 @@ function ExportForm({ project: current, compare }: ExportProps) {
         ) : (
           <>
             {canCopy && (
-              <Button icon={<Copy size={16} />} disabled={busy} onClick={() => void copy()}>
+              <Button
+                icon={<Copy size={16} />}
+                disabled={busy || missingPair}
+                onClick={() => void copy()}
+              >
                 Copy image
               </Button>
             )}
             <Button
               variant="primary"
               icon={<Download size={16} />}
-              disabled={busy}
+              disabled={busy || missingPair}
               onClick={() => void download()}
             >
               Download {format === 'image/png' ? 'PNG' : 'JPEG'}

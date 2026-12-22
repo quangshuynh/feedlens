@@ -19,6 +19,35 @@ test('one variation is not enough, and the page helps to add another', async ({ 
   await expect(page.getByRole('heading', { name: 'B', exact: true })).toBeVisible();
 });
 
+test('variations that share a thumbnail are compared once, and a note says so', async ({
+  page,
+  app,
+}) => {
+  await app.startProject();
+  await app.addThumbnails(thumbnail('one'));
+  await app.chooseFromMenu(
+    app.strip.getByRole('button', { name: 'Options for variation A' }),
+    'Duplicate',
+  );
+  await openLab(page);
+  const settings = page.getByRole('group', { name: 'Comparison settings' });
+  await expect(page.locator('main [data-yt-theme]')).toHaveCount(2);
+  await app.chooseFromMenu(settings.getByRole('button', { name: 'Variations' }), 'Thumbnails');
+  await expect(page.locator('main [data-yt-theme]')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'A, B' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('All variations use the same thumbnail.');
+
+  // The same goes for an image of the comparison.
+  const dialog = await app.openExport('Video card');
+  await expect(dialog.getByText(/ pixels$/)).toBeVisible();
+  await dialog.getByRole('radio', { name: /^Side by side/ }).click();
+  await expect(dialog.getByRole('heading', { name: 'There is nothing to compare' })).toBeVisible();
+  await expect(dialog).toContainText('All variations use the same thumbnail.');
+  await expect(dialog.getByText(/ pixels$/)).toBeHidden();
+  await expect(dialog.getByRole('button', { name: 'Copy image' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeDisabled();
+});
+
 test.describe('with three variations', () => {
   test.beforeEach(async ({ page, app }) => {
     await app.openSample();
