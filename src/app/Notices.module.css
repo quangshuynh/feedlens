@@ -1,0 +1,80 @@
+.notices {
+  position: fixed;
+  z-index: 60;
+  bottom: 24px;
+  left: 50%;
+  display: grid;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  max-width: min(560px, 100%);
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--fl-line-strong);
+  border-radius: var(--fl-radius-large);
+  background: var(--fl-float);
+  box-shadow: var(--fl-shadow);
+  gap: 8px;
+  pointer-events: auto;
+  animation: rise var(--fl-smooth) var(--fl-ease);
+}
+
+.notice p {
+  flex: 1;
+  padding: 3px 0;
+}
+
+.error svg:first-child {
+  color: var(--fl-danger-text);
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Stays clear of the filmstrip and the tab bar. */
+:global(body):has([data-strip]) .notices {
+  bottom: 148px;
+}
+
+@media (max-width: 759px) {
+  .notices {
+    bottom: 72px;
+  }
+
+  :global(body):has([data-strip]) .notices {
+    bottom: 190px;
+  }
+}
+
+/* An open dialog covers both, and keeps its buttons at the bottom. */
+:global(body):has([data-dialog]) .notices {
+  bottom: 20px;
+}
+
+@media (max-width: 759px), (max-height: 760px) {
+  :global(body):has([data-dialog]) .notices {
+    top: 12px;
+    bottom: auto;
+  }
+}
