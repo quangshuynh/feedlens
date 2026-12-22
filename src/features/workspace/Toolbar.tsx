@@ -19,6 +19,7 @@ import { Button, IconButton } from '@/ui/Button';
 import { Field, ParsedInput } from '@/ui/Field';
 import { Menu, MenuChoices } from '@/ui/Menu';
 import { Popover } from '@/ui/Popover';
+import { ScrollRow } from '@/ui/ScrollRow';
 import { Segmented } from '@/ui/Segmented';
 import { DESKTOP_WIDTH, MOBILE_WIDTH } from '@/youtube/layout';
 import { VIEWPORT_PRESETS } from '@/youtube/viewports';
@@ -27,6 +28,7 @@ import { LENSES } from '../lens/lenses';
 import { setSession, useSession, ZOOM_STEPS } from './session';
 import { SURFACES, surfaceOf } from './surfaces';
 import s from './Toolbar.module.css';
+import { useLayoutSize } from './useLayoutSize';
 
 export function SurfaceMenu({ project }: { project: Project }) {
   const current = surfaceOf(project.view.surface);
@@ -205,30 +207,53 @@ function ZoomMenu() {
 }
 
 export function Toolbar({ project }: { project: Project }) {
+  const narrow = useLayoutSize() === 'narrow';
   const { showMarker } = project.view;
+  const shuffle = (
+    <IconButton
+      label="Try another position"
+      shortcut="r"
+      icon={<Dices size={17} />}
+      onClick={shuffleOwnSlot}
+    />
+  );
+  const marker = (
+    <IconButton
+      label="Mark your video"
+      shortcut="m"
+      icon={<ScanEye size={17} />}
+      pressed={showMarker}
+      onClick={() => setView({ showMarker: !showMarker })}
+    />
+  );
   return (
     <div className={s.toolbar} role="group" aria-label="Preview settings">
-      <SurfaceMenu project={project} />
-      <span className={s.divider} />
-      <DeviceSwitch project={project} />
-      <WidthControl project={project} />
-      <PageThemeSwitch project={project} />
-      <span className={s.spacer} />
-      <IconButton
-        label="Try another position"
-        shortcut="r"
-        icon={<Dices size={17} />}
-        onClick={shuffleOwnSlot}
-      />
-      <IconButton
-        label="Mark your video"
-        shortcut="m"
-        icon={<ScanEye size={17} />}
-        pressed={showMarker}
-        onClick={() => setView({ showMarker: !showMarker })}
-      />
-      <LensMenu />
-      <ZoomMenu />
+      <ScrollRow className={s.row}>
+        <SurfaceMenu project={project} />
+        {narrow ? (
+          // The row scrolls on a phone, so what people need most comes first. Pages always fit there.
+          <>
+            <DeviceSwitch project={project} />
+            <PageThemeSwitch project={project} />
+            <LensMenu />
+            {marker}
+            {shuffle}
+            <WidthControl project={project} />
+          </>
+        ) : (
+          <>
+            <span className={s.divider} />
+            <DeviceSwitch project={project} />
+            <WidthControl project={project} />
+            <PageThemeSwitch project={project} />
+            <span className={s.spacer} />
+            {shuffle}
+            {marker}
+            <LensMenu />
+            <ZoomMenu />
+          </>
+        )}
+      </ScrollRow>
     </div>
   );
 }

@@ -81,6 +81,22 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
   });
 
+  test('the tools people need most are in view without scrolling', async ({ page, app }) => {
+    await app.openSample();
+    const tools = page.getByRole('group', { name: 'Preview settings' });
+    for (const control of [
+      tools.getByRole('button', { name: 'Home' }),
+      tools.getByRole('radiogroup', { name: 'Device' }),
+      tools.getByRole('radiogroup', { name: 'YouTube theme' }),
+      tools.getByRole('button', { name: 'Lens' }),
+    ]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+    const width = tools.getByRole('button', { name: /^Window width/ });
+    await width.scrollIntoViewIfNeeded();
+    await expect(width).toBeInViewport({ ratio: 1 });
+  });
+
   test('controls are large enough to tap', async ({ page, app }) => {
     await app.openSample();
     const tabs = page.getByRole('navigation', { name: 'Workspace' });
@@ -115,17 +131,6 @@ test.describe('on a phone', () => {
   });
 });
 
-test('on a tablet the feed list opens over the preview', async ({ page, app }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await app.openSample();
-  await expect(app.feed).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show feed list' }).click();
-  await expect(app.feed).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Close feed list' })
-    .click({ position: { x: 600, y: 300 } });
-  await expect(app.feed).toHaveCount(0);
-});
 test('on an upright tablet the details lie below a preview of full width', async ({
   page,
   app,
@@ -145,3 +150,14 @@ test('on an upright tablet the details lie below a preview of full width', async
   expect(taller?.height).toBeGreaterThan((stage?.height ?? 0) + 200);
 });
 
+test('on a tablet the feed list opens over the preview', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await app.openSample();
+  await expect(app.feed).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show feed list' }).click();
+  await expect(app.feed).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Close feed list' })
+    .click({ position: { x: 600, y: 300 } });
+  await expect(app.feed).toHaveCount(0);
+});

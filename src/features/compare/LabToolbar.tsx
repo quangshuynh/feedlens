@@ -3,6 +3,7 @@ import type { CompareBy, LabView, Project } from '@/core/types';
 import { setLab } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
 import { Menu, MenuChoices, MenuLabel, MenuSeparator, type MenuChoice } from '@/ui/Menu';
+import { ScrollRow } from '@/ui/ScrollRow';
 import { Segmented, type SegmentedOption } from '@/ui/Segmented';
 import {
   DeviceSwitch,
@@ -11,6 +12,7 @@ import {
   SurfaceMenu,
   WidthControl,
 } from '../workspace/Toolbar';
+import { useLayoutSize } from '../workspace/useLayoutSize';
 import s from './LabToolbar.module.css';
 
 const VIEWS: readonly SegmentedOption<LabView>[] = [
@@ -80,8 +82,9 @@ interface LabToolbarProps {
 export function LabToolbar({ project, blind, canTest, onBlindTest }: LabToolbarProps) {
   const { view, showThumbnails, showTitles } = project.lab;
   const showsPage = view !== 'titles' && view !== 'sizes';
-  return (
-    <div className={s.toolbar} role="group" aria-label="Comparison settings">
+  const narrow = useLayoutSize() === 'narrow';
+  const groups = (
+    <>
       <div className={s.group}>
         <Segmented
           label="View"
@@ -125,6 +128,11 @@ export function LabToolbar({ project, blind, canTest, onBlindTest }: LabToolbarP
           Blind test
         </Button>
       </div>
+    </>
+  );
+  return (
+    <div className={s.toolbar} role="group" aria-label="Comparison settings">
+      {narrow ? <ScrollRow className={s.row}>{groups}</ScrollRow> : groups}
     </div>
   );
 }
