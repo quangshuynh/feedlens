@@ -1,0 +1,32 @@
+name: Suggest a feature
+description: An idea that would make FeedLens more useful
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/quangshuynh/feedlens/blob/main/docs/ROADMAP.md) lists ideas that are already known and what is not planned.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, for example the decision you want to make about a thumbnail.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: Describe your idea if you have one. A sketch is welcome.
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: FeedLens has a few limits it wants to keep
+      description: Ideas that need one of these can still be discussed. Check what applies.
+      options:
+        - label: It needs a server or an account
+        - label: It needs to change YouTube's own pages

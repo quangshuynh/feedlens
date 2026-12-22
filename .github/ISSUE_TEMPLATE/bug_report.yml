@@ -1,0 +1,56 @@
+name: Report a problem
+description: Something does not work, looks wrong or is hard to use
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please leave out thumbnails and titles that you do not want to share yet.
+        For a security problem, follow the [security policy](https://github.com/quangshuynh/feedlens/blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Simulated YouTube page
+        - Editing thumbnails, titles or details
+        - Feed list, collections or import
+        - Compare
+        - Lenses or contrast
+        - Export or copy
+        - Projects or storage
+        - Website, guide or documentation
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: Also say what you expected instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      placeholder: |
+        1. Open the sample project
+        2. Choose Search results
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 142 on Windows 11, or Safari on an iPhone 15
+    validations:
+      required: true
+  - type: textarea
+    id: youtube
+    attributes:
+      label: If a simulated page is wrong, how does YouTube look for you?
+      description: >-
+        YouTube differs between accounts, countries and experiments. A screenshot, the width of your
+        window and whether you were signed in make it possible to measure the difference.
