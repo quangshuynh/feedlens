@@ -11,10 +11,14 @@
     <meta name="color-scheme" content="dark light" />
     <script>
       // Applied before first paint so the workspace never flashes the wrong theme.
+      var theme;
       try {
-        var saved = JSON.parse(localStorage.getItem('feedlens:preferences') || '{}').theme;
-        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        theme = JSON.parse(localStorage.getItem('feedlens:preferences') || '{}').theme;
       } catch (_) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
     </script>
   </head>
   <body>

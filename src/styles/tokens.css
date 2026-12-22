@@ -1,0 +1,139 @@
+/*
+ * FeedLens design tokens.
+ *
+ * The workspace is a proofing desk. Every surface is a true grey (red = green = blue), so nothing
+ * around a thumbnail tints how its colours look. The stage is a middle grey, lighter than the
+ * panels, for two reasons: attention goes to the work, and both of YouTube's themes stay visible
+ * as separate sheets on it. Amber is the only hue, and it only ever means "yours" or "selected".
+ *
+ * src/styles/tokens.test.ts checks the greys for neutrality and the text colours for contrast.
+ */
+:root {
+  /* Type: one family. The width axis gives compact controls without shrinking the text. */
+  --fl-font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fl-type-caption: 450 11px/16px var(--fl-font);
+  --fl-type-small: 450 12px/16px var(--fl-font);
+  --fl-type-body: 450 13px/18px var(--fl-font);
+  --fl-type-strong: 600 13px/18px var(--fl-font);
+  --fl-type-reading: 420 15px/24px var(--fl-font);
+  --fl-type-title: 600 16px/22px var(--fl-font);
+  --fl-type-heading: 600 20px/26px var(--fl-font);
+  --fl-type-display: 500 clamp(32px, 4.4vw, 52px) / 1.06 var(--fl-font);
+
+  /* Space: multiples of four. */
+  --fl-space-1: 4px;
+  --fl-space-2: 8px;
+  --fl-space-3: 12px;
+  --fl-space-4: 16px;
+  --fl-space-5: 20px;
+  --fl-space-6: 24px;
+  --fl-space-8: 32px;
+
+  /* Shape: the radius grows with the size of the thing. */
+  --fl-radius-small: 4px;
+  --fl-radius: 6px;
+  --fl-radius-large: 8px;
+  --fl-radius-dialog: 10px;
+
+  --fl-control-small: 28px;
+  --fl-control: 32px;
+  --fl-control-large: 40px;
+
+  --fl-quick: 120ms;
+  --fl-smooth: 180ms;
+  --fl-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --fl-control-small: 36px;
+    --fl-control: 40px;
+    --fl-control-large: 44px;
+  }
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --fl-rail: #171717;
+  --fl-panel: #1f1f1f;
+  --fl-well: #181818;
+  --fl-raised: #363636;
+  --fl-float: #292929;
+  --fl-stage: #3d3d3d;
+
+  --fl-fill: rgb(255 255 255 / 0.08);
+  --fl-fill-strong: rgb(255 255 255 / 0.14);
+  --fl-line: #323232;
+  --fl-line-strong: #4d4d4d;
+  --fl-stage-line: #555555;
+
+  --fl-text: #efefef;
+  --fl-text-2: #b0b0b0;
+  --fl-text-3: #949494;
+  --fl-stage-text: #f2f2f2;
+  --fl-stage-text-2: #c8c8c8;
+
+  --fl-ink: #efefef;
+  --fl-ink-hover: #ffffff;
+  --fl-on-ink: #171717;
+
+  --fl-accent: #e8a33d;
+  --fl-accent-text: #f0b45c;
+  --fl-accent-fill: rgb(232 163 61 / 0.14);
+
+  --fl-danger: #d9503f;
+  --fl-danger-text: #ff9080;
+  --fl-danger-fill: rgb(217 80 63 / 0.16);
+
+  --fl-scrim: rgb(0 0 0 / 0.55);
+  --fl-shadow: 0 12px 32px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.3);
+  --fl-sheet-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 10px 30px rgb(0 0 0 / 0.22);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --fl-rail: #ebebeb;
+  --fl-panel: #f7f7f7;
+  --fl-well: #ececec;
+  --fl-raised: #ffffff;
+  --fl-float: #ffffff;
+  --fl-stage: #c9c9c9;
+
+  --fl-fill: rgb(0 0 0 / 0.06);
+  --fl-fill-strong: rgb(0 0 0 / 0.11);
+  --fl-line: #dbdbdb;
+  --fl-line-strong: #bdbdbd;
+  --fl-stage-line: #b0b0b0;
+
+  --fl-text: #1a1a1a;
+  --fl-text-2: #525252;
+  --fl-text-3: #666666;
+  --fl-stage-text: #161616;
+  --fl-stage-text-2: #434343;
+
+  --fl-ink: #1a1a1a;
+  --fl-ink-hover: #000000;
+  --fl-on-ink: #ffffff;
+
+  --fl-accent: #b36b00;
+  --fl-accent-text: #885200;
+  --fl-accent-fill: rgb(200 125 10 / 0.16);
+
+  --fl-danger: #c23a2a;
+  --fl-danger-text: #a82c1e;
+  --fl-danger-fill: rgb(194 58 42 / 0.1);
+
+  --fl-scrim: rgb(0 0 0 / 0.36);
+  --fl-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.1);
+  --fl-sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fl-quick: 0ms;
+    --fl-smooth: 0ms;
+  }
+}
