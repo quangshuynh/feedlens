@@ -19,8 +19,8 @@ for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme });
       await useStandIns(page);
       await app.openSample();
-      await page.getByRole('button', { name: 'Hide feed list' }).click();
-      await page.getByRole('button', { name: 'Hide details' }).click();
+      await page.getByRole('button', { name: 'Feed list', exact: true }).click();
+      await page.getByRole('button', { name: 'Details', exact: true }).click();
       await page.getByRole('button', { name: 'Mark your video' }).click();
       await page.getByRole('radio', { name: device }).click();
 
