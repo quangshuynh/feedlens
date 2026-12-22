@@ -108,3 +108,23 @@
   margin-top: 12px;
   gap: 8px;
 }
+
+/*
+ * In a low window, such as a phone held sideways, the parts keep their height and the main area
+ * scrolls. The stage has a rule for the same height.
+ */
+@media (max-height: 520px) {
+  .main {
+    overflow: hidden auto;
+  }
+
+  .main > * {
+    flex-shrink: 0;
+  }
+
+  .tab {
+    flex-direction: row;
+    height: 40px;
+    gap: 8px;
+  }
+}

@@ -71,3 +71,16 @@
     padding: 6px 12px;
   }
 }
+
+/* Leaves a part of what follows in view, so that there is something to scroll by. */
+@media (max-height: 520px) {
+  .wrap,
+  .stage {
+    flex: none;
+  }
+
+  .stage {
+    height: max(220px, 100dvh - 210px);
+    overscroll-behavior: auto;
+  }
+}

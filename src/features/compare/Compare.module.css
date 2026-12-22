@@ -95,3 +95,14 @@
     padding: 12px 12px 28px;
   }
 }
+
+@media (max-height: 520px) {
+  .compare {
+    overflow: hidden auto;
+  }
+
+  .canvas {
+    flex: none;
+    overflow: visible;
+  }
+}

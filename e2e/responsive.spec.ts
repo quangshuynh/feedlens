@@ -131,6 +131,44 @@ test.describe('on a phone', () => {
   });
 });
 
+for (const [about, viewport] of [
+  ['a phone held sideways', { width: 844, height: 390 }],
+  ['a laptop zoomed to 200%', { width: 683, height: 325 }],
+] as const) {
+  test(`the preview keeps a useful height on ${about}`, async ({ page, app }) => {
+    await page.setViewportSize(viewport);
+    await app.openSample();
+    const expectUsefulStage = async () => {
+      await expect(app.own.locator('[data-yt-thumb] img')).toBeVisible();
+      const { height = 0 } = (await app.stage.boundingBox()) ?? {};
+      expect(height).toBeGreaterThan(200);
+    };
+    // It starts at the top, with the tools.
+    await expect(page.getByRole('radio', { name: 'Phone' })).toBeInViewport({ ratio: 1 });
+    await expectUsefulStage();
+    // Whatever does not fit is still within reach.
+    await app.variations('B').scrollIntoViewIfNeeded();
+    await expect(app.variations('B')).toBeInViewport({ ratio: 1 });
+
+    if (viewport.width < 760) {
+      await page
+        .getByRole('navigation', { name: 'Workspace' })
+        .getByRole('button', { name: 'Edit' })
+        .click();
+    }
+    const field = app.details.getByLabel('Uploaded', { exact: true });
+    await field.scrollIntoViewIfNeeded();
+    await expect(field).toBeInViewport({ ratio: 1 });
+
+    await page.getByRole('link', { name: 'Compare' }).click();
+    await page.getByRole('radio', { name: 'Flip' }).click();
+    await expectUsefulStage();
+    const next = page.getByRole('button', { name: 'Next' });
+    await next.scrollIntoViewIfNeeded();
+    await expect(next).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test('on an upright tablet the details lie below a preview of full width', async ({
   page,
   app,

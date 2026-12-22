@@ -20,6 +20,7 @@ import { IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
 import { Menu, MenuItem, MenuSeparator } from '@/ui/Menu';
 import { RenameField } from '@/ui/RenameField';
+import { revealInList } from '@/ui/reveal';
 import s from './Filmstrip.module.css';
 import { FileButton } from './ImagePicker';
 import { keyboardMove, sortStyle, useSortSensors } from './sorting';
@@ -47,7 +48,7 @@ function Frame({ variation, index, count, active, url }: FrameProps) {
   const title = variation.title.trim() || 'No title yet';
 
   useEffect(() => {
-    if (active) item.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (active) revealInList(item.current);
   }, [active]);
 
   return (
