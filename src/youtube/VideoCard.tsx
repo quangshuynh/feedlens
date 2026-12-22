@@ -1,0 +1,67 @@
+import type { Device, Surface, YouTubeTheme } from '@/core/types';
+import { GridItem } from './desktop/Grid';
+import { RelatedItem, SearchResult } from './desktop/pages';
+import { cardWidth, desktopFrame, searchLayout, watchLayout } from './layout';
+import { ChannelRow, FeedVideo } from './mobile/pages';
+import './theme.css';
+import type { FeedItem } from './types';
+
+interface VideoCardProps {
+  item: FeedItem;
+  surface: Surface;
+  device: Device;
+  theme: YouTubeTheme;
+  viewport: number;
+  hideTitles?: boolean;
+  hideThumbnails?: boolean;
+  filter?: string;
+}
+
+/** A single video, exactly as it appears inside the full page. */
+export function VideoCard({
+  item,
+  surface,
+  device,
+  theme,
+  viewport,
+  hideTitles,
+  hideThumbnails,
+  filter,
+}: VideoCardProps) {
+  const hidden = { hideTitles, hideThumbnails };
+  const card = () => {
+    if (device === 'mobile') {
+      return surface === 'channel' ? (
+        <ChannelRow item={item} {...hidden} />
+      ) : (
+        <FeedVideo item={item} {...hidden} />
+      );
+    }
+    switch (surface) {
+      case 'search': {
+        const { thumbnailWidth } = searchLayout(desktopFrame(viewport));
+        return <SearchResult item={item} index={0} thumbnailWidth={thumbnailWidth} {...hidden} />;
+      }
+      case 'suggested':
+        return (
+          <RelatedItem
+            item={item}
+            share={watchLayout(desktopFrame(viewport)).thumbnailShare}
+            {...hidden}
+          />
+        );
+      default:
+        return <GridItem item={item} showChannel={surface !== 'channel'} {...hidden} />;
+    }
+  };
+  return (
+    <div
+      className="yt"
+      data-yt-theme={theme}
+      data-yt-device={device}
+      style={{ width: cardWidth(surface, device, viewport), overflow: 'visible' }}
+    >
+      <ul style={{ filter }}>{card()}</ul>
+    </div>
+  );
+}

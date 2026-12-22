@@ -92,7 +92,7 @@ const OTHER_DESCRIPTIONS = [
   'Filmed over several months. Questions and corrections are welcome in the comments.',
 ];
 
-function SearchResult({
+export function SearchResult({
   item,
   index,
   thumbnailWidth,
@@ -177,7 +177,7 @@ export function SearchPage({ frame, items, hideTitles, hideThumbnails }: PagePro
   );
 }
 
-function RelatedItem({
+export function RelatedItem({
   item,
   share,
   hideTitles,

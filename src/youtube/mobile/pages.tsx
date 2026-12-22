@@ -98,7 +98,7 @@ export function BottomBar() {
 
 type Hidden = Pick<SimulationProps, 'hideTitles' | 'hideThumbnails'>;
 
-function FeedVideo({ item, hideTitles, hideThumbnails }: Hidden & { item: FeedItem }) {
+export function FeedVideo({ item, hideTitles, hideThumbnails }: Hidden & { item: FeedItem }) {
   return (
     <li className={s.item} data-feed-id={item.id}>
       <Thumb item={item} radius={0} hidden={hideThumbnails} />
@@ -241,7 +241,7 @@ export function MobileWatch({ items, nowPlayingUrl, hideTitles, hideThumbnails }
   );
 }
 
-function ChannelRow({ item, hideTitles, hideThumbnails }: Hidden & { item: FeedItem }) {
+export function ChannelRow({ item, hideTitles, hideThumbnails }: Hidden & { item: FeedItem }) {
   return (
     <li className={s.row} data-feed-id={item.id}>
       <div className={s.rowThumb}>

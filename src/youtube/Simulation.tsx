@@ -47,9 +47,11 @@ interface RootProps extends SimulationProps {
   screenHeight?: number;
   /** Drawn above the page and scrolled with it. The simulation itself never uses this. */
   overlay?: ReactNode;
+  /** A CSS filter for the page. The overlay stays unfiltered. */
+  filter?: string;
 }
 
-function DesktopSimulation({ overlay, ...props }: RootProps) {
+function DesktopSimulation({ overlay, filter, ...props }: RootProps) {
   const frame = desktopFrame(props.viewport);
   const Page = DESKTOP_PAGES[props.surface];
   // The watch page tucks the guide away behind the menu button.
@@ -61,20 +63,22 @@ function DesktopSimulation({ overlay, ...props }: RootProps) {
       data-yt-device="desktop"
       style={{ width: frame.page }}
     >
-      <Masthead
-        query={props.surface === 'search' ? props.searchQuery : undefined}
-        channel={props.channel}
-      />
-      <div className={d.body}>
-        {guide === 240 && (
-          <Guide
-            surface={props.surface}
-            channels={props.subscriptions ?? distinctChannels(props.items)}
-          />
-        )}
-        {guide === 72 && <MiniGuide />}
-        <div className={d.main}>
-          <Page {...props} frame={frame} />
+      <div style={{ filter }}>
+        <Masthead
+          query={props.surface === 'search' ? props.searchQuery : undefined}
+          channel={props.channel}
+        />
+        <div className={d.body}>
+          {guide === 240 && (
+            <Guide
+              surface={props.surface}
+              channels={props.subscriptions ?? distinctChannels(props.items)}
+            />
+          )}
+          {guide === 72 && <MiniGuide />}
+          <div className={d.main}>
+            <Page {...props} frame={frame} />
+          </div>
         </div>
       </div>
       {overlay}
@@ -82,7 +86,7 @@ function DesktopSimulation({ overlay, ...props }: RootProps) {
   );
 }
 
-function MobileSimulation({ overlay, screenHeight, ...props }: RootProps) {
+function MobileSimulation({ overlay, filter, screenHeight, ...props }: RootProps) {
   const Page = MOBILE_PAGES[props.surface];
   const scrolls = screenHeight !== undefined;
   return (
@@ -92,18 +96,24 @@ function MobileSimulation({ overlay, screenHeight, ...props }: RootProps) {
       data-yt-device="mobile"
       style={{ width: props.viewport, height: screenHeight }}
     >
-      <TopBar {...props} />
+      <div style={{ filter }}>
+        <TopBar {...props} />
+      </div>
       <div
         className={cx(m.scroller, scrolls && m.scrolls)}
         data-yt-scroller
         {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': 'Simulated phone screen' } : {})}
       >
         <div className={m.content}>
-          <Page {...props} />
+          <div style={{ filter }}>
+            <Page {...props} />
+          </div>
           {overlay}
         </div>
       </div>
-      <BottomBar />
+      <div style={{ filter }}>
+        <BottomBar />
+      </div>
     </div>
   );
 }

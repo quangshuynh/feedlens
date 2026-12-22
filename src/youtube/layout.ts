@@ -7,6 +7,8 @@
  * docs/YOUTUBE_LAYOUT.md, and the tests check these functions against the measured values.
  */
 
+import type { Device, Surface } from '@/core/types';
+
 /** Windows shows a classic scrollbar, which takes this much from the page. */
 export const SCROLLBAR = 15;
 
@@ -104,6 +106,25 @@ export function watchLayout({ viewport, page }: DesktopFrame): WatchLayout {
   }
   const secondary = Math.max(320, 0.275 * (viewport - SCROLLBAR * 2));
   return { ...shared, columns: 2, primary: page - secondary - WATCH_MARGIN * 3, secondary };
+}
+
+/** Search results are very wide. On its own, a result only needs room for a full title. */
+const SEARCH_CARD_WIDTH = 1010;
+
+/** The width one video takes up on a surface, at the size YouTube shows it. */
+export function cardWidth(surface: Surface, device: Device, viewport: number): number {
+  if (device === 'mobile') return viewport;
+  const frame = desktopFrame(viewport);
+  switch (surface) {
+    case 'search':
+      return Math.min(SEARCH_CARD_WIDTH, searchLayout(frame).width);
+    case 'suggested':
+      return watchLayout(frame).secondary;
+    case 'channel':
+      return channelLayout(frame).grid.itemWidth;
+    default:
+      return homeGrid(frame).itemWidth;
+  }
 }
 
 /**
