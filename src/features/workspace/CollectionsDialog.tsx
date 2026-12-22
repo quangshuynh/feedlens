@@ -40,7 +40,7 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
             onClose={() => setRenaming(false)}
           />
         ) : (
-          <h4>{name}</h4>
+          <h4 dir="auto">{name}</h4>
         )}
         {collection && !renaming && (
           <span className={s.manage}>

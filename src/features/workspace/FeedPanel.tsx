@@ -97,8 +97,12 @@ function Row({ id, index, count, title, detail, url, selected }: RowProps) {
           {own && <Brackets gap={3} arm={8} weight={1.5} />}
         </span>
         <span className={s.text}>
-          <span className={s.title}>{title}</span>
-          <span className={s.detail}>{detail}</span>
+          <span className={s.title} dir="auto">
+            {title}
+          </span>
+          <span className={s.detail} dir="auto">
+            {detail}
+          </span>
         </span>
       </button>
       <Menu

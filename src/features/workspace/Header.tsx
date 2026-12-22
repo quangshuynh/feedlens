@@ -28,7 +28,7 @@ function ProjectName({ project }: { project: Project }) {
     return (
       <Tooltip label="Rename project">
         <button type="button" className={s.name} onClick={() => setDraft(project.name)}>
-          <h1>{project.name}</h1>
+          <h1 dir="auto">{project.name}</h1>
         </button>
       </Tooltip>
     );
@@ -40,6 +40,7 @@ function ProjectName({ project }: { project: Project }) {
   return (
     <input
       className={s.rename}
+      dir="auto"
       aria-label="Project name"
       value={draft}
       maxLength={120}

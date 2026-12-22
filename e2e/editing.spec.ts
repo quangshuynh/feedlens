@@ -158,6 +158,31 @@ test.describe('the title and details', () => {
     await expect(app.details.getByText(`${characters} of 100`)).toBeVisible();
   });
 
+  test('a long name in Hebrew shows its beginning in every list', async ({ page, app }) => {
+    const words = 'איך שיפצתי עדשה ישנה לגמרי בשנים עשר דולר וקיבלתי תמונות יפות יותר מאשר בחדשה';
+    /** Whether the first letter is inside the part of the element that people see. */
+    const showsBeginning = (element: Element) => {
+      const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode() as Text;
+      const range = document.createRange();
+      range.setStart(text, 0);
+      range.setEnd(text, 1);
+      const letter = range.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      return letter.left >= box.left - 1 && letter.right <= box.right + 1;
+    };
+    await app.title.fill(words);
+    await expect(app.title).toHaveCSS('direction', 'rtl');
+    expect(await app.feed.getByText(words).evaluate(showsBeginning)).toBe(true);
+
+    await page.getByRole('button', { name: 'Untitled project' }).click();
+    await page.getByLabel('Project name').fill(words);
+    await page.keyboard.press('Enter');
+    await app.saved();
+    await page.goto('#/projects');
+    const name = page.getByRole('heading', { name: words });
+    expect(await name.evaluate(showsBeginning)).toBe(true);
+  });
+
   test('shows where a long title is cut off and warns past 100 characters', async ({ app }) => {
     const long =
       'I spent an entire year restoring one forgotten camera lens and this is what it taught me about patience and glass';

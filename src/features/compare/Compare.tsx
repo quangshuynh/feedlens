@@ -97,7 +97,7 @@ export function Compare({ project }: { project: Project }) {
     if (hidden) {
       return (
         <div className={s.label}>
-          <h2>{candidate.label}</h2>
+          <h2 dir="auto">{candidate.label}</h2>
           <Button size="small" onClick={() => pick(ordered[index])}>
             I would click this
           </Button>
@@ -106,7 +106,7 @@ export function Compare({ project }: { project: Project }) {
     }
     return (
       <div className={s.label}>
-        <h2>{candidate.label}</h2>
+        <h2 dir="auto">{candidate.label}</h2>
         {compareBy === 'variations' ? (
           <ButtonLink
             size="small"

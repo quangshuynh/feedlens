@@ -45,7 +45,7 @@ export function BlindBar({ test, candidates, onReveal, onRestart, onStop }: Blin
         <ul>
           {results.map(({ id, label, count }) => (
             <li key={id}>
-              <strong>{label}</strong>
+              <strong dir="auto">{label}</strong>
               <span className={s.track}>
                 <span style={{ width: `${(count / rounds) * 100}%` }} />
               </span>

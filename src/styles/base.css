@@ -38,6 +38,11 @@ body {
   list-style: none;
 }
 
+/* Names in Hebrew or Arabic are read and shortened in their own direction, but line up with others. */
+:where([dir='auto']:not(input, textarea)) {
+  text-align: left;
+}
+
 :where(h1, h2, h3, h4) {
   font: var(--fl-type-strong);
 }

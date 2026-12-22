@@ -31,7 +31,7 @@ export function TitleFits({ title, desktopWidth, mobileWidth }: TitleFitsProps) 
             </span>
           </span>
           {!whole && (
-            <span className={s.text}>
+            <span className={s.text} dir="auto">
               {visible}
               <span className={s.lost}>{trimmed.slice(visible.length)}</span>
             </span>

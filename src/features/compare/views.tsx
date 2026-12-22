@@ -288,7 +288,7 @@ export function TitlesView({ project, candidates }: ViewProps) {
       {candidates.map(({ id, label, title }) => (
         <li key={id}>
           <p className={s.titleLabel}>{label}</p>
-          <h2>{title.trim() || 'No title yet'}</h2>
+          <h2 dir="auto">{title.trim() || 'No title yet'}</h2>
           <TitleFits title={title} desktopWidth={desktopWidth} mobileWidth={mobileWidth} />
         </li>
       ))}

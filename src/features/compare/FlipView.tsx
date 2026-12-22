@@ -109,7 +109,9 @@ export function FlipView({ project, candidates, activeId }: ViewProps) {
                     {url && <img src={url} alt="" />}
                     {active && <Brackets gap={3} arm={8} weight={1.5} />}
                   </span>
-                  <span className={s.label}>{label}</span>
+                  <span className={s.label} dir="auto">
+                    {label}
+                  </span>
                 </button>
               </li>
             );

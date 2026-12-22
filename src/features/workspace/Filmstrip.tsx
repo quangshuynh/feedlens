@@ -92,7 +92,7 @@ function Frame({ variation, index, count, active, url }: FrameProps) {
             onClose={() => setRenaming(false)}
           />
         ) : (
-          <span className={s.name} onDoubleClick={() => setRenaming(true)}>
+          <span className={s.name} dir="auto" onDoubleClick={() => setRenaming(true)}>
             {variation.name}
           </span>
         )}

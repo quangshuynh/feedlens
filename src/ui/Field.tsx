@@ -40,12 +40,21 @@ export function Field({ label, aside, hint, error, className, children }: FieldP
   );
 }
 
+/** Hebrew and Arabic are typed from right to left, whatever language the interface speaks. */
 export function TextInput({ className, ...props }: ComponentProps<'input'>) {
-  return <input type="text" autoComplete="off" className={cx(s.input, className)} {...props} />;
+  return (
+    <input
+      type="text"
+      dir="auto"
+      autoComplete="off"
+      className={cx(s.input, className)}
+      {...props}
+    />
+  );
 }
 
 export function TextArea({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea className={cx(s.input, s.area, className)} {...props} />;
+  return <textarea dir="auto" className={cx(s.input, s.area, className)} {...props} />;
 }
 
 export function NativeSelect({ className, ...props }: ComponentProps<'select'>) {

@@ -124,7 +124,7 @@ function ProjectTile({ project, open }: { project: Project; open: boolean }) {
               onClose={() => setRenaming(false)}
             />
           ) : (
-            <h2>{project.name}</h2>
+            <h2 dir="auto">{project.name}</h2>
           )}
           <p>
             {length === 1 ? '1 variation' : `${length} variations`}, edited{' '}
