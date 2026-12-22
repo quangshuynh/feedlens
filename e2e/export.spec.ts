@@ -1,8 +1,25 @@
+import type { Locator, Page } from '@playwright/test';
 import { download } from './support/feedlens';
 import { compareImages, inspectImage, thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
 const KINDS = ['Feed', 'Video card', 'Side by side', 'Feedback sheet'] as const;
+
+/** Downloads the image and compares it with what the dialog shows. */
+async function expectSameAsPreview(page: Page, dialog: Locator) {
+  const save = dialog.getByRole('button', { name: 'Download PNG' });
+  const file = await download(page, () => save.click());
+  await expect(save).toBeEnabled();
+  const area = (await dialog.locator('[data-export-image]').boundingBox()) ?? undefined;
+  const { mean, off } = await compareImages(
+    page,
+    await page.screenshot({ clip: area }),
+    file.buffer,
+  );
+  expect(mean, 'average difference').toBeLessThan(6);
+  expect(off, 'share of clearly different areas').toBeLessThan(0.01);
+  return file;
+}
 
 for (const kind of KINDS) {
   test(`the ${kind.toLowerCase()} image looks like its preview`, async ({ page, app }) => {
@@ -13,25 +30,13 @@ for (const kind of KINDS) {
     await expect(preview.locator('img').first()).toBeVisible();
     const size = await dialog.getByText(/^\d+ × \d+ pixels$/).innerText();
 
-    const file = await download(page, () =>
-      dialog.getByRole('button', { name: 'Download PNG' }).click(),
-    );
+    const file = await expectSameAsPreview(page, dialog);
     expect(file.name).toMatch(/^sample-project-(home|card|comparison|sheet)\.png$/);
     const { width, height } = await inspectImage(page, {
       buffer: file.buffer,
       mimeType: 'image/png',
     });
     expect(`${width} × ${height} pixels`).toBe(size);
-
-    await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
-    const area = (await preview.boundingBox()) ?? undefined;
-    const { mean, off } = await compareImages(
-      page,
-      await page.screenshot({ clip: area }),
-      file.buffer,
-    );
-    expect(mean, 'average difference').toBeLessThan(6);
-    expect(off, 'share of clearly different areas').toBeLessThan(0.01);
   });
 }
 

@@ -1,5 +1,6 @@
-import { createContext, destroyContext, domToCanvas } from 'modern-screenshot';
+import { createContext, destroyContext, domToForeignObjectSvg } from 'modern-screenshot';
 import { applyLens, isLensActive, NO_LENS, type LensSettings } from '@/media/lens';
+import { drawCopy, type Area, type Box } from './draw';
 import { embeddedFontCss } from './fonts';
 
 export type ImageFormat = 'image/png' | 'image/jpeg';
@@ -47,6 +48,18 @@ function toBlob(canvas: HTMLCanvasElement, format: ImageFormat): Promise<Blob> {
   });
 }
 
+/** Finds where parts of `node` end up on an image of it, which may be shown smaller than it is. */
+function placeOn(node: HTMLElement, scale: number): (box: Box) => Area {
+  const outer = node.getBoundingClientRect();
+  const ratio = (node.offsetWidth / outer.width) * scale;
+  return ({ left, top, right, bottom }) => ({
+    x: Math.round((left - outer.left) * ratio),
+    y: Math.round((top - outer.top) * ratio),
+    width: Math.round((right - left) * ratio),
+    height: Math.round((bottom - top) * ratio),
+  });
+}
+
 /** Draws a part of the page as an image, at its natural size times `scale`. */
 export async function renderImage(node: HTMLElement, options: RenderOptions): Promise<Blob> {
   const { format, lens = NO_LENS } = options;
@@ -65,11 +78,13 @@ export async function renderImage(node: HTMLElement, options: RenderOptions): Pr
       // The lens is applied to the finished pixels below. Not every browser can draw it here.
       onCloneEachNode: (clone) => {
         if (filtered && 'style' in clone) (clone as HTMLElement).style.filter = 'none';
+        if (clone instanceof HTMLImageElement) clone.decoding = 'sync';
       },
     });
     context.sandbox = await loadFrameForDefaults();
     try {
-      return await domToCanvas(context);
+      const copy = await domToForeignObjectSvg(context);
+      return await drawCopy(copy, element, scale, placeOn(element, scale));
     } finally {
       destroyContext(context);
     }
@@ -80,31 +95,19 @@ export async function renderImage(node: HTMLElement, options: RenderOptions): Pr
 
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('The browser gave no canvas to draw on.');
-  const outer = node.getBoundingClientRect();
-  // The node may be shown smaller than it is, so distances are converted back to its own size.
-  const ratio = (node.offsetWidth / outer.width) * scale;
-  const place = (element: Element) => {
-    const { left, top, width, height } = element.getBoundingClientRect();
-    return {
-      x: Math.round((left - outer.left) * ratio),
-      y: Math.round((top - outer.top) * ratio),
-      width: Math.round(width * ratio),
-      height: Math.round(height * ratio),
-    };
-  };
+  const place = placeOn(node, scale);
   const pages = node.matches('.yt') ? [node] : [...node.querySelectorAll('.yt')];
   for (const page of pages) {
-    const { x, y, width, height } = place(page);
+    const { x, y, width, height } = place(page.getBoundingClientRect());
     if (width === 0 || height === 0) continue;
     const pixels = context.getImageData(x, y, width, height);
-    const zoom = (page.getBoundingClientRect().width / (page as HTMLElement).offsetWidth) * ratio;
-    applyLens(pixels, lens, zoom);
+    applyLens(pixels, lens, width / (page as HTMLElement).offsetWidth);
     context.putImageData(pixels, x, y);
   }
   // Markers were left out until now, so the lens does not change their color.
   for (const overlay of node.querySelectorAll<HTMLElement>('[data-feed-overlay]')) {
     if (overlay.childElementCount === 0) continue;
-    const { x, y, width, height } = place(overlay);
+    const { x, y, width, height } = place(overlay.getBoundingClientRect());
     context.drawImage(await capture(overlay), x, y, width, height);
   }
   return toBlob(canvas, format);
