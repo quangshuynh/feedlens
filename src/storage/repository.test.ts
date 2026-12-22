@@ -87,6 +87,7 @@ describe.each(implementations)('%s', (_, create) => {
 
     expect(await repository.removeUnusedAssets({ olderThan: 0 })).toBe(0);
     expect(await repository.removeUnusedAssets({ keep: new Set(['orphan']) })).toBe(0);
+    expect(await repository.removeUnusedAssets({ only: new Set(['in-project', 'x']) })).toBe(0);
     expect(await repository.removeUnusedAssets()).toBe(1);
     expect(await repository.getAsset('orphan')).toBeNull();
     expect(await repository.getAsset('in-project')).not.toBeNull();
@@ -116,6 +117,20 @@ describe('damaged records', () => {
     const listing = await repository.listProjects();
     expect(listing.projects.map((item) => item.id)).toEqual(['good']);
     expect(listing.damagedIds).toEqual(['bad']);
+  });
+
+  it('do not get in the way of a clean-up, which keeps the images they mention', async () => {
+    const repository = new IndexedDbRepository();
+    await repository.clear();
+    await repository.saveAsset(asset('orphan'));
+    await repository.saveAsset(asset('mentioned'));
+    const db = await openDB(DATABASE_NAME);
+    await db.put('projects', { id: 'bad', doc: { variations: 'asset:mentioned' } });
+    db.close();
+
+    expect(await repository.removeUnusedAssets()).toBe(1);
+    expect(await repository.getAsset('orphan')).toBeNull();
+    expect(await repository.getAsset('mentioned')).not.toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { normalizeCollection, normalizeProject } from '@/core/normalize';
-import { assetIdsIn, refsInDoc, refsInVideos } from '@/core/project';
+import { assetIdsMentioned } from '@/core/project';
 import type { Asset, Collection, Project } from '@/core/types';
 import { toStorageError } from './errors';
 import {
@@ -129,7 +129,11 @@ export class IndexedDbRepository implements Repository {
     await this.run((db) => db.put('assets', { ...asset, storedAt: Date.now() }));
   }
 
-  async removeUnusedAssets({ olderThan = Date.now(), keep }: CleanUpOptions = {}): Promise<number> {
+  async removeUnusedAssets({
+    only,
+    olderThan = Date.now(),
+    keep = new Set(),
+  }: CleanUpOptions = {}): Promise<number> {
     return this.run(async (db) => {
       const transaction = db.transaction(['projects', 'collections', 'assets'], 'readwrite');
       const [projects, collections, candidates] = await Promise.all([
@@ -140,12 +144,8 @@ export class IndexedDbRepository implements Repository {
           .index('storedAt')
           .getAllKeys(IDBKeyRange.upperBound(olderThan)),
       ]);
-      const used = new Set<string>(keep);
-      for (const { doc } of projects) assetIdsIn(refsInDoc(doc)).forEach((id) => used.add(id));
-      for (const { videos } of collections) {
-        assetIdsIn(refsInVideos(videos)).forEach((id) => used.add(id));
-      }
-      const unused = candidates.filter((id) => !used.has(id));
+      const used = new Set([...keep, ...[...projects, ...collections].flatMap(assetIdsMentioned)]);
+      const unused = candidates.filter((id) => !used.has(id) && (only?.has(id) ?? true));
       await Promise.all(unused.map((id) => transaction.objectStore('assets').delete(id)));
       await transaction.done;
       return unused.length;

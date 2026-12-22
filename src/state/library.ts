@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { createId } from '@/core/ids';
-import { assetIdsIn, createProject, duplicateProject, refsInDoc } from '@/core/project';
+import {
+  assetIdsIn,
+  createProject,
+  duplicateProject,
+  refsInDoc,
+  refsInVideos,
+} from '@/core/project';
 import {
   MAX_PROJECT_FILE_BYTES,
   parseProjectFile,
@@ -8,16 +14,17 @@ import {
   serializeProject,
 } from '@/core/projectFile';
 import { uniqueName } from '@/core/text';
-import type { Asset, Collection, ListedVideo, Project, ProjectView } from '@/core/types';
+import type { Asset, Collection, ImageRef, ListedVideo, Project, ProjectView } from '@/core/types';
 import { InvalidDataError } from '@/core/normalize';
 import { SAMPLE_PROJECT_ID, sampleProject, starterDoc } from '@/samples';
 import { getRepository, toStorageError } from '@/storage';
-import { flushSave } from './autosave';
+import { announceDeletion, flushSave, storeProject } from './autosave';
 import { downloadBlob } from './download';
 import { forgetImages } from './images';
 import { notify, notifyError } from './notices';
 import { resetPreferences } from './preferences';
-import { closeProject, finishWork, useStudio } from './studio';
+import { closeProject, finishWork, renameOpenProject, unsaved, useStudio } from './studio';
+import { isOnlyTab } from './tabs';
 
 interface LibraryState {
   /** Null until the first read finishes. */
@@ -52,14 +59,15 @@ export async function refreshLibrary(): Promise<void> {
 
 /** Runs a storage task, then refreshes the lists. Reports a problem instead of throwing. */
 async function attempt<T>(task: () => Promise<T>): Promise<T | null> {
+  let result: T | null = null;
   try {
-    const result = await task();
-    await refreshLibrary();
-    return result;
+    result = await task();
   } catch (error) {
     notifyError(toStorageError(error).message);
-    return null;
   }
+  // Even a task that failed may have changed something.
+  await refreshLibrary();
+  return result;
 }
 
 /** New projects open the way this person is most likely to look at YouTube. */
@@ -73,8 +81,16 @@ function startingView(): Partial<ProjectView> {
 }
 
 async function store(project: Project): Promise<string> {
-  await (await getRepository()).saveProject(project);
+  await storeProject(project);
   return project.id;
+}
+
+/** The newest version of a project. A list can be older than what someone typed in any tab. */
+async function newest({ id }: Project): Promise<Project | null> {
+  const { project } = useStudio.getState();
+  if (project?.id === id) return project;
+  await flushSave();
+  return unsaved.get(id) ?? (await getRepository()).getProject(id);
 }
 
 /** The project that was open last, if it is still there. */
@@ -107,20 +123,36 @@ export async function openSampleProject(): Promise<string | null> {
   });
 }
 
+/** Closes a project that is about to be replaced or deleted. Nothing stores it after this. */
+async function dropProject(id: string): Promise<void> {
+  if (useStudio.getState().project?.id === id) {
+    useStudio.setState({ save: 'saved' });
+    closeProject();
+  }
+  // Its last edits may still be on their way, or an import that shares its images.
+  await finishWork();
+  unsaved.delete(id);
+}
+
 export async function resetSampleProject(): Promise<void> {
-  if (useStudio.getState().project?.id === SAMPLE_PROJECT_ID) closeProject();
+  await dropProject(SAMPLE_PROJECT_ID);
   await attempt(() => store(sampleProject(startingView())));
 }
 
 export async function copyProject(project: Project): Promise<string | null> {
   const taken = (useLibrary.getState().projects ?? []).map(({ name }) => name);
-  return attempt(() => store(duplicateProject(project, taken)));
+  return attempt(async () => store(duplicateProject((await newest(project)) ?? project, taken)));
 }
 
 export async function renameProject(project: Project, name: string): Promise<void> {
   const trimmed = name.trim();
   if (!trimmed || trimmed === project.name) return;
-  await attempt(() => store({ ...project, name: trimmed, updatedAt: Date.now() }));
+  await attempt(async () => {
+    const current = await newest(project);
+    if (!current) return;
+    if (useStudio.getState().project?.id === current.id) renameOpenProject(trimmed);
+    else await store({ ...current, name: trimmed, updatedAt: Date.now() });
+  });
 }
 
 /**
@@ -134,13 +166,24 @@ function imagesInUse(): Set<string> {
   return new Set(docs.flatMap((doc) => [...assetIdsIn(refsInDoc(doc))]));
 }
 
+/** Removes images that a deleted project or collection was the last to use. */
+async function removeImages(refs: Iterable<ImageRef>): Promise<void> {
+  const repository = await getRepository();
+  await repository
+    .removeUnusedAssets({ only: assetIdsIn(refs), keep: imagesInUse() })
+    // The next visit cleans up again.
+    .catch(() => 0);
+}
+
 export async function deleteProject(id: string): Promise<void> {
-  if (useStudio.getState().project?.id === id) closeProject();
+  await dropProject(id);
   await attempt(async () => {
     const repository = await getRepository();
+    const project = await repository.getProject(id).catch(() => null);
     await repository.deleteProject(id);
+    announceDeletion(id);
     if ((await repository.getLastProjectId()) === id) await repository.setLastProjectId(null);
-    await repository.removeUnusedAssets({ keep: imagesInUse() });
+    if (project) await removeImages(refsInDoc(project.doc));
   });
 }
 
@@ -153,8 +196,9 @@ async function assetsOf(project: Project): Promise<Asset[]> {
 
 export async function exportProject(project: Project): Promise<void> {
   try {
-    const contents = serializeProject(project, await assetsOf(project));
-    downloadBlob(new Blob([contents], { type: 'application/json' }), projectFileName(project));
+    const current = (await newest(project)) ?? project;
+    const contents = serializeProject(current, await assetsOf(current));
+    downloadBlob(new Blob([contents], { type: 'application/json' }), projectFileName(current));
     notify('Project file saved to your downloads.');
   } catch (error) {
     notifyError(toStorageError(error).message);
@@ -217,11 +261,11 @@ export async function renameCollection(collection: Collection, name: string): Pr
   );
 }
 
-export async function deleteCollection(id: string): Promise<void> {
+export async function deleteCollection({ id, videos }: Collection): Promise<void> {
   await attempt(async () => {
-    const repository = await getRepository();
-    await repository.deleteCollection(id);
-    await repository.removeUnusedAssets({ keep: imagesInUse() });
+    await finishWork();
+    await (await getRepository()).deleteCollection(id);
+    await removeImages(refsInVideos(videos));
   });
 }
 
@@ -230,7 +274,9 @@ export async function clearEverything(): Promise<boolean> {
   const cleared = await attempt(async () => {
     // An image that is still being prepared would otherwise be stored after the rest is gone.
     await finishWork();
+    unsaved.clear();
     await (await getRepository()).clear();
+    announceDeletion(null);
     return true;
   });
   if (!cleared) return false;
@@ -241,6 +287,8 @@ export async function clearEverything(): Promise<boolean> {
 
 /** Images from abandoned uploads are removed once they are an hour old. */
 export async function tidyStorage(): Promise<void> {
+  // Undo in another tab may bring back images that nothing else mentions.
+  if (!(await isOnlyTab())) return;
   const HOUR = 60 * 60 * 1000;
   const repository = await getRepository();
   await repository

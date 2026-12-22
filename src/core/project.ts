@@ -209,3 +209,8 @@ export function assetIdOf(ref: ImageRef): string | null {
 export function assetIdsIn(refs: Iterable<ImageRef>): Set<string> {
   return new Set([...refs].map(assetIdOf).filter((id) => id !== null));
 }
+
+/** The images that a stored record mentions anywhere, even one too damaged to understand. */
+export function assetIdsMentioned(record: unknown): string[] {
+  return [...JSON.stringify(record).matchAll(/"asset:([\w-]+)"/g)].map(([, id]) => id as string);
+}

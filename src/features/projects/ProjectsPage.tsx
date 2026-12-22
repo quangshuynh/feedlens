@@ -201,11 +201,23 @@ function NoProjects() {
   );
 }
 
+/** Reads the list when the page opens, and again when someone comes back from another tab. */
+function useFreshLibrary() {
+  useEffect(() => {
+    void refreshLibrary();
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void refreshLibrary();
+    };
+    document.addEventListener('visibilitychange', onReturn);
+    return () => document.removeEventListener('visibilitychange', onReturn);
+  }, []);
+}
+
 export function ProjectsPage() {
   const projects = useLibrary((state) => state.projects);
   const openId = useStudio((state) => state.project?.id);
   const narrow = useLayoutSize() === 'narrow';
-  useEffect(() => void refreshLibrary(), []);
+  useFreshLibrary();
   const hasSample = projects?.some(({ id }) => id === SAMPLE_PROJECT_ID);
 
   return (

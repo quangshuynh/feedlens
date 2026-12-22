@@ -35,18 +35,22 @@ export function showProject(project: Project): void {
   useStudio.setState({ ...EMPTY, projectId: project.id, status: 'ready', project });
 }
 
-const unfinished = new Set<Promise<void>>();
+/** Work that could not be stored. It waits here, so opening the project again brings it back. */
+export const unsaved = new Map<string, Project>();
+
+const unfinished = new Set<Promise<unknown>>();
 
 /**
- * Keeps the open project in place until work that ends in an edit is done. Preparing a large image
- * takes seconds, and without this it would land in whichever project is open by then.
+ * Keeps projects in place until work on them is done. Preparing a large image takes seconds, and
+ * without this it would land in whichever project is open by then. Saving counts as well, so that
+ * nobody opens an old copy while a newer one is still being written.
  */
-export function holdProject(work: Promise<void>): Promise<void> {
+export function holdProject<T>(work: Promise<T>): Promise<T> {
   unfinished.add(work);
   return work.finally(() => unfinished.delete(work));
 }
 
-/** Resolves once nothing is left that wants to change the open project. */
+/** Resolves once nothing is left that wants to change or store a project. */
 export async function finishWork(): Promise<void> {
   while (unfinished.size > 0) await Promise.allSettled(unfinished);
 }
@@ -63,13 +67,15 @@ export async function openProject(id: string): Promise<void> {
   useStudio.setState({ ...EMPTY, projectId: id, status: 'loading' });
   try {
     const repository = await getRepository();
-    const found = await repository.getProject(id);
+    const kept = unsaved.get(id);
+    const found = kept ?? (await repository.getProject(id));
     if (request !== requests) return;
     if (!found) {
       useStudio.setState({ ...EMPTY, projectId: id, status: 'missing' });
       return;
     }
     showProject(found);
+    if (kept) useStudio.setState({ save: 'failed' });
     await repository.setLastProjectId(id);
   } catch {
     if (request === requests && !useStudio.getState().project)

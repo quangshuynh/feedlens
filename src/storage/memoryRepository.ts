@@ -1,4 +1,4 @@
-import { assetIdsIn, refsInDoc, refsInVideos } from '@/core/project';
+import { assetIdsMentioned } from '@/core/project';
 import type { Asset, Collection, Project } from '@/core/types';
 import {
   byMostRecent,
@@ -59,16 +59,11 @@ export class MemoryRepository implements Repository {
     return Promise.resolve();
   }
 
-  removeUnusedAssets({ olderThan = Date.now(), keep = new Set() }: CleanUpOptions = {}) {
-    const used = new Set([
-      ...keep,
-      ...[...this.projects.values()].flatMap(({ doc }) => [...assetIdsIn(refsInDoc(doc))]),
-      ...[...this.collections.values()].flatMap(({ videos }) => [
-        ...assetIdsIn(refsInVideos(videos)),
-      ]),
-    ]);
+  removeUnusedAssets({ only, olderThan = Date.now(), keep = new Set() }: CleanUpOptions = {}) {
+    const records = [...this.projects.values(), ...this.collections.values()];
+    const used = new Set([...keep, ...records.flatMap(assetIdsMentioned)]);
     const unused = [...this.assets.values()].filter(
-      (asset) => !used.has(asset.id) && asset.storedAt <= olderThan,
+      ({ id, storedAt }) => !used.has(id) && storedAt <= olderThan && (only?.has(id) ?? true),
     );
     unused.forEach((asset) => this.assets.delete(asset.id));
     return Promise.resolve(unused.length);

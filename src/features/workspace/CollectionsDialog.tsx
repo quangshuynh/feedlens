@@ -67,7 +67,7 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
                   action: 'Delete collection',
                   danger: true,
                 });
-                if (agreed) await deleteCollection(collection.id);
+                if (agreed) await deleteCollection(collection);
               }}
             />
           </span>

@@ -68,6 +68,16 @@ describe('pages', () => {
     expect(await heading('This project is not in this browser')).toBeInTheDocument();
   });
 
+  it('show what other tabs did to the projects, once someone is back', async () => {
+    await repository.saveProject(createProject({ name: 'Old' }));
+    window.location.hash = '#/projects';
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'Open Old' })).toBeInTheDocument();
+    await repository.saveProject(createProject({ name: 'New' }));
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(await screen.findByRole('link', { name: 'Open New' })).toBeInTheDocument();
+  });
+
   it('moves focus and announces the title after a change of page', async () => {
     window.location.hash = '#/guide';
     render(<App />);

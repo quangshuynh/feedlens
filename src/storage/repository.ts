@@ -34,6 +34,8 @@ export interface Repository {
 }
 
 export interface CleanUpOptions {
+  /** Looks at these images only, instead of at all of them. */
+  only?: ReadonlySet<string>;
   /** Leaves images alone that were stored after this moment. */
   olderThan?: number;
   /** Images that something outside storage still needs, such as the undo history. */
