@@ -1,0 +1,128 @@
+import type { Page } from '@playwright/test';
+import { BLUE, thumbnail } from './support/images';
+import { expect, test } from './support/test';
+
+/** Anything wider than the window makes a page slide sideways, most of all on phones. */
+async function expectNoSideScroll(page: Page, about: string): Promise<void> {
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect.soft(extra, `${about} is wider than the window`).toBeLessThanOrEqual(0);
+}
+
+const WINDOWS = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+];
+
+for (const viewport of WINDOWS) {
+  test(`every page fits a window ${viewport.width} pixels wide`, async ({ page, app }) => {
+    await page.setViewportSize(viewport);
+    for (const path of ['home', 'guide', 'about', 'privacy']) {
+      await page.goto(`#/${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoSideScroll(page, path);
+    }
+    await app.openSample();
+    await expectNoSideScroll(page, 'workspace');
+    await expect(app.own.locator('[data-yt-thumb] img')).toBeVisible();
+    const address = page.url();
+    await page.goto(`${address}/compare`);
+    for (const view of ['Cards', 'In feed', 'Flip', 'Sizes', 'Titles']) {
+      await page.getByRole('radio', { name: view, exact: true }).click();
+      await expectNoSideScroll(page, view);
+    }
+    await page.goto('#/projects');
+    await expect(page.getByRole('link', { name: 'Open Sample project' })).toBeVisible();
+    await expectNoSideScroll(page, 'projects');
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('someone can upload, write a title, switch pages and compare by touch', async ({
+    page,
+    app,
+  }) => {
+    await page.goto('');
+    await page.getByRole('button', { name: 'Start creating' }).first().tap();
+    const tabs = page.getByRole('navigation', { name: 'Workspace' });
+
+    await tabs.getByRole('button', { name: 'Edit' }).tap();
+    await app.addThumbnails(thumbnail('first'), thumbnail('second', BLUE));
+    await expect(app.variations()).toHaveCount(2);
+    await app.title.tap();
+    await app.title.fill('Made on a phone');
+
+    await tabs.getByRole('button', { name: 'Preview' }).tap();
+    await expect(app.stage.locator('[data-yt-device="mobile"]')).toBeVisible();
+    await expect(app.own.locator('[data-yt-title]')).toHaveText('Made on a phone');
+    await app.show('Search results');
+    await page.getByRole('radio', { name: 'Desktop' }).tap();
+    await expect(app.stage.locator('[data-yt-device="desktop"]')).toBeVisible();
+    await page.getByRole('radio', { name: 'Phone' }).tap();
+
+    await tabs.getByRole('button', { name: 'Feed' }).tap();
+    const count = await app.rows().count();
+    await app.chooseFromMenu(app.rows().last().getByRole('button').last(), 'Remove');
+    await expect(app.rows()).toHaveCount(count - 1);
+
+    await tabs.getByRole('link', { name: 'Compare' }).tap();
+    await expect(page.locator('main [data-yt-theme]')).toHaveCount(2);
+    await page.getByRole('radio', { name: 'In feed' }).tap();
+    await expect(page.getByRole('region', { name: /^Page with / })).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Export', exact: true }).tap();
+    await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
+  });
+
+  test('controls are large enough to tap', async ({ page, app }) => {
+    await app.openSample();
+    const tabs = page.getByRole('navigation', { name: 'Workspace' });
+    for (const name of ['Edit', 'Preview', 'Feed']) {
+      await tabs.getByRole('button', { name }).tap();
+      const small = await page
+        .locator('button:visible, a:visible, input:visible, [role="switch"]:visible')
+        .evaluateAll((controls) =>
+          controls
+            .filter((control) => !control.closest('.yt, p'))
+            .map((control) => control.closest('label') ?? control)
+            .filter((target) => {
+              // Taps can land around a control as well, so this asks what is under the finger.
+              target.scrollIntoView({ block: 'center' });
+              const { left, top, width, height } = target.getBoundingClientRect();
+              const [x, y] = [left + width / 2, top + height / 2];
+              return [
+                [x - 11, y],
+                [x + 11, y],
+                [x, y - 11],
+                [x, y + 11],
+              ].some(([left = 0, top = 0]) => {
+                const hit = document.elementFromPoint(left, top);
+                return hit !== null && !target.contains(hit);
+              });
+            })
+            .map((target) => target.outerHTML.slice(0, 120)),
+        );
+      // WCAG 2.2 asks for 24 pixels.
+      expect.soft(small, name).toEqual([]);
+    }
+  });
+});
+
+test('on a tablet the feed list opens over the preview', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await app.openSample();
+  await expect(app.feed).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show feed list' }).click();
+  await expect(app.feed).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Close feed list' })
+    .click({ position: { x: 600, y: 300 } });
+  await expect(app.feed).toHaveCount(0);
+});
