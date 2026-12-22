@@ -77,7 +77,7 @@ export function checkThumbnail(thumbnail: Thumbnail): Check[] {
     checks.push({
       id: 'thumbnail-type',
       level: 'advice',
-      message: `YouTube lists JPG and PNG as supported formats. Export this ${formatImageType(mime)} as one of those before you upload it.`,
+      message: `YouTube lists JPG and PNG as supported formats. Convert this ${formatImageType(mime)} before you upload it.`,
     });
   }
 

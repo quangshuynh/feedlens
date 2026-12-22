@@ -1,0 +1,14 @@
+.mosaic {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--fl-radius);
+  gap: 2px;
+}
+
+.mosaic > * {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--fl-fill-strong);
+  object-fit: cover;
+}

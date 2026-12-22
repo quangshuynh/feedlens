@@ -1,0 +1,32 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.failed {
+  display: grid;
+  padding: 10px 12px;
+  border-radius: var(--fl-radius);
+  background: var(--fl-danger-fill);
+  gap: 8px;
+}
+
+.failed strong {
+  display: block;
+  overflow: hidden;
+  color: var(--fl-danger-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions > :first-child:not(button) {
+  margin-right: auto;
+  color: var(--fl-text-2);
+}

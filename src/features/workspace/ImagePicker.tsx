@@ -6,6 +6,8 @@ import s from './ImagePicker.module.css';
 
 interface FileButtonProps {
   label: string;
+  /** File types to offer. Images by default. */
+  accept?: string;
   multiple?: boolean;
   onFiles: (files: File[]) => void;
   className?: string;
@@ -15,6 +17,7 @@ interface FileButtonProps {
 /** A real file field under any look, so it works with every input method. */
 export function FileButton({
   label,
+  accept = IMAGE_ACCEPT,
   multiple = false,
   onFiles,
   className,
@@ -26,7 +29,7 @@ export function FileButton({
       <input
         id={id}
         type="file"
-        accept={IMAGE_ACCEPT}
+        accept={accept}
         multiple={multiple}
         className={s.input}
         aria-label={label}
