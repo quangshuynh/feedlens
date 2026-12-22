@@ -36,4 +36,23 @@ describe('isMissing', () => {
     expect(isMissing(red, red)).toBe(false);
     expect(isMissing(PLACEHOLDER, red)).toBe(true);
   });
+
+  it('judges a transparent picture by what is solid in it', () => {
+    const white = samples([255, 255, 255], [255, 255, 255], [255, 255, 255]);
+    // Browsers report transparent pixels as black.
+    const clear = [0, 0, 0, 0];
+    const nothing = [...clear, ...clear, ...clear];
+    expect(isMissing(white, nothing)).toBe(false);
+
+    const logo = [...clear, 20, 20, 20, 255, ...clear];
+    expect(isMissing(samples([255, 255, 255], [20, 20, 20], [255, 255, 255]), logo)).toBe(false);
+    expect(isMissing(white, logo)).toBe(true);
+  });
+
+  it('leaves translucent pictures alone, because they mix with what is behind them', () => {
+    const glass = [0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128];
+    expect(isMissing(samples([127, 127, 127], [127, 127, 127], [127, 127, 127]), glass)).toBe(
+      false,
+    );
+  });
 });

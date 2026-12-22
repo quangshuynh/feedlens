@@ -9,6 +9,8 @@ export interface TestFile {
 }
 
 export type Rgb = readonly [number, number, number];
+/** The fourth value is the opacity, from 0 to 255. */
+type Color = Rgb | readonly [...Rgb, number];
 
 function chunk(type: string, data: Buffer): Buffer {
   const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
@@ -23,19 +25,20 @@ function chunk(type: string, data: Buffer): Buffer {
 export function png(
   name: string,
   [width, height]: readonly [number, number],
-  colorAt: Rgb | ((x: number, y: number) => Rgb),
+  colorAt: Color | ((x: number, y: number) => Color),
 ): TestFile {
-  const rows = Buffer.alloc((width * 3 + 1) * height);
+  const rows = Buffer.alloc((width * 4 + 1) * height);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      const color = typeof colorAt === 'function' ? colorAt(x, y) : colorAt;
-      rows.set(color, y * (width * 3 + 1) + 1 + x * 3);
+      const [red, green, blue, opacity = 255] =
+        typeof colorAt === 'function' ? colorAt(x, y) : colorAt;
+      rows.set([red, green, blue, opacity], y * (width * 4 + 1) + 1 + x * 4);
     }
   }
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
-  header.set([8, 2, 0, 0, 0], 8);
+  header.set([8, 6, 0, 0, 0], 8);
   const buffer = Buffer.concat([
     Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'),
     chunk('IHDR', header),
@@ -51,6 +54,13 @@ export const BLUE: Rgb = [38, 92, 214];
 /** A sharp 1280 × 720 thumbnail in one color. */
 export const thumbnail = (name: string, color: Rgb = RED): TestFile =>
   png(`${name}.png`, [1280, 720], color);
+
+/** A picture with nothing but a thin ring, like many logos have. */
+export const ring = (name: string): TestFile =>
+  png(`${name}.png`, [400, 400], (x, y) => {
+    const distance = Math.hypot(x - 200, y - 200);
+    return distance > 170 && distance < 195 ? BLUE : [0, 0, 0, 0];
+  });
 
 /** Makes opening an image take as long as a very large one does on a slow computer. */
 export async function slowDownImages(page: Page): Promise<void> {
@@ -144,13 +154,14 @@ export function compareImages(page: Page, shown: Buffer, exported: Buffer): Prom
   );
 }
 
-/** The size, average color and strongest color of a picture. */
+/** The size, average color and strongest color of a picture, or of its lowest part. */
 export function inspectImage(
   page: Page,
   { buffer, mimeType }: Pick<TestFile, 'buffer' | 'mimeType'>,
+  lowest = 1,
 ): Promise<{ width: number; height: number; average: Rgb; saturation: number }> {
   return page.evaluate(
-    async ([data, type]) => {
+    async ([data, type, part]) => {
       const response = await fetch(`data:${type};base64,${data}`);
       const image = await createImageBitmap(await response.blob());
       const canvas = document.createElement('canvas');
@@ -159,7 +170,8 @@ export function inspectImage(
       const context = canvas.getContext('2d');
       if (!context) throw new Error('No canvas');
       context.drawImage(image, 0, 0);
-      const pixels = context.getImageData(0, 0, image.width, image.height).data;
+      const rows = Math.max(1, Math.round(image.height * part));
+      const pixels = context.getImageData(0, image.height - rows, image.width, rows).data;
       const sums: [number, number, number] = [0, 0, 0];
       let saturation = 0;
       for (let at = 0; at < pixels.length; at += 4) {
@@ -177,6 +189,6 @@ export function inspectImage(
         saturation,
       };
     },
-    [buffer.toString('base64'), mimeType] as const,
+    [buffer.toString('base64'), mimeType, lowest] as const,
   );
 }

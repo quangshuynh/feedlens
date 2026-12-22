@@ -46,15 +46,26 @@ export function isFlat(samples: Samples): boolean {
   return true;
 }
 
+/** The samples that let nothing shine through. */
+function solidPart(samples: Samples): number[] {
+  const values = Array.from(samples);
+  return values.filter((_, index) => (values[index - (index % 4) + 3] as number) > 250);
+}
+
 /**
  * Whether an area is still empty although a picture belongs there. An empty area shows a single
  * color. Pictures that are a single color themselves have to be told apart by which one it is.
+ *
+ * Where a picture is transparent, there is no telling which color to expect. One without anything
+ * solid in it therefore never counts as missing.
  */
 export function isMissing(drawn: Samples, original: Samples): boolean {
   if (!isFlat(drawn)) return false;
-  if (!isFlat(original)) return true;
+  const solid = solidPart(original);
+  if (solid.length === 0) return false;
+  if (!isFlat(solid)) return true;
   return [0, 1, 2].some(
-    (channel) => Math.abs((drawn[channel] as number) - (original[channel] as number)) > 24,
+    (channel) => Math.abs((drawn[channel] as number) - (solid[channel] as number)) > 24,
   );
 }
 

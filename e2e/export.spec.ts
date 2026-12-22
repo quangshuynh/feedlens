@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { download } from './support/feedlens';
-import { compareImages, inspectImage, thumbnail } from './support/images';
+import { compareImages, inspectImage, ring, thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
 const KINDS = ['Feed', 'Video card', 'Side by side', 'Feedback sheet'] as const;
@@ -50,6 +50,33 @@ test('a lens looks the same in the image as on the screen', async ({ page, app }
   await page.getByRole('radio', { name: 'Five tones' }).click();
   await page.keyboard.press('Escape');
   await expectSameAsPreview(page, await app.openExport('Feed'));
+});
+
+test('a blurred page is blurred down to its last line', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.openSample();
+  await page.getByRole('button', { name: 'Lens', exact: true }).click();
+  await page.getByRole('slider', { name: 'Blur' }).press('End');
+  await page.keyboard.press('Escape');
+  const dialog = await app.openExport('Feed');
+  const { buffer } = await expectSameAsPreview(page, dialog);
+
+  const clip = (await dialog.locator('[data-export-image]').boundingBox()) ?? undefined;
+  const lowest = async (image: Buffer) =>
+    (await inspectImage(page, { buffer: image, mimeType: 'image/png' }, 0.005)).average;
+  const [shown, exported] = [await lowest(await page.screenshot({ clip })), await lowest(buffer)];
+  exported.forEach((value, channel) =>
+    expect(Math.abs(value - (shown[channel] ?? 0))).toBeLessThan(12),
+  );
+});
+
+test('a channel picture can be transparent', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.startProject();
+  await app.addThumbnails(thumbnail('all-red'));
+  await app.details.getByLabel('Choose a channel picture').setInputFiles(ring('logo'));
+  await expect(app.own.locator('img')).toHaveCount(2);
+  await expectSameAsPreview(page, await app.openExport('Video card'));
 });
 
 test('format, size and page length are choices', async ({ page, app }) => {

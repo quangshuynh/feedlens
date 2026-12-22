@@ -98,10 +98,14 @@ export async function renderImage(node: HTMLElement, options: RenderOptions): Pr
   const place = placeOn(node, scale);
   const pages = node.matches('.yt') ? [node] : [...node.querySelectorAll('.yt')];
   for (const page of pages) {
-    const { x, y, width, height } = place(page.getBoundingClientRect());
-    if (width === 0 || height === 0) continue;
+    const area = place(page.getBoundingClientRect());
+    // A page can go on below the image. Blurring would mix its last lines with nothing from there.
+    const [x, y] = [Math.max(0, area.x), Math.max(0, area.y)];
+    const width = Math.min(canvas.width, area.x + area.width) - x;
+    const height = Math.min(canvas.height, area.y + area.height) - y;
+    if (width <= 0 || height <= 0) continue;
     const pixels = context.getImageData(x, y, width, height);
-    applyLens(pixels, lens, width / (page as HTMLElement).offsetWidth);
+    applyLens(pixels, lens, area.width / (page as HTMLElement).offsetWidth);
     context.putImageData(pixels, x, y);
   }
   // Markers were left out until now, so the lens does not change their color.
