@@ -114,7 +114,10 @@ export function Compare({ project }: { project: Project }) {
             className={s.action}
             href={hrefTo({ page: 'studio', projectId: project.id, compare: false })}
             aria-label={`Open in preview: variation ${candidate.label}`}
-            onClick={() => showVariation(candidate.id)}
+            onClick={() => {
+              showVariation(candidate.id);
+              setSession({ tab: 'preview' });
+            }}
           >
             Open in preview
           </ButtonLink>

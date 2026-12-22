@@ -81,6 +81,27 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
   });
 
+  test('every way to a video leads to its details or its preview', async ({ page, app }) => {
+    await app.openSample();
+    const tabs = page.getByRole('navigation', { name: 'Workspace' });
+    const back = app.details.getByRole('button', { name: 'Back to your video' });
+
+    await tabs.getByRole('button', { name: 'Feed' }).tap();
+    await app.rows().last().getByRole('button').first().tap();
+    await expect(back).toBeVisible();
+    // The list is still where it was.
+    await tabs.getByRole('button', { name: 'Feed' }).tap();
+    await expect(app.rows().last()).toBeInViewport({ ratio: 1 });
+
+    await app.chooseFromMenu(app.feed.getByRole('button', { name: 'Add video' }), 'Blank video');
+    await expect(back).toBeVisible();
+    await expect(app.title).toHaveValue('Untitled video');
+
+    await tabs.getByRole('link', { name: 'Compare' }).tap();
+    await page.getByRole('link', { name: 'Open in preview: variation B' }).tap();
+    await expect(app.stage).toBeVisible();
+  });
+
   test('the tools people need most are in view without scrolling', async ({ page, app }) => {
     await app.openSample();
     const tools = page.getByRole('group', { name: 'Preview settings' });

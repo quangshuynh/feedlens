@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { composeFeed, OWN_VIDEO } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { Project } from '@/core/types';
@@ -33,6 +33,7 @@ import { Brackets } from '@/ui/Brackets';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
 import { Menu, MenuItem, MenuSeparator } from '@/ui/Menu';
+import { revealInList } from '@/ui/reveal';
 import s from './FeedPanel.module.css';
 import { setSession } from './session';
 import { keyboardMove, sortStyle, useSortSensors } from './sorting';
@@ -55,13 +56,24 @@ function moveRow(title: string, from: number, to: number) {
 function Row({ id, index, count, title, detail, url, selected }: RowProps) {
   const own = id === OWN_VIDEO;
   const { setNodeRef, listeners, ...sortable } = useSortable({ id });
+  const item = useRef<HTMLLIElement | null>(null);
+
+  // Videos are also chosen on the simulated page. On a phone, this finds the place in the list
+  // again when it comes back from the details.
+  useEffect(() => {
+    if (selected) revealInList(item.current);
+  }, [selected]);
+
   const open = () => {
     selectVideo(id);
     setSession({ tab: 'edit', drawerOpen: false });
   };
   return (
     <li
-      ref={setNodeRef}
+      ref={(node) => {
+        item.current = node;
+        setNodeRef(node);
+      }}
       className={cx(s.row, own && s.own, selected && s.selected, sortable.isDragging && s.dragging)}
       style={sortStyle(sortable, 'y')}
       {...listeners}
@@ -147,7 +159,14 @@ function AddVideo() {
         <MenuItem icon={<Link2 size={16} />} onSelect={() => setSession({ importLinks: '' })}>
           From YouTube links
         </MenuItem>
-        <MenuItem icon={<RectangleHorizontal size={16} />} onSelect={addBlankVideo}>
+        <MenuItem
+          icon={<RectangleHorizontal size={16} />}
+          onSelect={() => {
+            addBlankVideo();
+            // It is empty, so the place to fill it in comes next.
+            setSession({ tab: 'edit', drawerOpen: false });
+          }}
+        >
           Blank video
         </MenuItem>
       </Menu>
