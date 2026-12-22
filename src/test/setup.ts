@@ -20,6 +20,14 @@ window.ResizeObserver ??= class {
   disconnect = () => undefined;
 };
 
+Element.prototype.scrollIntoView ??= () => undefined;
+
+if (!('fonts' in document)) {
+  Object.defineProperty(document, 'fonts', {
+    value: { ready: Promise.resolve(), load: () => Promise.resolve([]) },
+  });
+}
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
