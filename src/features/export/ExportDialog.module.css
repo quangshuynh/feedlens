@@ -1,0 +1,146 @@
+.form {
+  display: grid;
+  height: min(620px, calc(100dvh - 140px));
+  grid-template:
+    'options stage' minmax(0, 1fr)
+    'foot foot' auto
+    / 272px minmax(0, 1fr);
+}
+
+.options {
+  display: flex;
+  overflow-y: auto;
+  flex-direction: column;
+  padding: 0 12px 16px;
+  border-right: 1px solid var(--fl-line);
+  grid-area: options;
+  scrollbar-width: thin;
+}
+
+.kinds {
+  display: grid;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--fl-radius);
+  gap: 12px;
+  text-align: left;
+}
+
+.kind svg {
+  color: var(--fl-text-2);
+}
+
+.kind:hover {
+  background: var(--fl-fill);
+}
+
+.kind[aria-checked='true'] {
+  background: var(--fl-fill-strong);
+}
+
+.detail {
+  display: block;
+  color: var(--fl-text-3);
+  font: var(--fl-type-small);
+}
+
+.kind[aria-checked='true'] .detail,
+.kind[aria-checked='true'] svg {
+  color: var(--fl-text-2);
+}
+
+.settings {
+  display: grid;
+  padding: 16px 8px 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--fl-line);
+  gap: 14px;
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-top: 1px solid var(--fl-line);
+  background: var(--fl-stage);
+  color: var(--fl-stage-text);
+  grid-area: stage;
+}
+
+.preview {
+  box-shadow: var(--fl-sheet-shadow);
+}
+
+.image {
+  width: max-content;
+}
+
+.info {
+  display: grid;
+  max-width: 44ch;
+  padding: 24px;
+  gap: 10px;
+}
+
+.info h3 {
+  font: var(--fl-type-title);
+}
+
+.info p {
+  color: var(--fl-stage-text-2);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--fl-line);
+  gap: 8px;
+  grid-area: foot;
+}
+
+.foot p {
+  margin-right: auto;
+  color: var(--fl-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 759px) {
+  .form {
+    height: auto;
+    grid-template:
+      'stage' 240px
+      'options' auto
+      'foot' auto
+      / minmax(0, 1fr);
+  }
+
+  .options {
+    padding-top: 12px;
+    border-right: 0;
+  }
+
+  .foot {
+    position: sticky;
+    bottom: 0;
+    flex-wrap: wrap;
+    background: var(--fl-panel);
+  }
+
+  .foot p {
+    width: 100%;
+  }
+}
