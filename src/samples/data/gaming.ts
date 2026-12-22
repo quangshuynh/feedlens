@@ -1,0 +1,73 @@
+import type { SampleCollection } from '../types';
+
+export const gaming: SampleCollection = {
+  id: 'gaming',
+  name: 'Gaming',
+  summary: 'Challenges, rankings and speedruns with bright color and heavy lettering.',
+  videos: [
+    {
+      key: 'gaming/voxel-castle',
+      title: '1,000 Days in One World. This Is the Castle.',
+      channel: 'blockwright',
+      durationSeconds: 72 * 60 + 40,
+      views: 18_442_091,
+      age: { value: 10, unit: 'month' },
+    },
+    {
+      key: 'gaming/four-frames',
+      title: 'The 4-Frame Trick That Broke a 12-Year World Record',
+      channel: 'split-second-archive',
+      durationSeconds: 23 * 60 + 51,
+      views: 2_874_500,
+      age: { value: 2, unit: 'year' },
+    },
+    {
+      key: 'gaming/lights-off',
+      title: "Don't Play This One With the Lights Off",
+      channel: 'nightlight-plays',
+      durationSeconds: 34 * 60 + 12,
+      views: 128_377,
+      age: { value: 17, unit: 'hour' },
+    },
+    {
+      key: 'gaming/pocket-console',
+      title: 'This $35 Handheld Has No Right to Be This Good',
+      channel: 'pocket-cartridge',
+      durationSeconds: 10 * 60 + 26,
+      views: 511_893,
+      age: { value: 3, unit: 'week' },
+    },
+    {
+      key: 'gaming/no-hit-run',
+      title: 'I Beat the Hardest Boss Without Getting Hit (It Took 312 Tries)',
+      channel: 'barely-dodged',
+      durationSeconds: 28 * 60 + 33,
+      views: 6_204_118,
+      age: { value: 4, unit: 'month' },
+    },
+    {
+      key: 'gaming/cozy-games',
+      title: "Cozy Games for When You're Tired 🌿",
+      channel: 'mossy-controller',
+      durationSeconds: 15 * 60 + 47,
+      views: 73_215,
+      age: { value: 6, unit: 'day' },
+    },
+    {
+      key: 'gaming/starter-weapons',
+      title: 'I Ranked Every Starter Weapon and Now Everyone Is Mad at Me',
+      channel: 'barely-dodged',
+      durationSeconds: 19 * 60 + 5,
+      views: 1_688_034,
+      age: { value: 1, unit: 'month' },
+    },
+    {
+      key: 'gaming/never-lost',
+      title: 'Why You Never Get Lost in This Game',
+      channel: 'level-theory',
+      durationSeconds: 17 * 60 + 20,
+      views: 924_466,
+      age: { value: 1, unit: 'year' },
+    },
+  ],
+};

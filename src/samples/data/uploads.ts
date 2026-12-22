@@ -1,0 +1,73 @@
+import type { SampleCollection } from '../types';
+
+export const uploads: SampleCollection = {
+  id: 'uploads',
+  name: 'Second Shelf uploads',
+  summary: 'Earlier videos from the sample channel, all in one house style.',
+  videos: [
+    {
+      key: 'uploads/desk-fan',
+      title: "This 1950s Desk Fan Was Seized Solid. Now It's Quieter Than My New One.",
+      channel: 'second-shelf',
+      durationSeconds: 16 * 60 + 41,
+      views: 84_210,
+      age: { value: 2, unit: 'week' },
+    },
+    {
+      key: 'uploads/radio',
+      title: 'First Sound in 40 Years: Reviving a Dead Tube Radio',
+      channel: 'second-shelf',
+      durationSeconds: 24 * 60 + 8,
+      views: 131_906,
+      age: { value: 1, unit: 'month' },
+    },
+    {
+      key: 'uploads/vise',
+      title: "90 Pounds of Rust to a Vise I'll Use Forever",
+      channel: 'second-shelf',
+      durationSeconds: 19 * 60 + 55,
+      views: 402_377,
+      age: { value: 2, unit: 'month' },
+    },
+    {
+      key: 'uploads/mantel-clock',
+      title: 'The Clock My Neighbour Threw Away',
+      channel: 'second-shelf',
+      durationSeconds: 21 * 60 + 12,
+      views: 96_540,
+      age: { value: 3, unit: 'month' },
+    },
+    {
+      key: 'uploads/typewriter',
+      title: '44 Stuck Keys, One Weekend',
+      channel: 'second-shelf',
+      durationSeconds: 28 * 60 + 36,
+      views: 218_069,
+      age: { value: 5, unit: 'month' },
+    },
+    {
+      key: 'uploads/turntable',
+      title: 'Why This Turntable Stopped (and the $2 Part That Fixed It)',
+      channel: 'second-shelf',
+      durationSeconds: 12 * 60 + 47,
+      views: 57_812,
+      age: { value: 7, unit: 'month' },
+    },
+    {
+      key: 'uploads/lantern',
+      title: 'Restoring a Kerosene Lantern From the Bottom of a Lake',
+      channel: 'second-shelf',
+      durationSeconds: 17 * 60 + 30,
+      views: 1_284_663,
+      age: { value: 10, unit: 'month' },
+    },
+    {
+      key: 'uploads/toaster',
+      title: 'Can You Restore a Toaster? Should You?',
+      channel: 'second-shelf',
+      durationSeconds: 13 * 60 + 19,
+      views: 39_418,
+      age: { value: 1, unit: 'year' },
+    },
+  ],
+};
