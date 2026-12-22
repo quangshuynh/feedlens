@@ -42,11 +42,15 @@ export function toFileName(text: string, fallback = 'untitled'): string {
   return slug || fallback;
 }
 
-/** Appends " 2", " 3" and so on until the name is not already taken. */
+/**
+ * Appends " 2", " 3" and so on until the name is not already taken. Counting goes on from a number
+ * that was appended before, but "Episode 12" keeps the one that belongs to it.
+ */
 export function uniqueName(base: string, taken: readonly string[]): string {
   const used = new Set(taken.map((name) => name.trim().toLowerCase()));
   if (!used.has(base.trim().toLowerCase())) return base;
-  const stem = base.replace(/\s+\d+$/, '');
+  const unnumbered = base.replace(/\s+\d+$/, '');
+  const stem = used.has(unnumbered.toLowerCase()) ? unnumbered : base;
   for (let suffix = 2; ; suffix += 1) {
     const candidate = `${stem} ${suffix}`;
     if (!used.has(candidate.toLowerCase())) return candidate;

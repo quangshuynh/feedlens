@@ -40,3 +40,8 @@ it('numbers repeated names', () => {
   expect(uniqueName('Draft', ['draft'])).toBe('Draft 2');
   expect(uniqueName('Draft 2', ['Draft', 'Draft 2'])).toBe('Draft 3');
 });
+
+it('uniqueName leaves numbers alone that belong to the name', () => {
+  expect(uniqueName('Episode 12', ['Episode 12'])).toBe('Episode 12 2');
+  expect(uniqueName('Episode 12', ['Episode 12', 'Episode 12 2'])).toBe('Episode 12 3');
+});
