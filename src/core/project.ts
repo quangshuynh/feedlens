@@ -130,6 +130,12 @@ export function activeVariation(project: Project): Variation {
   return active ?? (variations[0] as Variation);
 }
 
+/** The image that stands for a project in lists: the one on the stage, or the first there is. */
+export function coverOf(project: Project): Thumbnail | null {
+  const thumbnails = [activeVariation(project), ...project.doc.variations];
+  return thumbnails.find(({ thumbnail }) => thumbnail)?.thumbnail ?? null;
+}
+
 export function duplicateVariation(doc: ProjectDoc, id: string): [ProjectDoc, Variation] | null {
   const index = doc.variations.findIndex((variation) => variation.id === id);
   const source = doc.variations[index];

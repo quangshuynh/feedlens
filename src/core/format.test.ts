@@ -6,6 +6,7 @@ import {
   formatBytes,
   formatCompactCount,
   formatDuration,
+  formatSince,
   formatSubscribers,
   formatViewsLong,
   parseCount,
@@ -114,4 +115,26 @@ it('formats file sizes', () => {
     '2.3 MB',
     '50 MB',
   ]);
+});
+
+describe('formatSince', () => {
+  const now = new Date(2026, 11, 22, 12).getTime();
+  const MINUTE = 60_000;
+
+  it.each([
+    [0, 'just now'],
+    [59_000, 'just now'],
+    [MINUTE, '1 minute ago'],
+    [59 * MINUTE, '59 minutes ago'],
+    [60 * MINUTE, '1 hour ago'],
+    [24 * 60 * MINUTE, 'yesterday'],
+    [3.5 * 24 * 60 * MINUTE, '3 days ago'],
+  ])('says how long ago %i ms is', (elapsed, text) => {
+    expect(formatSince(now - elapsed, now)).toBe(text);
+  });
+
+  it('switches to a date after a month, and survives a clock that moved back', () => {
+    expect(formatSince(new Date(2026, 2, 4).getTime(), now)).toBe('on March 4, 2026');
+    expect(formatSince(now + 5 * MINUTE, now)).toBe('just now');
+  });
 });

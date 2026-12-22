@@ -126,3 +126,21 @@ export function formatAspectRatio(width: number, height: number): string {
   const match = familiar.find(([w, h]) => Math.abs(ratio - w / h) / (w / h) < 0.005);
   return match ? `${match[0]}:${match[1]}` : `${ratio.toFixed(2)}:1`;
 }
+
+const SINCE_STEPS = [
+  { unit: 'minute', seconds: 60 },
+  { unit: 'hour', seconds: 60 * 60 },
+  { unit: 'day', seconds: 24 * 60 * 60 },
+] as const;
+
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const calendar = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** When something last changed, for example "3 hours ago", "yesterday" or "on March 4, 2026". */
+export function formatSince(timestamp: number, now = Date.now()): string {
+  const seconds = Math.max(0, (now - timestamp) / 1000);
+  if (seconds < 60) return 'just now';
+  if (seconds >= 30 * 24 * 60 * 60) return `on ${calendar.format(timestamp)}`;
+  const step = SINCE_STEPS.findLast((item) => seconds >= item.seconds) ?? SINCE_STEPS[0];
+  return relative.format(-Math.floor(seconds / step.seconds), step.unit);
+}
