@@ -29,14 +29,18 @@ variation you are on.
 **Title.** The preview changes while you type. **Where the title is cut off** lists every page and
 shows which words do not fit there.
 
-**Length, views and age.** Type them the way YouTube shows them. Views accept short forms such as
-`12.5K`.
+**Length, views and age.** Type them the way YouTube shows them. Large numbers can be written as `12.5K`,
+`12,500` or `12.500`. When FeedLens cannot read a value, it says why and keeps the last one that worked.
 
 **Your channel.** The name, picture, subscriber count and verified mark apply to every variation.
 
 Under the thumbnail you see its dimensions, shape, file size and format. FeedLens tells you when
 something conflicts with YouTube's rules, for example a title with more than 100 characters. These are
 only notes. They never stop you.
+
+Click a heading in the details panel to close a section you do not need. It stays closed until you open it
+again. The buttons **Feed list** and **Details** in the header hide a whole panel, which leaves more room for
+the preview.
 
 ## Look at it on YouTube's pages
 
@@ -68,9 +72,10 @@ disappear next to the videos your audience really sees, so it is worth making th
   Automotive, Technology, Gaming, Education, Finance, Documentary, Lifestyle, Video essays or
   Entertainment. **Use this set** replaces the list. **Add to feed** keeps what is there. All sample
   videos and channels are fictional.
-- **Videos from YouTube.** Choose **Add video**, then **From YouTube links**, and paste up to 20 links.
-  FeedLens asks YouTube for the public title, channel name and thumbnail. YouTube does not share views,
-  length and age this way, so check those numbers yourself.
+- **Videos from YouTube.** Choose **Add video**, then **From YouTube links**, and paste one or more links.
+  FeedLens adds up to 20 at a time. The rest stay in the field for the next round, and so does every link that
+  failed. FeedLens asks YouTube for the public title, channel name and thumbnail. YouTube does not share
+  views, length and age this way, so check those numbers yourself.
 - **Your own images.** Drop thumbnails on the list, or choose **From images**.
 - **By hand.** **Blank video** adds an empty one. Select any video to change its details.
 
@@ -85,7 +90,8 @@ The channel page shows your earlier uploads instead. They are a separate list wi
 
 Each version of your video is a **variation** with its own thumbnail and title. They stand in the strip
 below the preview. Add more by dropping several images at once, or duplicate one and change its title.
-The menu on each variation has **Rename**, **Move** and **Delete**.
+The menu on each variation has **Rename**, **Move** and **Delete**. Undo brings back whatever you change, and
+shows the variation it belongs to.
 
 **Compare** at the top shows them together:
 
@@ -104,6 +110,9 @@ The menu on each variation has **Rename**, **Move** and **Delete**.
 - **Titles** gives all of them the same thumbnail.
 - **Every combination** mixes each thumbnail with each title, up to 24 pairs. If you like one that does
   not exist yet, keep it as a variation.
+
+Variations with the same thumbnail or the same title have nothing to compare there. They appear once, with
+all their letters, and a note says so.
 
 You can also hide the thumbnails to judge the titles, or hide the titles to judge the thumbnails.
 
@@ -143,6 +152,9 @@ Images are PNG or JPEG, at normal or double size. **Copy image** puts the image 
 can paste it into a post or chat. There is no watermark. If you want to tell people where the image
 comes from, turn on **Mention FeedLens**.
 
+The dialog shows how large the image will be. Browsers have a limit, and the one on an iPhone or iPad is low.
+FeedLens then makes the image as large as the browser allows, and says so.
+
 ## Projects and storage
 
 Projects save by themselves in this browser on this device. The header says **Saved** when everything is
@@ -151,7 +163,8 @@ stored. When you come back, FeedLens opens the project you used last.
 **Your browser can delete them.** That happens when you clear site data, when a cleaning tool does it, or
 when the device runs out of space. Private windows forget everything when you close them. Export a project
 file for anything you want to keep, and import it again on the projects page or by dropping it on the
-window.
+window. A project file can have up to 400 MB. If yours would be larger, duplicate the project and remove a
+different half of the images from each copy.
 
 The projects page also shows how much space FeedLens uses. There you can ask the browser to keep your
 projects longer, or delete everything.

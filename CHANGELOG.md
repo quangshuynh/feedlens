@@ -13,6 +13,7 @@ The first public version.
 - Common window widths, or any from 320 to 500 pixels on phones and 800 to 3200 on desktop, with YouTube's own
   column counts and sizes
 - Where your title is cut off on each page
+- Titles and names in Hebrew and Arabic, placed as on YouTube
 - Your position in the feed, and whether viewers see your video without scrolling
 - Notes about dimensions, shape, file size, format and title length that never block you
 
