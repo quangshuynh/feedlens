@@ -231,9 +231,22 @@ test.describe('the title and details', () => {
     await length.fill('4:30');
     await expect(app.own).toContainText('4:30');
     await length.fill('a while');
+    await expect(app.details.getByText('Not a length. Try 12:34.')).toBeVisible();
     await length.blur();
     await expect(app.own).toContainText('4:30');
     await expect(length).toHaveValue('4:30');
+    // The reason stays until the next try.
+    await expect(app.details.getByText('Not a length. Try 12:34.')).toBeVisible();
+    await length.fill('5:00');
+    await expect(app.details.getByText('Not a length. Try 12:34.')).toBeHidden();
+
+    const views = app.details.getByLabel('Views');
+    await views.fill('1,5K');
+    await expect(app.own).toContainText('1.5K');
+    await views.fill('lots');
+    await views.press('Enter');
+    await expect(views).toHaveValue('1,500');
+    await expect(app.details.getByText('Not a number. Try 12.5K.')).toBeVisible();
   });
 });
 

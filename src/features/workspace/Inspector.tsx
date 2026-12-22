@@ -31,13 +31,14 @@ import { useImageUrl } from '@/state/images';
 import { selectVideo, useStudio } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
-import { Field, ParsedInput, TextArea, TextInput } from '@/ui/Field';
+import { Field, ParsedField, TextArea, TextInput } from '@/ui/Field';
 import { Section } from '@/ui/Section';
 import { Switch } from '@/ui/Switch';
 import { TitleFits } from '../title/TitleFits';
 import { AvatarPicker, StatsFields } from './fields';
 import { FileButton, ThumbnailWell } from './ImagePicker';
 import s from './Inspector.module.css';
+import { NOT_A_NUMBER } from './problems';
 import { setSession } from './session';
 
 const TITLE_LIMIT = 100;
@@ -201,17 +202,14 @@ function OwnVideo({ project }: { project: Project }) {
                 Remove channel picture
               </Button>
             )}
-            <Field label="Subscribers">
-              {(ids) => (
-                <ParsedInput
-                  {...ids}
-                  value={channel.subscribers}
-                  format={formatNumber}
-                  parse={parseCount}
-                  onChange={(subscribers) => setChannel({ subscribers })}
-                />
-              )}
-            </Field>
+            <ParsedField
+              label="Subscribers"
+              problem={NOT_A_NUMBER}
+              value={channel.subscribers}
+              format={formatNumber}
+              parse={parseCount}
+              onChange={(subscribers) => setChannel({ subscribers })}
+            />
             <Switch
               label="Verified channel"
               checked={channel.verified}

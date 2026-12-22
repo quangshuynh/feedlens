@@ -16,7 +16,7 @@ import { shuffleOwnSlot } from '@/state/actions';
 import { clearLens, useLens } from '@/state/lens';
 import { setView } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
-import { Field, ParsedInput } from '@/ui/Field';
+import { ParsedField } from '@/ui/Field';
 import { Menu, MenuChoices } from '@/ui/Menu';
 import { Popover } from '@/ui/Popover';
 import { ScrollRow } from '@/ui/ScrollRow';
@@ -25,6 +25,7 @@ import { DESKTOP_WIDTH, MOBILE_WIDTH } from '@/youtube/layout';
 import { VIEWPORT_PRESETS } from '@/youtube/viewports';
 import { LensControls } from '../lens/LensControls';
 import { LENSES } from '../lens/lenses';
+import { notWhole, parseWhole } from './problems';
 import { setSession, useSession, ZOOM_STEPS } from './session';
 import { SURFACES, surfaceOf } from './surfaces';
 import s from './Toolbar.module.css';
@@ -103,26 +104,16 @@ export function WidthControl({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-      <Field
+      <ParsedField
         label="Custom width"
         hint={`${range.min} to ${range.max} pixels. YouTube rearranges itself as this changes.`}
-      >
-        {(ids) => (
-          <ParsedInput
-            {...ids}
-            inputMode="numeric"
-            value={width}
-            format={String}
-            parse={(text) => {
-              const value = Number(text.trim());
-              return Number.isInteger(value) && value >= range.min && value <= range.max
-                ? value
-                : null;
-            }}
-            onChange={setWidth}
-          />
-        )}
-      </Field>
+        inputMode="numeric"
+        problem={notWhole(range.min, range.max)}
+        value={width}
+        format={String}
+        parse={(text) => parseWhole(text, range.min, range.max)}
+        onChange={setWidth}
+      />
     </Popover>
   );
 }

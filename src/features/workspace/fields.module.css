@@ -8,16 +8,6 @@
   grid-column: 1 / -1;
 }
 
-.pair {
-  display: flex;
-  gap: 8px;
-}
-
-.amount {
-  width: 64px;
-  flex: none;
-}
-
 .avatar {
   display: flex;
   flex: none;

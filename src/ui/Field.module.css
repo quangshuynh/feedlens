@@ -17,6 +17,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.pair > input {
+  width: 64px;
+  flex: none;
+}
+
 .note {
   color: var(--fl-text-3);
   font: var(--fl-type-small);
