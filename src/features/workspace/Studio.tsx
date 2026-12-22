@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ListVideo, MonitorPlay, SlidersHorizontal, SquareSplitHorizontal } from 'lucide-react';
 import { hrefTo, navigate } from '@/app/router';
 import type { Project } from '@/core/types';
+import { announce } from '@/state/notices';
 import { FEED_WIDTH, INSPECTOR_WIDTH, setPreferences, usePreferences } from '@/state/preferences';
 import { openProject, useStudio } from '@/state/studio';
 import { Button, ButtonLink } from '@/ui/Button';
@@ -154,9 +155,11 @@ function WideBody({ project, size }: { project: Project; size: LayoutSize }) {
 }
 
 function Unavailable({ failed, projectId }: { failed: boolean; projectId: string }) {
+  const title = failed ? 'This project could not be opened' : 'This project is not in this browser';
+  useEffect(() => announce(title), [title]);
   return (
     <main className={s.message}>
-      <h1>{failed ? 'This project could not be opened' : 'This project is not in this browser'}</h1>
+      <h1>{title}</h1>
       <p>
         {failed
           ? 'Your browser did not return the saved project. Trying again often helps.'
@@ -180,10 +183,10 @@ interface StudioProps {
 }
 
 export function Studio({ projectId, compare }: StudioProps) {
-  const status = useStudio((state) => state.status);
+  const status = useStudio((state) => (state.projectId === projectId ? state.status : 'loading'));
   const project = useStudio((state) => state.project);
   const size = useLayoutSize();
-  const ready = status === 'ready' && project?.id === projectId ? project : null;
+  const ready = status === 'ready' ? project : null;
   useShortcuts(ready, compare);
 
   useEffect(() => void openProject(projectId), [projectId]);

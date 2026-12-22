@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createProject } from '@/core/project';
 import { setSession } from '@/features/workspace/session';
+import { useNotices } from '@/state/notices';
 import { closeProject } from '@/state/studio';
 import { setRepository } from '@/storage';
 import { MemoryRepository } from '@/storage/memoryRepository';
@@ -75,6 +76,53 @@ describe('pages', () => {
     await heading('About FeedLens');
     await waitFor(() => expect(document.activeElement).toContainElement(screen.getByRole('main')));
     expect(await screen.findByText('About - FeedLens')).toBeInTheDocument();
+  });
+});
+
+describe('announcements', () => {
+  const studio = (projectId: string) => ({ page: 'studio', projectId, compare: false }) as const;
+
+  /** Everything a screen reader gets to hear from now on. */
+  function listen(): string[] {
+    const heard: string[] = [];
+    useNotices.subscribe(({ announcement }, before) => {
+      if (announcement !== before.announcement) heard.push(announcement);
+    });
+    return heard;
+  }
+
+  it('name the project that opens, not the one before', async () => {
+    const [first, second] = ['First', 'Second'].map((name) => createProject({ name }));
+    await repository.saveProject(first!);
+    await repository.saveProject(second!);
+    window.location.hash = `#/studio/${first!.id}`;
+    render(<App />);
+    await heading('First');
+    const heard = listen();
+    act(() => navigate(studio(second!.id)));
+    await heading('Second');
+    expect(document.title).toBe('Second - FeedLens');
+    expect(heard).toEqual(['Second - FeedLens']);
+  });
+
+  it('say when a project is missing, but not about the next one', async () => {
+    const project = createProject({ name: 'Lens video' });
+    await repository.saveProject(project);
+    window.location.hash = '#/guide';
+    render(<App />);
+    await heading('Getting started');
+    const heard = listen();
+    act(() => navigate(studio('from-a-friend')));
+    await heading('This project is not in this browser');
+    act(() => navigate({ page: 'projects' }));
+    await heading('Projects');
+    act(() => navigate(studio(project.id)));
+    await heading('Lens video');
+    expect(heard).toEqual([
+      'This project is not in this browser',
+      'Projects - FeedLens',
+      'Lens video - FeedLens',
+    ]);
   });
 });
 

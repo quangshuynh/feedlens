@@ -70,11 +70,16 @@ function Page({ route }: { route: Route }) {
 
 /** A page load moves focus to the top and reads the title. Changing the hash does neither. */
 function usePageChange(route: Route) {
-  const projectName = useStudio((state) => state.project?.name);
+  const projectName = useStudio(({ project }) =>
+    route.page === 'studio' && project?.id === route.projectId ? project.name : undefined,
+  );
   const title = pageTitle(route, projectName);
+  // A project has no name to announce until it is open.
+  const named = route.page !== 'studio' || projectName !== undefined;
   const place = route.page === 'studio' ? `studio/${route.projectId}` : route.page;
   const container = useRef<HTMLDivElement>(null);
   const previous = useRef(place);
+  const announced = useRef(place);
 
   useEffect(() => {
     document.title = title;
@@ -85,8 +90,13 @@ function usePageChange(route: Route) {
     previous.current = place;
     window.scrollTo(0, 0);
     container.current?.focus({ preventScroll: true });
-    announce(document.title);
   }, [place]);
+
+  useEffect(() => {
+    if (!named || announced.current === place) return;
+    announced.current = place;
+    announce(document.title);
+  }, [named, place]);
 
   return container;
 }

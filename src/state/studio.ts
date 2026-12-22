@@ -11,6 +11,8 @@ export type StudioStatus = 'idle' | 'loading' | 'ready' | 'missing' | 'failed';
 export type SaveState = 'saved' | 'pending' | 'failed';
 
 interface StudioState {
+  /** The project that the status is about. */
+  projectId: string | null;
   status: StudioStatus;
   project: Project | null;
   history: History<ProjectDoc>;
@@ -20,6 +22,7 @@ interface StudioState {
 }
 
 const EMPTY: StudioState = {
+  projectId: null,
   status: 'idle',
   project: null,
   history: emptyHistory(),
@@ -31,7 +34,7 @@ export const useStudio = create<StudioState>(() => EMPTY);
 
 /** Puts a project that is already in memory on the desk. */
 export function showProject(project: Project): void {
-  useStudio.setState({ ...EMPTY, status: 'ready', project });
+  useStudio.setState({ ...EMPTY, projectId: project.id, status: 'ready', project });
 }
 
 const unfinished = new Set<Promise<void>>();
@@ -59,20 +62,20 @@ export async function openProject(id: string): Promise<void> {
   if (project?.id === id && status === 'ready') return;
   await finishWork();
   if (request !== requests) return;
-  useStudio.setState({ ...EMPTY, status: 'loading' });
+  useStudio.setState({ ...EMPTY, projectId: id, status: 'loading' });
   try {
     const repository = await getRepository();
     const found = await repository.getProject(id);
     if (request !== requests) return;
     if (!found) {
-      useStudio.setState({ ...EMPTY, status: 'missing' });
+      useStudio.setState({ ...EMPTY, projectId: id, status: 'missing' });
       return;
     }
     showProject(found);
     await repository.setLastProjectId(id);
   } catch {
     if (request === requests && !useStudio.getState().project)
-      useStudio.setState({ ...EMPTY, status: 'failed' });
+      useStudio.setState({ ...EMPTY, projectId: id, status: 'failed' });
   }
 }
 
