@@ -174,6 +174,27 @@ test.describe('with three variations', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('heading', { name: 'A', exact: true })).toBeVisible();
   });
+
+  test('a blind test gives no names away and survives a look at the preview', async ({ page }) => {
+    await view(page, 'In feed');
+    await page.getByRole('button', { name: 'Blind test' }).click();
+    const pages = page.getByRole('region', { name: /^Page with / });
+    await expect(pages).toHaveCount(3);
+    const names = await pages.evaluateAll((regions) =>
+      regions.map((region) => region.getAttribute('aria-label')),
+    );
+    expect(names).toEqual(['Page with 1', 'Page with 2', 'Page with 3']);
+    await page.getByRole('button', { name: 'I would click this' }).first().click();
+    await expect(page.getByText('Picked once.')).toBeVisible();
+
+    const mode = page.getByRole('navigation', { name: 'Mode' });
+    await mode.getByRole('link', { name: 'Preview' }).click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await mode.getByRole('link', { name: 'Compare' }).click();
+    await expect(page.getByText('Picked once.')).toBeVisible();
+    await page.getByRole('button', { name: 'Reveal picks' }).click();
+    await expect(page.getByText('1 of 1')).toHaveCount(1);
+  });
 });
 
 test.describe('inspection lenses', () => {

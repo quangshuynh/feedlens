@@ -18,12 +18,14 @@ export function BlindBar({ test, candidates, onReveal, onRestart, onStop }: Blin
   if (!revealed) {
     return (
       <div className={s.bar}>
-        <p role="status">
-          <strong>Which one would you click?</strong>{' '}
-          {rounds === 0
-            ? 'Names are hidden and the order changes after each pick.'
-            : `Picked ${times(rounds)}. Pick again, or see what you chose.`}
-        </p>
+        <div className={s.report} role="status">
+          <p>
+            <strong>Which one would you click?</strong>{' '}
+            {rounds === 0
+              ? 'Names are hidden and the order changes after each pick.'
+              : `Picked ${times(rounds)}. Pick again, or see what you chose.`}
+          </p>
+        </div>
         <Button variant="primary" disabled={rounds === 0} onClick={onReveal}>
           Reveal picks
         </Button>
@@ -38,7 +40,8 @@ export function BlindBar({ test, candidates, onReveal, onRestart, onStop }: Blin
     .toSorted((a, b) => b.count - a.count);
   return (
     <div className={s.bar}>
-      <div className={s.result}>
+      {/* The same element as before, so that screen readers announce the result. */}
+      <div className={s.report} role="status">
         <ul>
           {results.map(({ id, label, count }) => (
             <li key={id}>
@@ -50,7 +53,9 @@ export function BlindBar({ test, candidates, onReveal, onRestart, onStop }: Blin
             </li>
           ))}
         </ul>
-        <p>These are the picks made on this screen. They do not predict what viewers will do.</p>
+        <p className={s.note}>
+          These are the picks made on this screen. They do not predict what viewers will do.
+        </p>
       </div>
       <Button onClick={onRestart}>Test again</Button>
       <Button variant="ghost" onClick={onStop}>

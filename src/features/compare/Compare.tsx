@@ -1,13 +1,14 @@
 import { Copy, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { hrefTo } from '@/app/router';
 import { buildCandidates, type Candidate } from '@/core/candidates';
 import type { Project } from '@/core/types';
 import { addThumbnails, copyVariation, keepAsVariation, showVariation } from '@/state/actions';
-import { announce } from '@/state/notices';
 import { setLab } from '@/state/studio';
 import { Button, ButtonLink } from '@/ui/Button';
 import { FileButton } from '../workspace/ImagePicker';
+import { setSession, useSession } from '../workspace/session';
 import { inBlindOrder, recordPick, startBlindTest, type BlindTest } from './blind';
 import { BlindBar } from './BlindBar';
 import s from './Compare.module.css';
@@ -48,7 +49,12 @@ function NotEnough({ project }: { project: Project }) {
 /** Puts variations next to each other under the same conditions. */
 export function Compare({ project }: { project: Project }) {
   const { lab, doc, view } = project;
-  const [test, setTest] = useState<BlindTest | null>(null);
+  const blindTest = useSession((state) => state.blindTest);
+  const test = blindTest?.projectId === project.id ? blindTest.test : null;
+  const setTest = (next: BlindTest | null) =>
+    setSession({ blindTest: next && { projectId: project.id, test: next } });
+  const testButton = useRef<HTMLButtonElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   // The titles view always lists titles, whatever the other views compare.
   const compareBy = lab.view === 'titles' ? 'titles' : lab.compareBy;
   const candidates = useMemo(
@@ -56,7 +62,16 @@ export function Compare({ project }: { project: Project }) {
     [doc.variations, compareBy, lab.sharedVariationId],
   );
   const hidden = test !== null && !test.revealed;
-  const shown = hidden ? inBlindOrder(candidates, test) : candidates;
+  const ordered = hidden ? inBlindOrder(candidates, test) : candidates;
+  // Numbers take the place of names. As ids, they also keep every card where it is when the order
+  // changes, so the keyboard does not follow the one that was picked.
+  const shown = hidden
+    ? ordered.map((candidate, index) => ({
+        ...candidate,
+        id: `${index}`,
+        label: `${index + 1}`,
+      }))
+    : ordered;
   const activeId = compareBy === 'variations' && !hidden ? view.activeVariationId : null;
 
   const start = () => {
@@ -64,18 +79,26 @@ export function Compare({ project }: { project: Project }) {
     setTest(startBlindTest(candidates.map(({ id }) => id)));
   };
 
-  const pick = (candidate: Candidate) => {
-    if (!test) return;
-    setTest(recordPick(test, candidate.id));
-    announce('Picked. The order has changed.');
+  const restart = () => {
+    flushSync(start);
+    canvas.current?.querySelector('button')?.focus();
+  };
+
+  const stop = () => {
+    testButton.current?.focus();
+    setTest(null);
+  };
+
+  const pick = (candidate: Candidate | undefined) => {
+    if (test && candidate) setTest(recordPick(test, candidate.id));
   };
 
   const renderLabel = (candidate: Candidate, index: number) => {
     if (hidden) {
       return (
         <div className={s.label}>
-          <h2>{index + 1}</h2>
-          <Button size="small" onClick={() => pick(candidate)}>
+          <h2>{candidate.label}</h2>
+          <Button size="small" onClick={() => pick(ordered[index])}>
             I would click this
           </Button>
         </div>
@@ -119,21 +142,22 @@ export function Compare({ project }: { project: Project }) {
         project={project}
         blind={test !== null}
         canTest={candidates.length > 1 || test !== null}
-        onBlindTest={() => (test ? setTest(null) : start())}
+        testButton={testButton}
+        onBlindTest={() => (test ? stop() : start())}
       />
       {test && (
         <BlindBar
           test={test}
           candidates={candidates}
           onReveal={() => setTest({ ...test, revealed: true })}
-          onRestart={start}
-          onStop={() => setTest(null)}
+          onRestart={restart}
+          onStop={stop}
         />
       )}
       {doc.variations.length < 2 ? (
         <NotEnough project={project} />
       ) : View ? (
-        <div className={s.canvas}>
+        <div ref={canvas} className={s.canvas}>
           <View {...props} />
         </div>
       ) : (

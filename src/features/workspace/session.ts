@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { BlindTest } from '../compare/blind';
 
 export type MobileTab = 'edit' | 'preview' | 'feed';
 export type Zoom = 'fit' | number;
@@ -16,6 +17,8 @@ interface Session {
   contrastOpen: boolean;
   /** Links waiting in the import dialog. Null while it is closed. */
   importLinks: string | null;
+  /** Kept here, so that a look at the preview does not end it. */
+  blindTest: { projectId: string; test: BlindTest } | null;
 }
 
 /** What is open right now. Resets with the page, unlike preferences. */
@@ -28,6 +31,7 @@ export const useSession = create<Session>(() => ({
   collectionsOpen: false,
   contrastOpen: false,
   importLinks: null,
+  blindTest: null,
 }));
 
 export const setSession = (patch: Partial<Session>) => useSession.setState(patch);

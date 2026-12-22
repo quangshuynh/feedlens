@@ -281,6 +281,18 @@ test.describe('the keyboard keeps its place when the control it was on goes away
     await app.openSample();
     const mode = page.getByRole('navigation', { name: 'Mode' });
     await press(mode.getByRole('link', { name: 'Compare' }));
+    await press(page.getByRole('button', { name: 'Blind test' }));
+    await press(page.getByRole('button', { name: 'I would click this' }).nth(1));
+    await expect(page.getByRole('status').first()).toContainText('Picked once');
+    // Following the one that was picked would tell where it went.
+    await expect(page.getByRole('button', { name: 'I would click this' }).nth(1)).toBeFocused();
+    await press(page.getByRole('button', { name: 'Reveal picks' }));
+    await expect(page.getByRole('button', { name: 'Test again' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'I would click this' }).first()).toBeFocused();
+    await press(page.getByRole('button', { name: 'Stop' }));
+    await expect(page.getByRole('button', { name: 'Blind test' })).toBeFocused();
+
     await press(page.getByRole('link', { name: 'Open variation B in the preview' }));
     await expect(app.stage).toBeVisible();
     await expect(page.getByRole('main')).toBeFocused();

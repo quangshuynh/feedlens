@@ -1,4 +1,5 @@
 import { ChevronDown, EyeOff, ImageOff, Shuffle } from 'lucide-react';
+import type { Ref } from 'react';
 import type { CompareBy, LabView, Project } from '@/core/types';
 import { setLab } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
@@ -76,10 +77,11 @@ interface LabToolbarProps {
   project: Project;
   blind: boolean;
   canTest: boolean;
+  testButton: Ref<HTMLButtonElement>;
   onBlindTest: () => void;
 }
 
-export function LabToolbar({ project, blind, canTest, onBlindTest }: LabToolbarProps) {
+export function LabToolbar({ project, blind, canTest, testButton, onBlindTest }: LabToolbarProps) {
   const { view, showThumbnails, showTitles } = project.lab;
   const showsPage = view !== 'titles' && view !== 'sizes';
   const narrow = useLayoutSize() === 'narrow';
@@ -119,6 +121,7 @@ export function LabToolbar({ project, blind, canTest, onBlindTest }: LabToolbarP
         )}
         {view !== 'titles' && <LensMenu />}
         <Button
+          ref={testButton}
           variant={blind ? 'secondary' : 'ghost'}
           icon={<Shuffle size={16} />}
           disabled={!canTest}
