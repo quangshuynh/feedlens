@@ -24,6 +24,20 @@ export function formatCompactCount(count: number): string {
   return String(value);
 }
 
+/** Subscriber counts keep three digits: 5.11M, 48.2K, 311K. */
+export function formatSubscribers(count: number): string {
+  const value = Math.max(0, Math.floor(count));
+  for (const { size, suffix } of COUNT_STEPS) {
+    if (value < size) continue;
+    const scaled = value / size;
+    const decimals = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+    // Counting in whole steps avoids floating point results such as 1.1499999.
+    const shown = Math.floor(value / (size / 10 ** decimals)) / 10 ** decimals;
+    return `${shown}${suffix}`;
+  }
+  return String(value);
+}
+
 export function formatViewsLong(count: number): string {
   if (count < 1) return 'No views';
   if (count === 1) return '1 view';

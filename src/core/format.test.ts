@@ -6,6 +6,7 @@ import {
   formatBytes,
   formatCompactCount,
   formatDuration,
+  formatSubscribers,
   formatViewsLong,
   parseCount,
   parseDuration,
@@ -26,6 +27,20 @@ describe('formatCompactCount', () => {
     [2_100_000_000, '2.1B'],
   ])('shows %i as %s', (count, expected) => {
     expect(formatCompactCount(count)).toBe(expected);
+  });
+});
+
+describe('formatSubscribers', () => {
+  it.each([
+    [0, '0'],
+    [840, '840'],
+    [1_150, '1.15K'],
+    [48_290, '48.2K'],
+    [311_900, '311K'],
+    [1_240_000, '1.24M'],
+    [5_119_999, '5.11M'],
+  ])('shows %i as %s', (count, expected) => {
+    expect(formatSubscribers(count)).toBe(expected);
   });
 });
 
