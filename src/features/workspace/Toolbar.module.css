@@ -1,4 +1,5 @@
 .toolbar {
+  container: toolbar / inline-size;
   display: flex;
   flex: none;
   align-items: center;
@@ -9,6 +10,13 @@
   background: var(--fl-panel);
   gap: 6px;
   scrollbar-width: none;
+}
+
+/* Between two open panels on a laptop, the icons have to be enough. */
+@container toolbar (max-width: 700px) {
+  .optional {
+    display: none;
+  }
 }
 
 .surface {

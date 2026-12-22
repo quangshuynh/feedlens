@@ -154,14 +154,15 @@ export function LensMenu() {
     <span className={s.lens}>
       <Popover
         label="Lens"
-        align="end"
+        // Opens away from the page, because its effect is what people want to look at.
+        align="start"
         trigger={
           <Button
             variant={active ? 'secondary' : 'ghost'}
             icon={<Aperture size={16} />}
             aria-label={active ? `Lens: ${label}` : 'Lens'}
           >
-            {active ? label : 'Lens'}
+            <span className={s.optional}>{active ? label : 'Lens'}</span>
           </Button>
         }
       >
@@ -184,7 +185,7 @@ function ZoomMenu() {
           icon={<ZoomIn size={16} />}
           aria-label={`Zoom, ${zoom === 'fit' ? 'fit to window' : percent(zoom)}`}
         >
-          {zoom === 'fit' ? 'Fit' : percent(zoom)}
+          <span className={s.optional}>{zoom === 'fit' ? 'Fit' : percent(zoom)}</span>
         </Button>
       }
     >
