@@ -28,6 +28,7 @@ import {
 } from '@/state/actions';
 import { listKeyFor } from '@/state/feed';
 import { useImageUrl } from '@/state/images';
+import { toggleSection, usePreferences } from '@/state/preferences';
 import { selectVideo, useStudio } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
@@ -42,6 +43,16 @@ import { NOT_A_NUMBER } from './problems';
 import { setSession } from './session';
 
 const TITLE_LIMIT = 100;
+
+/** Once closed, a group stays closed for every variation and video, also after the next visit. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const closed = usePreferences(({ closedSections }) => closedSections.includes(title));
+  return (
+    <Section title={title} open={!closed} onToggle={() => toggleSection(title)}>
+      {children}
+    </Section>
+  );
+}
 
 function Checks({ checks }: { checks: readonly Check[] }) {
   if (checks.length === 0) return null;
@@ -149,13 +160,13 @@ function VariationDetails({ variation, project }: { variation: Variation; projec
           </Field>
           <Checks checks={checkTitle(title).filter(({ id: check }) => check !== 'title-empty')} />
         </div>
-        <Section title="Where the title is cut off">
+        <Group title="Where the title is cut off">
           <TitleFits
             title={title}
             desktopWidth={project.view.desktopWidth}
             mobileWidth={project.view.mobileWidth}
           />
-        </Section>
+        </Group>
       </div>
     </>
   );
@@ -168,13 +179,13 @@ function OwnVideo({ project }: { project: Project }) {
     <>
       <PanelHead title={`Variation ${variation.name}`} />
       <div className={s.scroll}>
-        <VariationDetails key={variation.id} variation={variation} project={project} />
+        <VariationDetails variation={variation} project={project} />
         <div className={s.group}>
-          <Section title="Video">
+          <Group title="Video">
             <StatsFields value={stats} onChange={setStats} />
             <p className={s.note}>Every variation shares these details and the channel.</p>
-          </Section>
-          <Section title="Channel">
+          </Group>
+          <Group title="Channel">
             <div className={s.channel}>
               <AvatarPicker
                 picture={channel.avatar}
@@ -215,7 +226,7 @@ function OwnVideo({ project }: { project: Project }) {
               checked={channel.verified}
               onChange={(verified) => setChannel({ verified })}
             />
-          </Section>
+          </Group>
         </div>
       </div>
     </>
@@ -267,11 +278,11 @@ function OtherVideo({ video, isUpload }: { video: ListedVideo; isUpload: boolean
           </Field>
         </div>
         <div className={s.group}>
-          <Section title="Video">
+          <Group title="Video">
             <StatsFields value={video} onChange={(patch) => updateListed(id, patch)} />
-          </Section>
+          </Group>
           {!isUpload && (
-            <Section title="Channel">
+            <Group title="Channel">
               <div className={s.channel}>
                 <AvatarPicker
                   picture={channel.avatar}
@@ -294,7 +305,7 @@ function OtherVideo({ video, isUpload }: { video: ListedVideo; isUpload: boolean
                 checked={channel.verified}
                 onChange={(verified) => setName({ verified })}
               />
-            </Section>
+            </Group>
           )}
           <div className={s.end}>
             <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => removeListed(id)}>

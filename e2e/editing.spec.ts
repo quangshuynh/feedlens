@@ -253,6 +253,20 @@ test.describe('the title and details', () => {
 test.describe('variations', () => {
   test.beforeEach(({ app }) => app.openSample());
 
+  test('a section of the details that was closed stays closed', async ({ page, app }) => {
+    const section = app.details.getByRole('button', { name: 'Where the title is cut off' });
+    await expect(section).toHaveAttribute('aria-expanded', 'true');
+    await section.click();
+    await expect(section).toHaveAttribute('aria-expanded', 'false');
+    await app.variations('B').click();
+    await expect(app.variations('B')).toHaveAttribute('aria-current', 'true');
+    await expect(section).toHaveAttribute('aria-expanded', 'false');
+    await page.reload();
+    await expect(section).toHaveAttribute('aria-expanded', 'false');
+    await section.click();
+    await expect(app.details.getByText(/^Search results/)).toBeVisible();
+  });
+
   test('can be duplicated, renamed, moved and deleted from the strip', async ({ page, app }) => {
     const options = (name: string) =>
       app.strip.getByRole('button', { name: `Options for variation ${name}` });

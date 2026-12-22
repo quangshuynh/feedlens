@@ -25,6 +25,17 @@ describe('readPreferences', () => {
   it.each(['not json', '[]', 'null', '{"theme":"neon"}'])('survives %s', (text) => {
     expect(readPreferences(text).theme).toBe('system');
   });
+
+  it.each([
+    ['["Channel"]', ['Channel']],
+    ['[1]', []],
+    ['{}', []],
+    ['null', []],
+    ['"Channel"', []],
+  ])('reads closed sections stored as %s', (stored, expected) => {
+    const { closedSections } = readPreferences(`{"closedSections":${stored}}`);
+    expect(closedSections).toEqual(expected);
+  });
 });
 
 describe('preferences', () => {

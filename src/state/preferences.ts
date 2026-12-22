@@ -11,6 +11,8 @@ export interface Preferences {
   feedWidth: number;
   inspectorOpen: boolean;
   inspectorWidth: number;
+  /** Titles of the groups in the details panel that the creator closed. */
+  closedSections: readonly string[];
   /** Adds a small "Made with FeedLens" line to exported sheets. */
   creditExports: boolean;
 }
@@ -25,10 +27,16 @@ const DEFAULTS: Preferences = {
   feedWidth: FEED_WIDTH.initial,
   inspectorOpen: true,
   inspectorWidth: INSPECTOR_WIDTH.initial,
+  closedSections: [],
   creditExports: false,
 };
 
 const KEY = 'feedlens:preferences';
+
+const isLike = (value: unknown, example: unknown) =>
+  Array.isArray(example)
+    ? Array.isArray(value) && value.every((item) => typeof item === 'string')
+    : typeof value === typeof example;
 
 /** Keeps only values of the expected type, so a damaged entry cannot break the workspace. */
 export function readPreferences(text: string | null): Preferences {
@@ -38,7 +46,7 @@ export function readPreferences(text: string | null): Preferences {
     if (typeof saved !== 'object' || saved === null) return preferences;
     for (const key of Object.keys(DEFAULTS) as (keyof Preferences)[]) {
       const value = (saved as Partial<Record<keyof Preferences, unknown>>)[key];
-      if (typeof value === typeof DEFAULTS[key]) Object.assign(preferences, { [key]: value });
+      if (isLike(value, DEFAULTS[key])) Object.assign(preferences, { [key]: value });
     }
   } catch {
     // Unreadable preferences fall back to the defaults.
@@ -64,6 +72,15 @@ export function setPreferences(patch: Partial<Preferences>): void {
   } catch {
     // Private windows can refuse storage. The choice still applies until the page closes.
   }
+}
+
+export function toggleSection(title: string): void {
+  const { closedSections: closed } = usePreferences.getState();
+  setPreferences({
+    closedSections: closed.includes(title)
+      ? closed.filter((other) => other !== title)
+      : [...closed, title],
+  });
 }
 
 export function resetPreferences(): void {
