@@ -8,7 +8,8 @@ import { Spinner } from '@/ui/Spinner';
 import s from './ImportDialog.module.css';
 import { setSession, useSession } from './session';
 
-const MAX_LINKS = 20;
+/** Every link means two requests to YouTube, so a long list goes there in several rounds. */
+const LINKS_AT_ONCE = 20;
 
 const close = () => setSession({ importLinks: null });
 
@@ -19,7 +20,9 @@ function ImportForm({ initial }: { initial: string }) {
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => running.current?.abort(), []);
 
-  const links = text.split(/\s+/).filter(Boolean).slice(0, MAX_LINKS);
+  const all = [...new Set(text.split(/\s+/).filter(Boolean))];
+  const links = all.slice(0, LINKS_AT_ONCE);
+  const waiting = all.slice(LINKS_AT_ONCE);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -34,12 +37,13 @@ function ImportForm({ initial }: { initial: string }) {
     if (added > 0) {
       notify(`Imported ${added === 1 ? 'the video' : `${added} videos`}. Check the view counts.`);
     }
-    if (problems.length === 0) {
+    // Only links that failed or did not have their turn yet stay behind.
+    const rest = [...problems.map(({ link }) => link), ...waiting];
+    if (rest.length === 0) {
       close();
       return;
     }
-    // Only the links that still need attention stay behind.
-    setText(problems.map(({ link }) => link).join('\n'));
+    setText(rest.join('\n'));
     setFailed(problems);
   };
 
@@ -47,7 +51,11 @@ function ImportForm({ initial }: { initial: string }) {
     <form className={s.form} onSubmit={(event) => void submit(event)}>
       <Field
         label="Video links"
-        hint="One per line, up to 20. FeedLens asks YouTube for each title, channel name and thumbnail. View counts, lengths and dates are not available this way, so you fill those in."
+        hint={
+          waiting.length > 0
+            ? `FeedLens imports ${LINKS_AT_ONCE} videos at a time. The other ${waiting.length === 1 ? 'link stays' : `${waiting.length} links stay`} here for the next round.`
+            : 'One per line. FeedLens asks YouTube for each title, channel name and thumbnail. View counts, lengths and dates are not available this way, so you fill those in.'
+        }
       >
         {(ids) => (
           <TextArea

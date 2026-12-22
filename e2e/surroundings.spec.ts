@@ -224,6 +224,21 @@ test.describe('importing public videos', () => {
     await expect.poll(() => app.titlesInFeed()).toContain('A public video & its title');
   });
 
+  test('more links than fit into one import wait for the next one', async ({ page, app }) => {
+    const links = [...Array(23).keys()].map((number) => `${LINK}&t=${number}`);
+    // Twice the same link is still one video.
+    await pasteInto(page, { text: [links[0], ...links].join('\n') });
+    const dialog = page.getByRole('dialog', { name: 'Import from YouTube' });
+    await expect(dialog.getByText('The other 3 links stay here')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Import 20 videos' }).click();
+    await expect(app.notices).toContainText('Imported 20 videos.');
+    await expect(dialog.getByLabel('Video links')).toHaveValue(links.slice(20).join('\n'));
+    await expect(dialog.getByText('links stay here')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Import 3 videos' }).click();
+    await expect(dialog).toBeHidden();
+    await expect.poll(async () => (await app.titlesInFeed()).length).toBeGreaterThan(23);
+  });
+
   test('being offline is explained and nothing is lost', async ({ page, app, watch }) => {
     watch.allow(/Failed to load resource|NetworkError|ERR_|blocked/i);
     await page.route('https://www.youtube.com/**', (route) => route.abort());
