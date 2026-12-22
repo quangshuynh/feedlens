@@ -1,4 +1,4 @@
-import type { CompareBy, Thumbnail, Variation } from './types';
+import type { CompareBy, LabSettings, Thumbnail, Variation } from './types';
 
 /** One thing being compared in the lab: a thumbnail and title pair with a label. */
 export interface Candidate {
@@ -23,6 +23,10 @@ function distinctBy(variations: readonly Variation[], key: (item: Variation) => 
 
 const thumbnailKey = (variation: Variation) => variation.thumbnail?.ref ?? '';
 const titleKey = (variation: Variation) => variation.title.trim();
+
+/** The titles view always lists titles, whatever the other views compare. */
+export const comparedIn = ({ view, compareBy }: LabSettings): CompareBy =>
+  view === 'titles' ? 'titles' : compareBy;
 
 export function buildCandidates(
   variations: readonly Variation[],

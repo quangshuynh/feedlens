@@ -173,6 +173,40 @@ test('uploaded images are part of the export', async ({ page, app }) => {
   expect(average[0] - average[2]).toBeGreaterThan(40);
 });
 
+test('an image of the comparison follows the lab only while the lab is open', async ({
+  page,
+  app,
+}) => {
+  await app.openSample();
+  const mode = page.getByRole('navigation', { name: 'Mode' });
+  const settings = page.getByRole('group', { name: 'Comparison settings' });
+  /** How many different titles and thumbnails the image shows. */
+  const contents = async () => {
+    await app.openExport('Side by side');
+    // Not looked up through the dialog. Reading a list from there makes Playwright work out the
+    // name of the dialog inside the page, and its Firefox crashes over that.
+    const cards = page.locator('[data-export-image] li');
+    await expect(cards.locator('[data-yt-thumb] img').first()).toBeVisible();
+    const titles = await cards.locator('[data-yt-title]:visible').allTextContents();
+    const pictures = await cards
+      .locator('[data-yt-thumb] img')
+      .evaluateAll((images) => images.map((image) => (image as HTMLImageElement).src));
+    await page.keyboard.press('Escape');
+    return { titles: new Set(titles).size, pictures: new Set(pictures).size };
+  };
+
+  await mode.getByRole('link', { name: 'Compare' }).click();
+  await page.getByRole('radio', { name: 'Titles' }).click();
+  expect(await contents()).toEqual({ titles: 3, pictures: 1 });
+  await page.getByRole('radio', { name: 'Cards' }).click();
+  await app.chooseFromMenu(settings.getByRole('button', { name: 'Variations' }), 'Thumbnails');
+  await page.getByRole('button', { name: 'Hide titles to judge thumbnails' }).click();
+  expect(await contents()).toEqual({ titles: 0, pictures: 3 });
+
+  await mode.getByRole('link', { name: 'Preview' }).click();
+  expect(await contents()).toEqual({ titles: 3, pictures: 3 });
+});
+
 test('side by side needs two variations and says so', async ({ app }) => {
   await app.startProject();
   const dialog = await app.openExport('Side by side');

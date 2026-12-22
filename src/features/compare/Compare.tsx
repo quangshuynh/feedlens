@@ -2,7 +2,7 @@ import { Copy, Plus } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { hrefTo } from '@/app/router';
-import { buildCandidates, type Candidate } from '@/core/candidates';
+import { buildCandidates, comparedIn, type Candidate } from '@/core/candidates';
 import type { Project } from '@/core/types';
 import { addThumbnails, copyVariation, keepAsVariation, showVariation } from '@/state/actions';
 import { setLab } from '@/state/studio';
@@ -55,8 +55,7 @@ export function Compare({ project }: { project: Project }) {
     setSession({ blindTest: next && { projectId: project.id, test: next } });
   const testButton = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
-  // The titles view always lists titles, whatever the other views compare.
-  const compareBy = lab.view === 'titles' ? 'titles' : lab.compareBy;
+  const compareBy = comparedIn(lab);
   const candidates = useMemo(
     () => buildCandidates(doc.variations, compareBy, lab.sharedVariationId),
     [doc.variations, compareBy, lab.sharedVariationId],

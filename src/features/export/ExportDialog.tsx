@@ -9,8 +9,8 @@ import {
 } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { useMemo, useState, type ReactNode } from 'react';
-import { buildCandidates } from '@/core/candidates';
-import { refsInDoc } from '@/core/project';
+import { buildCandidates, comparedIn } from '@/core/candidates';
+import { DEFAULT_LAB, refsInDoc } from '@/core/project';
 import { toFileName } from '@/core/text';
 import type { Project } from '@/core/types';
 import { isLensActive, NO_LENS } from '@/media/lens';
@@ -101,7 +101,14 @@ function ProjectFileInfo({ project }: { project: Project }) {
   );
 }
 
-function ExportForm({ project, compare }: { project: Project; compare: boolean }) {
+interface ExportProps {
+  project: Project;
+  /** Whether the lab is open. Only then do its settings show in the images. */
+  compare: boolean;
+}
+
+function ExportForm({ project: current, compare }: ExportProps) {
+  const project = compare ? current : { ...current, lab: DEFAULT_LAB };
   const [kind, setKind] = useState<Kind>(compare ? 'sheet' : 'page');
   const [format, setFormat] = useState<ImageFormat>('image/png');
   const [scale, setScale] = useState<'1' | '2'>('2');
@@ -116,11 +123,9 @@ function ExportForm({ project, compare }: { project: Project; compare: boolean }
   const lens = useCurrentLens ? currentLens : NO_LENS;
 
   const urlOf = useImageUrls(useMemo(() => [...refsInDoc(project.doc)], [project.doc]));
-  const candidates = buildCandidates(
-    project.doc.variations,
-    project.lab.compareBy,
-    project.lab.sharedVariationId,
-  );
+  const { variations } = project.doc;
+  const compareBy = comparedIn(project.lab);
+  const candidates = buildCandidates(variations, compareBy, project.lab.sharedVariationId);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [image, setImage] = useState<HTMLDivElement | null>(null);
   const room = useElementSize(stage);
@@ -315,7 +320,7 @@ function ExportForm({ project, compare }: { project: Project; compare: boolean }
   );
 }
 
-export function ExportDialog({ project, compare }: { project: Project; compare: boolean }) {
+export function ExportDialog({ project, compare }: ExportProps) {
   const open = useSession((state) => state.exportOpen);
   return (
     <Dialog
