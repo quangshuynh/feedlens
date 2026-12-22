@@ -529,6 +529,11 @@
   line-height: 50px;
 }
 
+.channelName > bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .channelMeta {
   display: flex;
   align-items: center;

@@ -21,9 +21,13 @@ export function distinctChannels(items: readonly FeedItem[]): SubscribedChannel[
   return [...channels.values()];
 }
 
+/** YouTube's own limit. */
+const HANDLE_LENGTH = 30;
+
 /** Turns a channel name into the kind of handle shown under it. */
 export function handleOf(name: string): string {
-  return `@${name.normalize('NFKD').replace(/[^\p{L}\p{N}_.-]/gu, '') || 'channel'}`;
+  const letters = [...name.normalize('NFKD').replace(/[^\p{L}\p{N}_.-]/gu, '')];
+  return `@${letters.slice(0, HANDLE_LENGTH).join('') || 'channel'}`;
 }
 
 export const conceal = s.concealed;

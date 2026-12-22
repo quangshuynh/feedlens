@@ -294,6 +294,11 @@
   line-height: 30px;
 }
 
+.channelName > bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .handle {
   font-size: 12px;
   line-height: 20px;

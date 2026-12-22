@@ -169,6 +169,36 @@ test('titles and names in Hebrew are placed as on YouTube', async ({ page, app }
   expect(rest.left - name.right).toBeLessThan(60);
 });
 
+test('the channel page copes with one subscriber and a name without spaces', async ({
+  page,
+  app,
+}) => {
+  await app.startProject();
+  const name = 'Restoringoldlensesandothercuriousglassobjects'.repeat(2);
+  await app.details.getByLabel('Name').fill(name);
+  await app.details.getByLabel('Subscribers').fill('1');
+  await app.show('Channel videos');
+  for (const device of ['Desktop', 'Phone']) {
+    await page.getByRole('radio', { name: device }).click();
+    const simulated = app.stage.locator('[data-yt-theme]');
+    const beyond = await simulated.evaluate((root, wanted) => {
+      const { right } = root.getBoundingClientRect();
+      const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const found: string[] = [];
+      for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+        if (!node.textContent?.toLowerCase().includes(wanted.toLowerCase())) continue;
+        range.selectNodeContents(node);
+        const box = node.parentElement?.closest('[class*="barTitle"]')?.getBoundingClientRect();
+        if ((box ?? range.getBoundingClientRect()).right > right + 1) found.push(node.textContent);
+      }
+      return found;
+    }, name);
+    expect(beyond, device).toEqual([]);
+  }
+  await expect(app.stage.getByText('1 subscriber •')).toBeVisible();
+});
+
 test('width presets and custom widths stay within what makes sense', async ({ page, app }) => {
   await app.startProject();
   await page.getByRole('button', { name: /^Window width/ }).click();
