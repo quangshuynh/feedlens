@@ -78,6 +78,64 @@ describe('edit', () => {
   });
 });
 
+describe('the variation on the desk', () => {
+  const ids = () => studio().project?.doc.variations.map(({ id }) => id) ?? [];
+  const open = () => ids().indexOf(studio().project?.view.activeVariationId ?? '');
+  const show = (index: number) => setView({ activeVariationId: ids()[index] ?? '' });
+  const change = (index: number, title: string) =>
+    edit('Change title', (doc) => updateVariation(doc, ids()[index] ?? '', { title }));
+  const add = () => {
+    edit('Add', (doc) => ({
+      ...doc,
+      variations: [...doc.variations, createVariation(doc.variations, {})],
+    }));
+    show(ids().length - 1);
+  };
+
+  beforeEach(() => {
+    add();
+    add();
+    show(1);
+  });
+
+  it('is the one that was open before, once an added one is undone away', () => {
+    add();
+    expect(open()).toBe(3);
+    undoEdit();
+    expect(open()).toBe(1);
+    redoEdit();
+    expect(open()).toBe(3);
+  });
+
+  it('is the one that an undo or a redo changes', () => {
+    change(1, 'New');
+    show(2);
+    undoEdit();
+    expect(open()).toBe(1);
+    show(0);
+    edit('Delete', (doc) => removeVariation(doc, ids()[0] ?? ''));
+    undoEdit();
+    expect(open()).toBe(0);
+  });
+
+  it('stays when an undo changes something else', () => {
+    edit('Change channel', (doc) => ({ ...doc, channel: { ...doc.channel, name: 'Other' } }));
+    show(2);
+    undoEdit();
+    expect(open()).toBe(2);
+    redoEdit();
+    expect(open()).toBe(2);
+  });
+
+  it('hands over to its neighbor when it is deleted', () => {
+    const [, , last] = ids();
+    edit('Delete', (doc) => removeVariation(doc, ids()[1] ?? ''));
+    expect(studio().project?.view.activeVariationId).toBe(last);
+    edit('Delete', (doc) => removeVariation(doc, last ?? ''));
+    expect(open()).toBe(0);
+  });
+});
+
 describe('renameOpenProject', () => {
   it('trims the name and ignores an empty one', () => {
     renameOpenProject('  Launch video ');

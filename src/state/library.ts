@@ -171,7 +171,7 @@ export async function renameProject(project: Project, name: string): Promise<voi
  */
 function imagesInUse(): Set<string> {
   const { project, history } = useStudio.getState();
-  const steps = [...history.past, ...history.future].map(({ state }) => state);
+  const steps = [...history.past, ...history.future].map(({ state }) => state.doc);
   const docs = project ? [project.doc, ...steps] : [];
   return new Set(docs.flatMap((doc) => [...assetIdsIn(refsInDoc(doc))]));
 }

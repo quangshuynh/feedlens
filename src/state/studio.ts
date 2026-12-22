@@ -8,12 +8,18 @@ import { announce } from './notices';
 export type StudioStatus = 'idle' | 'loading' | 'ready' | 'missing' | 'failed';
 export type SaveState = 'saved' | 'pending' | 'failed';
 
+/** What undo goes back to: a document, and the variation that was open with it. */
+interface Snapshot {
+  doc: ProjectDoc;
+  variationId: string;
+}
+
 interface StudioState {
   /** The project that the status is about. */
   projectId: string | null;
   status: StudioStatus;
   project: Project | null;
-  history: History<ProjectDoc>;
+  history: History<Snapshot>;
   save: SaveState;
   /** The video whose details are open: `OWN_VIDEO`, or the id of a surrounding video. */
   selectedId: string;
@@ -96,14 +102,32 @@ function change(recipe: (project: Project) => Project, extra: Partial<StudioStat
   useStudio.setState({ ...extra, project: { ...next, updatedAt: Date.now() }, save: 'pending' });
 }
 
-/** The active variation can disappear with an edit or an undo. The first one takes over. */
-function withDoc(project: Project, doc: ProjectDoc): Project {
+const snapshot = ({ doc, view }: Project): Snapshot => ({
+  doc,
+  variationId: view.activeVariationId,
+});
+
+const find = ({ variations }: ProjectDoc, wanted: string | undefined) =>
+  variations.find(({ id }) => id === wanted);
+
+/**
+ * Puts a document on the desk and decides which of its variations is open. After an undo, that is
+ * the variation it changed. Everything else leaves the open one in place. If that one is gone, the
+ * variation from before the change takes over, or else a neighbor.
+ */
+function withDoc(project: Project, doc: ProjectDoc, before?: string): Project {
   const { activeVariationId } = project.view;
-  const [first] = doc.variations;
-  if (!first || doc.variations.some(({ id }) => id === activeVariationId)) {
-    return { ...project, doc };
-  }
-  return { ...project, doc, view: { ...project.view, activeVariationId: first.id } };
+  const place = project.doc.variations.findIndex(({ id }) => id === activeVariationId);
+  const earlier = find(doc, before);
+  const changed = earlier !== find(project.doc, before);
+  const open =
+    (changed ? earlier : undefined) ??
+    find(doc, activeVariationId) ??
+    earlier ??
+    doc.variations[place] ??
+    doc.variations.at(-1);
+  if (!open || open.id === activeVariationId) return { ...project, doc };
+  return { ...project, doc, view: { ...project.view, activeVariationId: open.id } };
 }
 
 /**
@@ -122,18 +146,19 @@ export function edit(
   const doc = recipe(project.doc);
   if (doc === project.doc) return;
   change((current) => withDoc(current, doc), {
-    history: record(history, project.doc, label, mergeKey, Date.now()),
+    history: record(history, snapshot(project), label, mergeKey, Date.now()),
   });
 }
 
 function step(
-  move: (history: History<ProjectDoc>, doc: ProjectDoc) => HistoryStep<ProjectDoc> | null,
+  move: (history: History<Snapshot>, present: Snapshot) => HistoryStep<Snapshot> | null,
   verb: string,
 ): void {
   const { project, history } = useStudio.getState();
-  const result = project && move(history, project.doc);
+  const result = project && move(history, snapshot(project));
   if (!result) return;
-  change((current) => withDoc(current, result.state), { history: result.history });
+  const { doc, variationId } = result.state;
+  change((current) => withDoc(current, doc, variationId), { history: result.history });
   announce(`${verb} ${result.label}`);
 }
 
