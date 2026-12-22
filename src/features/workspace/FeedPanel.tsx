@@ -12,7 +12,7 @@ import {
   Shuffle,
   Trash2,
 } from 'lucide-react';
-import { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { composeFeed } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { Project } from '@/core/types';
@@ -168,8 +168,14 @@ function AddVideo() {
   );
 }
 
+interface FeedPanelProps {
+  project: Project;
+  /** Something that belongs to the panel itself, such as the handle that resizes it. */
+  children?: ReactNode;
+}
+
 /** Everything in the simulated feed, in order, with the creator's video among it. */
-export function FeedPanel({ project }: { project: Project }) {
+export function FeedPanel({ project, children }: FeedPanelProps) {
   const selectedId = useStudio((state) => state.selectedId);
   const [over, setOver] = useState(false);
   const sensors = useSortSensors();
@@ -275,6 +281,7 @@ export function FeedPanel({ project }: { project: Project }) {
         <AddVideo />
       </footer>
       {over && <p className={s.drop}>Add as competing videos</p>}
+      {children}
     </section>
   );
 }

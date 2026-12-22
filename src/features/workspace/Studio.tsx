@@ -78,7 +78,13 @@ function Preview({ project }: { project: Project }) {
 
 function NarrowBody({ project }: { project: Project }) {
   const tab = useSession((state) => state.tab);
-  if (tab === 'feed') return <FeedPanel project={project} />;
+  if (tab === 'feed') {
+    return (
+      <main className={s.main}>
+        <FeedPanel project={project} />
+      </main>
+    );
+  }
   if (tab === 'preview') return <Preview project={project} />;
   return (
     <main className={s.main}>
@@ -96,31 +102,33 @@ function WideBody({ project, size }: { project: Project; size: LayoutSize }) {
     <>
       {docked && feedOpen && (
         <div className={cx(s.side, s.left)} style={{ width: feedWidth }}>
-          <FeedPanel project={project} />
-          <Resizer
-            label="Feed list width"
-            edge="right"
-            width={feedWidth}
-            min={FEED_WIDTH.min}
-            max={FEED_WIDTH.max}
-            onResize={(width) => setPreferences({ feedWidth: width })}
-            onReset={() => setPreferences({ feedWidth: FEED_WIDTH.initial })}
-          />
+          <FeedPanel project={project}>
+            <Resizer
+              label="Feed list width"
+              edge="right"
+              width={feedWidth}
+              min={FEED_WIDTH.min}
+              max={FEED_WIDTH.max}
+              onResize={(width) => setPreferences({ feedWidth: width })}
+              onReset={() => setPreferences({ feedWidth: FEED_WIDTH.initial })}
+            />
+          </FeedPanel>
         </div>
       )}
       <Preview project={project} />
       {inspectorOpen && (
         <div className={cx(s.side, s.right)} style={{ width: inspectorWidth }}>
-          <Inspector project={project} />
-          <Resizer
-            label="Details width"
-            edge="left"
-            width={inspectorWidth}
-            min={INSPECTOR_WIDTH.min}
-            max={INSPECTOR_WIDTH.max}
-            onResize={(width) => setPreferences({ inspectorWidth: width })}
-            onReset={() => setPreferences({ inspectorWidth: INSPECTOR_WIDTH.initial })}
-          />
+          <Inspector project={project}>
+            <Resizer
+              label="Details width"
+              edge="left"
+              width={inspectorWidth}
+              min={INSPECTOR_WIDTH.min}
+              max={INSPECTOR_WIDTH.max}
+              onResize={(width) => setPreferences({ inspectorWidth: width })}
+              onReset={() => setPreferences({ inspectorWidth: INSPECTOR_WIDTH.initial })}
+            />
+          </Inspector>
         </div>
       )}
       {!docked && drawerOpen && (

@@ -59,6 +59,10 @@
   font: var(--fl-type-small);
 }
 
+.item[data-highlighted] .detail {
+  color: var(--fl-text-2);
+}
+
 .check {
   width: 16px;
 }

@@ -320,8 +320,14 @@ function PanelHead({ title, onBack }: { title: ReactNode; onBack?: () => void })
   );
 }
 
+interface InspectorProps {
+  project: Project;
+  /** Something that belongs to the panel itself, such as the handle that resizes it. */
+  children?: ReactNode;
+}
+
 /** Details of whatever is selected: the creator's video, or one of the videos around it. */
-export function Inspector({ project }: { project: Project }) {
+export function Inspector({ project, children }: InspectorProps) {
   const selectedId = useStudio((state) => state.selectedId);
   const listKey = listKeyFor(project.view.surface);
   const video = project.doc[listKey].videos.find(({ id }) => id === selectedId);
@@ -332,6 +338,7 @@ export function Inspector({ project }: { project: Project }) {
       ) : (
         <OwnVideo project={project} />
       )}
+      {children}
     </section>
   );
 }

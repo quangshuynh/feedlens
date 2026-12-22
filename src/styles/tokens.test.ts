@@ -22,6 +22,15 @@ function rgb(value: string | undefined): Rgb {
   return [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)];
 }
 
+/** The color of a see-through fill once it lies on a surface. */
+function blend(fill: string | undefined, surface: Rgb): Rgb {
+  const parts = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(fill ?? '')?.slice(1);
+  if (!parts) throw new Error(`Expected a see-through color, got ${fill}`);
+  const [red = 0, green = 0, blue = 0, alpha = 0] = parts.map(Number);
+  const mix = (over: number, under: number) => Math.round(over * alpha + under * (1 - alpha));
+  return [mix(red, surface[0]), mix(green, surface[1]), mix(blue, surface[2])];
+}
+
 const themes = {
   dark: tokensOf("[data-theme='dark']"),
   light: tokensOf("[data-theme='light']"),
@@ -72,6 +81,15 @@ describe.each(Object.entries(themes))('%s theme', (_, tokens) => {
     ['danger-text', 'float'],
   ])('%s is readable on %s', (text, surface) => {
     expect(contrastRatio(rgb(tokens[text]), rgb(tokens[surface]))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['text-2', 'fill', 'float'],
+    ['text-2', 'fill-strong', 'float'],
+    ['text-2', 'fill-strong', 'panel'],
+  ])('%s is readable on a row with %s on %s', (text, fill, surface) => {
+    const row = blend(tokens[fill], rgb(tokens[surface]));
+    expect(contrastRatio(rgb(tokens[text]), row)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(['panel', 'well', 'float', 'stage'])('the accent stands out on %s', (surface) => {

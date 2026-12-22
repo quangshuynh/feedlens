@@ -78,7 +78,7 @@ export function WidthControl({ project }: { project: Project }) {
       label="Window width"
       align="start"
       trigger={
-        <Button variant="ghost" className={s.width} aria-label={`Window width, ${width} pixels`}>
+        <Button variant="ghost" className={s.width} aria-label={`Window width, ${width} px`}>
           {width} px
           <ChevronDown size={14} />
         </Button>

@@ -77,7 +77,7 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
       <div className={s.actions}>
         <Button
           size="small"
-          aria-label={`Use ${name}`}
+          aria-label={`Use this set: ${name}`}
           onClick={() => {
             loadCollection(name, videos());
             close();
@@ -88,7 +88,7 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
         <Button
           size="small"
           variant="ghost"
-          aria-label={`Add ${name} to the feed`}
+          aria-label={`Add to feed: ${name}`}
           onClick={() => {
             addCollection(name, videos());
             close();
@@ -162,7 +162,7 @@ export function CollectionsDialog({ project }: { project: Project }) {
         </section>
       )}
       <section className={s.group}>
-        {saved.length > 0 && <h3>Samples</h3>}
+        <h3>Samples</h3>
         <ul className={s.sets}>
           {SAMPLE_COLLECTIONS.map((sample) => (
             <VideoSet
