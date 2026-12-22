@@ -214,6 +214,7 @@ interface Size {
   radius: number;
 }
 
+/** Every place that shows thumbnails, from the smallest to the largest at these window widths. */
 function sizesFor(desktopWidth: number, mobileWidth: number): Size[] {
   const frame = desktopFrame(desktopWidth);
   const watch = watchLayout(frame);
@@ -227,10 +228,10 @@ function sizesFor(desktopWidth: number, mobileWidth: number): Size[] {
     { label: 'Home', width: Math.round(homeGrid(frame).itemWidth), radius: 12 },
     { label: 'Phone feeds', width: mobileWidth, radius: 0 },
     { label: 'Search results', width: Math.round(searchLayout(frame).thumbnailWidth), radius: 12 },
-  ];
+  ].sort((a, b) => a.width - b.width);
 }
 
-/** Thumbnails at true size, from the smallest place they appear to the largest. */
+/** Thumbnails at true size. */
 export function SizesView({ project, candidates }: ViewProps) {
   const { youtubeTheme, desktopWidth, mobileWidth } = project.view;
   const [custom, setCustom] = useState(96);

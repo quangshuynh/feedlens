@@ -169,7 +169,14 @@ test.describe('with three variations', () => {
   });
 
   test('sizes show thumbnails from small to large, and any size between', async ({ page }) => {
+    // At this width, the home page shows thumbnails larger than a phone does.
+    await page.getByRole('button', { name: 'Window width, 1440 px' }).click();
+    await page.getByLabel('Custom width').fill('1920');
+    await page.keyboard.press('Escape');
     await view(page, 'Sizes');
+    const widths = (await page.getByText(/^\d+ px wide$/).allInnerTexts()).map(parseFloat);
+    expect(widths).toHaveLength(5);
+    expect(widths).toEqual(widths.toSorted((a, b) => a - b));
     const row = page.locator('section').filter({ hasText: 'Any size' });
     const width = () =>
       row
