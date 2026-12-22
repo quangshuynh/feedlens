@@ -69,7 +69,7 @@ function TabBar({ project, compare }: { project: Project; compare: boolean }) {
 
 function Preview({ project }: { project: Project }) {
   return (
-    <main className={s.main}>
+    <main className={s.main} tabIndex={-1}>
       <Toolbar project={project} />
       <Stage project={project} />
       <Filmstrip project={project} />
@@ -81,14 +81,14 @@ function NarrowBody({ project }: { project: Project }) {
   const tab = useSession((state) => state.tab);
   if (tab === 'feed') {
     return (
-      <main className={s.main}>
+      <main className={s.main} tabIndex={-1}>
         <FeedPanel project={project} />
       </main>
     );
   }
   if (tab === 'preview') return <Preview project={project} />;
   return (
-    <main className={s.main}>
+    <main className={s.main} tabIndex={-1}>
       <Filmstrip project={project} />
       <Inspector project={project} />
     </main>

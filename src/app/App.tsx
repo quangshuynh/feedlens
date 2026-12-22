@@ -17,6 +17,7 @@ import { startThemeSync } from '@/state/preferences';
 import { useStudio } from '@/state/studio';
 import { settleConfirm } from '@/ui/confirm';
 import { ConfirmHost } from '@/ui/ConfirmHost';
+import { startKeepingFocus } from '@/ui/focus';
 import { Spinner } from '@/ui/Spinner';
 import { TooltipProvider } from '@/ui/Tooltip';
 import s from './App.module.css';
@@ -118,6 +119,7 @@ export function App() {
   const container = usePageChange(route);
 
   useClosingLayers();
+  useEffect(startKeepingFocus, []);
   useEffect(startThemeSync, []);
   useEffect(startAutosave, []);
   useEffect(() => {

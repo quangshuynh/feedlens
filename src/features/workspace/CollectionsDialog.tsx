@@ -1,5 +1,5 @@
 import { PencilLine, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { Collection, ImageRef, ListedVideo, Project } from '@/core/types';
 import { SAMPLE_COLLECTIONS, toListedVideos } from '@/samples';
 import { addCollection, loadCollection } from '@/state/actions';
@@ -97,10 +97,14 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
 
 function SaveCurrent({ videos }: { videos: readonly ListedVideo[] }) {
   const [name, setName] = useState('');
+  const field = useRef<HTMLInputElement>(null);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void saveCollection(name, videos);
     setName('');
+    // Without a name, the button is off and cannot keep the keyboard. After a tap, the field would
+    // only bring up a keyboard that nobody needs.
+    if (document.activeElement?.matches(':focus-visible')) field.current?.focus();
   };
   if (videos.length === 0) return null;
   return (
@@ -110,6 +114,7 @@ function SaveCurrent({ videos }: { videos: readonly ListedVideo[] }) {
       </label>
       <TextInput
         id="collection-name"
+        ref={field}
         value={name}
         maxLength={80}
         placeholder="Collection name"

@@ -3,7 +3,7 @@ import { Button } from './Button';
 import { settleConfirm, usePending } from './confirm';
 import { cx } from './cx';
 import s from './Dialog.module.css';
-import { useReturnFocus } from './useReturnFocus';
+import { useReturnFocus } from './focus';
 
 /** Shows the question asked with `confirm`. Rendered once, near the root. */
 export function ConfirmHost() {

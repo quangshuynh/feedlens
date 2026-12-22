@@ -1,5 +1,17 @@
+import type { Locator } from '@playwright/test';
 import { thumbnail } from './support/images';
 import { expect, test } from './support/test';
+
+/** Safari does not focus a button that is clicked, so these are pressed with the keyboard. */
+async function press(control: Locator, key = 'Enter'): Promise<void> {
+  await control.focus();
+  await control.press(key);
+}
+
+async function pressInMenu(trigger: Locator, item: string): Promise<void> {
+  await press(trigger);
+  await press(trigger.page().getByRole('menuitem', { name: item, exact: true }));
+}
 
 test('the whole path from the front page to an export works without a mouse', async ({
   page,
@@ -141,4 +153,106 @@ test('panels can be resized and hidden with the keyboard, and stay that way', as
   await expect(app.details).toBeVisible();
   expect(await width()).toBeCloseTo(resized, 0);
   await expect(app.feed).toHaveCount(0);
+});
+
+test.describe('the keyboard keeps its place when the control it was on goes away', () => {
+  test('among the variations and in notices', async ({ page, app }) => {
+    await app.openSample();
+    const options = (name: string) =>
+      app.strip.getByRole('button', { name: `Options for variation ${name}` });
+    await pressInMenu(options('B'), 'Rename');
+    await expect(app.strip.getByLabel('Variation name')).toBeFocused();
+    await page.keyboard.type('Split');
+    await page.keyboard.press('Enter');
+    await expect(options('Split')).toBeFocused();
+
+    await pressInMenu(options('Split'), 'Delete');
+    await expect(options('C')).toBeFocused();
+    await press(app.notices.getByRole('button', { name: 'Undo' }));
+    await expect(app.variations('Split')).toBeVisible();
+    await expect(options('C')).toBeFocused();
+
+    // The last one has nothing after it.
+    await pressInMenu(options('C'), 'Delete');
+    await expect(options('Split')).toBeFocused();
+  });
+
+  test('in the feed list and the details', async ({ page, app }) => {
+    await app.openSample();
+    const row = (index: number) => app.rows().nth(index).getByRole('button');
+    const next = await row(1).last().getAttribute('aria-label');
+    await pressInMenu(row(0).last(), 'Remove');
+    await expect(row(0).last()).toHaveAccessibleName(next ?? '');
+    await expect(row(0).last()).toBeFocused();
+
+    // The first row is the creator's own video now.
+    await press(row(1).first());
+    await press(app.details.getByRole('button', { name: 'Back to your video' }));
+    await expect(app.details.getByRole('heading', { name: 'Variation A' })).toBeVisible();
+    await expect(app.details.locator(':focus')).toHaveCount(1);
+
+    await press(app.details.getByRole('button', { name: 'Remove thumbnail' }));
+    await expect(app.details.getByLabel('Choose a thumbnail')).toBeFocused();
+
+    await page.keyboard.press('g');
+    await press(page.getByRole('button', { name: 'Remove lens' }));
+    await expect(page.getByRole('button', { name: 'Lens', exact: true })).toBeFocused();
+  });
+
+  test('on the projects page', async ({ page, app }) => {
+    await app.startProject();
+    await app.saved();
+    await page.goto('#/projects');
+    const options = (name: string) =>
+      page.getByRole('button', { name: `Options for ${name}`, exact: true });
+    await pressInMenu(options('Untitled project'), 'Duplicate');
+    await expect(page.locator('main li h2')).toHaveCount(2);
+    const names = await page.locator('main li h2').allTextContents();
+
+    await pressInMenu(options(names[0] ?? ''), 'Rename');
+    await expect(page.getByLabel('Project name')).toBeFocused();
+    await page.keyboard.type('First');
+    await page.keyboard.press('Enter');
+    await expect(options('First')).toBeFocused();
+
+    await pressInMenu(options('First'), 'Delete');
+    await press(page.getByRole('button', { name: 'Delete project' }));
+    await expect(options('First')).toHaveCount(0);
+    await expect(options(names[1] ?? '')).toBeFocused();
+  });
+
+  test('in the collections', async ({ page, app }) => {
+    await app.openSample();
+    await press(app.feed.getByRole('button', { name: 'Collections' }));
+    const dialog = page.getByRole('dialog', { name: 'Collections' });
+    const field = dialog.getByPlaceholder('Collection name');
+    for (const name of ['One', 'Two']) {
+      await field.fill(name);
+      await press(dialog.getByRole('button', { name: 'Save collection' }));
+      await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expect(field).toBeFocused();
+    }
+
+    // Escape gives up the new name, and only that.
+    await press(dialog.getByRole('button', { name: 'Rename One' }));
+    await expect(dialog.getByRole('textbox', { name: 'Collection name' }).first()).toBeFocused();
+    await page.keyboard.type('Never mind');
+    await page.keyboard.press('Escape');
+    await expect(dialog.getByRole('heading', { name: 'One', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Rename One' })).toBeFocused();
+
+    await press(dialog.getByRole('button', { name: 'Delete One' }));
+    await press(page.getByRole('button', { name: 'Delete collection' }));
+    await expect(dialog.getByRole('heading', { name: 'One', exact: true })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Delete Two' })).toBeFocused();
+  });
+
+  test('between the preview and the comparison', async ({ page, app }) => {
+    await app.openSample();
+    const mode = page.getByRole('navigation', { name: 'Mode' });
+    await press(mode.getByRole('link', { name: 'Compare' }));
+    await press(page.getByRole('link', { name: 'Open variation B in the preview' }));
+    await expect(app.stage).toBeVisible();
+    await expect(page.getByRole('main')).toBeFocused();
+  });
 });

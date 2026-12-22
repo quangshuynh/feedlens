@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { IconButton } from './Button';
 import { cx } from './cx';
 import s from './Dialog.module.css';
-import { useReturnFocus } from './useReturnFocus';
+import { useModal } from './useModal';
 
 interface DialogProps {
   open: boolean;
@@ -28,7 +28,7 @@ export function Dialog({
   width = 'medium',
   flush = false,
 }: DialogProps) {
-  const { remember, restore } = useReturnFocus();
+  const modal = useModal();
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
@@ -36,18 +36,7 @@ export function Dialog({
         <Radix.Content
           className={cx(s.content, s[width])}
           data-dialog
-          // Starts on the dialog itself, unless a field inside asked for focus. The first control is
-          // the close button, which nobody opens a dialog for.
-          onOpenAutoFocus={(event) => {
-            remember();
-            event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
-          }}
-          onCloseAutoFocus={restore}
-          // Notices float above dialogs. Using one is not a reason to close what is underneath.
-          onInteractOutside={(event) => {
-            if ((event.target as Element).closest('[data-notices]')) event.preventDefault();
-          }}
+          {...modal}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <header className={s.header}>
