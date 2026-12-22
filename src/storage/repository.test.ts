@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createListedVideo, createProject, createVariation } from '@/core/project';
 import type { Asset, Collection } from '@/core/types';
 import { StorageError } from './errors';
-import { getRepository, openRepository, setRepository } from './index';
+import { getRepository, OPEN_TIMEOUT_MS, openRepository, setRepository } from './index';
 import { DATABASE_NAME, IndexedDbRepository } from './indexedDbRepository';
 import { MemoryRepository } from './memoryRepository';
 import type { Repository } from './repository';
@@ -145,6 +145,23 @@ describe('storage problems', () => {
     expect(repository.persistent).toBe(false);
     await repository.saveProject(projectUsing('p', 'x'));
     expect(await repository.getProject('p')).not.toBeNull();
+  });
+
+  it('waits for a slow browser, and gives up on one that never answers', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(IndexedDbRepository.prototype, 'open').mockReturnValue(new Promise(() => {}));
+    vi.useFakeTimers();
+    try {
+      const settled = vi.fn();
+      const opening = openRepository();
+      void opening.then(settled);
+      await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS - 1);
+      expect(settled).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await opening).persistent).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shares one repository across the app', async () => {

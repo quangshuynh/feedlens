@@ -17,6 +17,7 @@ import { startThemeSync } from '@/state/preferences';
 import { useStudio } from '@/state/studio';
 import { settleConfirm } from '@/ui/confirm';
 import { ConfirmHost } from '@/ui/ConfirmHost';
+import { Spinner } from '@/ui/Spinner';
 import { TooltipProvider } from '@/ui/Tooltip';
 import s from './App.module.css';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -38,7 +39,12 @@ function StartPage() {
       current = false;
     };
   }, []);
-  return firstVisit ? <HomePage /> : null;
+  if (firstVisit) return <HomePage />;
+  return (
+    <div className={s.starting}>
+      <Spinner label="Looking for your last project" size={20} />
+    </div>
+  );
 }
 
 function Page({ route }: { route: Route }) {
@@ -85,12 +91,6 @@ function usePageChange(route: Route) {
   return container;
 }
 
-export function App() {
-  const route = useRoute();
-  const container = usePageChange(route);
-
-  useEffect(startThemeSync, []);
-  useEffect(startAutosave, []);
 /** The back button can leave a page while a dialog is open. The dialog must not follow along. */
 function useClosingLayers() {
   useEffect(() => {
@@ -103,11 +103,17 @@ function useClosingLayers() {
   }, []);
 }
 
+export function App() {
+  const route = useRoute();
+  const container = usePageChange(route);
+
+  useClosingLayers();
+  useEffect(startThemeSync, []);
+  useEffect(startAutosave, []);
   useEffect(() => {
     void refreshLibrary().then(tidyStorage);
   }, []);
 
-  useClosingLayers();
   return (
     <TooltipProvider delayDuration={450} skipDelayDuration={200}>
       <ErrorBoundary>

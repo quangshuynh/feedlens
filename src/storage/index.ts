@@ -5,14 +5,17 @@ import type { Repository } from './repository';
 export { StorageError, toStorageError } from './errors';
 export type { ProjectListing, Repository } from './repository';
 
-const OPEN_TIMEOUT_MS = 4_000;
+/**
+ * Some browsers leave the request pending forever instead of rejecting it. A busy computer can
+ * need several seconds, though, and giving up on it early would look like lost projects.
+ */
+export const OPEN_TIMEOUT_MS = 10_000;
 
 /** Opens browser storage, or falls back to memory so the app stays usable without it. */
 export async function openRepository(): Promise<Repository> {
   const repository = new IndexedDbRepository();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    // Some browsers leave the request pending forever instead of rejecting it.
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error('Opening storage timed out.')), OPEN_TIMEOUT_MS);
     });

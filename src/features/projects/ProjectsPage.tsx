@@ -169,8 +169,9 @@ function Warnings() {
     <>
       {!persistent && (
         <Notice>
-          This browser does not let FeedLens store anything, which is common in private windows.
-          Projects are lost when you close this page, so export what you want to keep.
+          FeedLens cannot use this browser’s storage, which is common in private windows. Projects
+          are lost when you close this page, so export what you want to keep. Reload the page to try
+          again.
         </Notice>
       )}
       {damagedIds.length > 0 && (

@@ -65,7 +65,7 @@ function SaveStatus() {
         label={
           persistent
             ? 'Your browser could not store this project. Export it to keep it.'
-            : 'This browser does not allow storage, so work is lost when the page closes. Export it to keep it.'
+            : 'FeedLens cannot use this browser’s storage, so work is lost when the page closes. Export it to keep it.'
         }
       >
         <button

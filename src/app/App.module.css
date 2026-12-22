@@ -5,3 +5,19 @@
 .page:focus {
   outline: none;
 }
+
+/* Usually there and gone before anyone could read it, so it only shows up when it takes long. */
+.starting {
+  display: grid;
+  height: 100dvh;
+  background: var(--fl-panel);
+  color: var(--fl-text-2);
+  animation: appear 1ms 500ms backwards;
+  place-items: center;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
