@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import {
+  formatAgeCompact,
+  formatAgeLong,
+  formatAspectRatio,
+  formatBytes,
+  formatCompactCount,
+  formatDuration,
+  formatViewsLong,
+  parseCount,
+  parseDuration,
+} from './format';
+
+describe('formatCompactCount', () => {
+  it.each([
+    [0, '0'],
+    [999, '999'],
+    [1_000, '1K'],
+    [1_999, '1.9K'],
+    [9_150, '9.1K'],
+    [10_900, '10K'],
+    [275_400, '275K'],
+    [999_999, '999K'],
+    [1_350_000, '1.3M'],
+    [42_800_000, '42M'],
+    [2_100_000_000, '2.1B'],
+  ])('shows %i as %s', (count, expected) => {
+    expect(formatCompactCount(count)).toBe(expected);
+  });
+});
+
+it('spells out view counts with correct plurals', () => {
+  expect([0, 1, 2, 311_000].map(formatViewsLong)).toEqual([
+    'No views',
+    '1 view',
+    '2 views',
+    '311K views',
+  ]);
+});
+
+describe('parseCount', () => {
+  it.each([
+    ['1234', 1_234],
+    ['1,234,567', 1_234_567],
+    ['1.2M', 1_200_000],
+    ['1.1m', 1_100_000],
+    ['850 k', 850_000],
+    ['2b', 2_000_000_000],
+    ['0', 0],
+  ])('reads %s', (text, expected) => {
+    expect(parseCount(text)).toBe(expected);
+  });
+
+  it.each(['', 'lots', '-5', '1.2.3', '5x', 'K'])('rejects "%s"', (text) => {
+    expect(parseCount(text)).toBeNull();
+  });
+});
+
+describe('durations', () => {
+  it.each([
+    [0, '0:00'],
+    [45, '0:45'],
+    [754, '12:34'],
+    [3_600, '1:00:00'],
+    [6_732, '1:52:12'],
+  ])('formats %i seconds as %s and reads it back', (seconds, expected) => {
+    expect(formatDuration(seconds)).toBe(expected);
+    expect(parseDuration(expected)).toBe(seconds);
+  });
+
+  it('takes a bare number as minutes', () => {
+    expect(parseDuration(' 12 ')).toBe(720);
+  });
+
+  it.each(['', 'abc', '1:99', '1:2:3:4', '1:', ':30'])('rejects "%s"', (text) => {
+    expect(parseDuration(text)).toBeNull();
+  });
+});
+
+it('formats ages for the desktop and mobile sites', () => {
+  expect(formatAgeCompact({ value: 11, unit: 'hour' })).toBe('11h ago');
+  expect(formatAgeCompact({ value: 1, unit: 'month' })).toBe('1mo ago');
+  expect(formatAgeLong({ value: 1, unit: 'month' })).toBe('1 month ago');
+  expect(formatAgeLong({ value: 3, unit: 'day' })).toBe('3 days ago');
+});
+
+it('names familiar shapes and falls back to a decimal', () => {
+  expect(formatAspectRatio(1920, 1080)).toBe('16:9');
+  expect(formatAspectRatio(1366, 768)).toBe('16:9');
+  expect(formatAspectRatio(1080, 1920)).toBe('9:16');
+  expect(formatAspectRatio(1000, 617)).toBe('1.62:1');
+  expect(formatAspectRatio(0, 10)).toBe('unknown');
+});
+
+it('formats file sizes', () => {
+  expect([512, 48_200, 2_411_724, 52_428_800].map(formatBytes)).toEqual([
+    '512 B',
+    '47 KB',
+    '2.3 MB',
+    '50 MB',
+  ]);
+});
