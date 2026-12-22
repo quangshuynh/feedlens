@@ -2,6 +2,7 @@ import { createContext, destroyContext, domToForeignObjectSvg } from 'modern-scr
 import { applyLens, isLensActive, NO_LENS, type LensSettings } from '@/media/lens';
 import { drawCopy, type Area, type Box } from './draw';
 import { embeddedFontCss } from './fonts';
+import { imageSize } from './size';
 
 export type ImageFormat = 'image/png' | 'image/jpeg';
 
@@ -9,16 +10,6 @@ export interface RenderOptions {
   scale: number;
   format: ImageFormat;
   lens?: LensSettings;
-}
-
-/** Mobile Safari refuses larger canvases. Other browsers allow far more than anyone can share. */
-const isTouchApple = /iphone|ipad/i.test(navigator.userAgent) || navigator.maxTouchPoints > 2;
-const MAX_PIXELS = isTouchApple ? 16_000_000 : 100_000_000;
-
-/** The requested scale, or the largest one this browser can draw. */
-export function safeScale(width: number, height: number, scale: number): number {
-  const largest = Math.sqrt(MAX_PIXELS / (width * height));
-  return Math.min(scale, Math.max(0.5, Math.floor(largest * 10) / 10));
 }
 
 /**
@@ -64,7 +55,7 @@ function placeOn(node: HTMLElement, scale: number): (box: Box) => Area {
 export async function renderImage(node: HTMLElement, options: RenderOptions): Promise<Blob> {
   const { format, lens = NO_LENS } = options;
   const cssText = await embeddedFontCss();
-  const scale = safeScale(node.offsetWidth, node.offsetHeight, options.scale);
+  const { scale } = imageSize(node.offsetWidth, node.offsetHeight, options.scale);
   const filtered = isLensActive(lens);
 
   const capture = async (element: HTMLElement, filter?: (child: Node) => boolean) => {

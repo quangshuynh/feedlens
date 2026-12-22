@@ -33,6 +33,7 @@ import { setSession, useSession } from '../workspace/session';
 import { CardImage, ComparisonImage, PageImage, SheetImage } from './compositions';
 import s from './ExportDialog.module.css';
 import { renderImage, type ImageFormat } from './render';
+import { imageSize } from './size';
 
 type Kind = 'page' | 'card' | 'comparison' | 'sheet' | 'project';
 
@@ -189,6 +190,7 @@ function ExportForm({ project, compare }: { project: Project; compare: boolean }
   );
   const canCopy = 'ClipboardItem' in window && 'write' in (navigator.clipboard ?? {});
   const comparing = kind === 'comparison' || kind === 'sheet';
+  const size = imageSize(natural.width, natural.height, Number(scale));
 
   return (
     <div className={s.form}>
@@ -278,8 +280,8 @@ function ExportForm({ project, compare }: { project: Project; compare: boolean }
       <footer className={s.foot}>
         {kind !== 'project' && natural.width > 0 && (
           <p>
-            {Math.round(natural.width * Number(scale))} ×{' '}
-            {Math.round(natural.height * Number(scale))} pixels
+            {size.width} × {size.height} pixels
+            {size.reduced && ', the most this browser can draw'}
           </p>
         )}
         {busy && <Spinner label="Drawing the image" />}
