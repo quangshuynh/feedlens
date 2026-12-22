@@ -112,7 +112,7 @@ export function Header({ project, compare }: { project: Project; compare: boolea
   const drawerOpen = useSession((state) => state.drawerOpen);
   const size = useLayoutSize();
   const lastEdit = history.past.at(-1)?.label;
-  const nextEdit = history.future.at(-1)?.label;
+  const nextEdit = history.future[0]?.label;
   const lower = (label?: string) => label && label.charAt(0).toLowerCase() + label.slice(1);
 
   return (

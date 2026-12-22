@@ -268,8 +268,11 @@ test('undo and redo step through edits, and typing counts as one step', async ({
   await expect(app.title).toHaveValue('');
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
 
+  // The name says what comes next, not what was undone first.
+  await expect(page.getByRole('button', { name: 'Redo change title' })).toBeEnabled();
   await page.keyboard.press('ControlOrMeta+Shift+z');
   await expect(app.title).toHaveValue('First title');
+  await expect(page.getByRole('button', { name: 'Redo change channel' })).toBeEnabled();
   await page.keyboard.press('ControlOrMeta+y');
   await expect(app.details.getByLabel('Name')).toHaveValue('A new name');
   await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeDisabled();
