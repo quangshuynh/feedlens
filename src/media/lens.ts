@@ -2,7 +2,7 @@
  * Inspection lenses: ways of looking at a layout that reveal contrast, tonal structure and
  * how much a design depends on color. They describe an image and never score it.
  *
- * Each lens exists twice, with the same maths: as an SVG filter for the live preview and as a
+ * Each lens exists twice, with the same math: as an SVG filter for the live preview and as a
  * pixel operation for exported images. A shared definition keeps the two in agreement.
  */
 export type LensMode =

@@ -1,7 +1,7 @@
 /**
  * The FeedLens domain model.
  *
- * Everything here is plain, serialisable data. Images are never embedded: they are referenced
+ * Everything here is plain, serializable data. Images are never embedded: they are referenced
  * by `ImageRef` and resolved through the asset layer, which keeps undo snapshots cheap.
  */
 
