@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FeedLens: YouTube thumbnail and title preview</title>
+    <meta
+      name="description"
+      content="Preview, compare and test YouTube thumbnails and titles next to competing videos. Free, open source, and private: your images never leave your browser."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Applied before first paint so the workspace never flashes the wrong theme.
+      try {
+        var saved = JSON.parse(localStorage.getItem('feedlens:preferences') || '{}').theme;
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>FeedLens runs entirely in your browser, so it needs JavaScript to work.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
