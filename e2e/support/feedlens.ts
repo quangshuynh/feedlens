@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Download, type Locator, type Page } from '@playwright/test';
 import type { TestFile } from './images';
 
+/** Safari on a Mac tabs to buttons and links only with Option held. WebKit does so everywhere. */
+export const tabKey = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+
 export type SurfaceName =
   'Home' | 'Search results' | 'Suggested videos' | 'Channel videos' | 'Subscriptions';
 

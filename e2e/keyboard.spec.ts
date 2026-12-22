@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { pasteInto } from './support/feedlens';
+import { pasteInto, tabKey } from './support/feedlens';
 import { thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
@@ -19,8 +19,7 @@ test('the whole path from the front page to an export works without a mouse', as
   app,
   browserName,
 }) => {
-  // Safari on a Mac tabs to links only with Option held, and WebKit follows it everywhere.
-  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const tab = tabKey(browserName);
   await page.goto('#/home');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press(tab);
@@ -251,14 +250,17 @@ test.describe('the keyboard keeps its place when the control it was on goes away
     await expect(options(names[1] ?? '')).toBeFocused();
   });
 
-  test('in the collections', async ({ page, app }) => {
+  test('in the collections', async ({ page, app, browserName }) => {
     await app.openSample();
     await press(app.feed.getByRole('button', { name: 'Collections' }));
     const dialog = page.getByRole('dialog', { name: 'Collections' });
     const field = dialog.getByPlaceholder('Collection name');
     for (const name of ['One', 'Two']) {
       await field.fill(name);
-      await press(dialog.getByRole('button', { name: 'Save collection' }));
+      // Not with `press`, because Firefox remembers whether a key brought the focus to a button.
+      await page.keyboard.press(tabKey(browserName));
+      await expect(dialog.getByRole('button', { name: 'Save collection' })).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible();
       await expect(field).toBeFocused();
     }

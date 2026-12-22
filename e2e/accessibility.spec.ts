@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { tabKey } from './support/feedlens';
 import { expect, test } from './support/test';
 
 /** The rules of WCAG 2.2 A and AA, plus axe's best practices. */
@@ -118,7 +119,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('the keyboard focus is always visible', async ({ page, app, browserName }) => {
   test.slow();
-  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const tab = tabKey(browserName);
   await app.openSample();
   await app.saved();
   // A fresh page starts at the top, so one round reaches every control.
