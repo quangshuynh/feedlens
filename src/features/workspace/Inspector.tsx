@@ -277,7 +277,7 @@ function OtherVideo({ video, isUpload }: { video: ListedVideo; isUpload: boolean
                 <AvatarPicker
                   picture={channel.avatar}
                   label="Choose a channel picture"
-                  onFile={(file) => void replaceListedPicture(video, file)}
+                  onFile={(file) => void replaceListedPicture(video.id, file)}
                 />
                 <Field label="Name" className={s.grow}>
                   {(ids) => (

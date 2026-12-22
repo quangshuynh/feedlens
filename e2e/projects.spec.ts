@@ -1,5 +1,5 @@
 import { download, dropFiles } from './support/feedlens';
-import { BLUE, png, thumbnail, type TestFile } from './support/images';
+import { BLUE, png, slowDownImages, thumbnail, type TestFile } from './support/images';
 import { expect, test } from './support/test';
 
 const projectFile = (name: string, contents: string | Buffer): TestFile => ({
@@ -36,6 +36,27 @@ test('an edit made just before leaving the page is not lost', async ({ page, app
   await page.goto('#/projects');
   await page.getByRole('link', { name: 'Open Untitled project' }).click();
   await expect(app.title).toHaveValue('Typed at the last second');
+});
+
+test('images stay with the project they were given to', async ({ page, app }) => {
+  await slowDownImages(page);
+  await app.openSample();
+  await app.startProject();
+  await app.addThumbnails(thumbnail('for-the-new-project'));
+  // The image is not ready yet when the next project is opened and gets one of its own.
+  await page
+    .getByRole('navigation', { name: 'Projects' })
+    .getByRole('link', { name: 'Sample project' })
+    .click();
+  await dropFiles(page, 'body', [thumbnail('for-the-sample', BLUE)]);
+  await expect(app.notices).toContainText('Preparing the image');
+  await expect(app.variations()).toHaveCount(4);
+  await expect(app.details.getByText('for-the-sample.png')).toBeVisible();
+  await expect(app.notices).not.toContainText('Preparing');
+
+  await page.goBack();
+  await expect(app.variations()).toHaveCount(1);
+  await expect(app.details.getByText('for-the-new-project.png')).toBeVisible();
 });
 
 test('projects can be renamed, copied and deleted', async ({ page, app }) => {

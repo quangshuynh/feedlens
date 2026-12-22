@@ -18,7 +18,9 @@ import {
 } from '@/core/project';
 import { createId } from '@/core/ids';
 import type {
+  ImageRef,
   ListedVideo,
+  ListKey,
   OwnChannel,
   Thumbnail,
   Variation,
@@ -30,8 +32,8 @@ import { fetchPublicVideo, ImportError } from '@/media/youtubeImport';
 import { toStorageError } from '@/storage';
 import { listKeyFor } from './feed';
 import { storeImage } from './images';
-import { dismissNotice, notify, notifyError } from './notices';
-import { edit, OWN_VIDEO, selectVideo, setView, undoEdit, useStudio } from './studio';
+import { dismissNotice, notify, notifyBusy, notifyError } from './notices';
+import { edit, holdProject, OWN_VIDEO, selectVideo, setView, undoEdit, useStudio } from './studio';
 
 /**
  * Announces the edit that was just made, with an Undo button. The notice goes away with the next
@@ -49,6 +51,26 @@ function notifyUndoable(message: string): void {
 
 const describe = (error: unknown) =>
   error instanceof ImageError ? error.message : toStorageError(error).message;
+
+/** Images that take longer than this to prepare need an explanation. */
+const PATIENCE = 400;
+
+/**
+ * Runs an action that prepares images and then edits the project. The project stays open until
+ * both are done, and a notice explains a longer wait.
+ */
+async function withImages(count: number, action: () => Promise<void>): Promise<void> {
+  let notice: string | null = null;
+  const timer = setTimeout(() => {
+    notice = notifyBusy(count === 1 ? 'Preparing the image' : `Preparing ${count} images`);
+  }, PATIENCE);
+  try {
+    await holdProject(action());
+  } finally {
+    clearTimeout(timer);
+    if (notice) dismissNotice(notice);
+  }
+}
 
 async function toThumbnail(file: File): Promise<Thumbnail> {
   const { asset, original } = await ingestImage(file);
@@ -70,40 +92,57 @@ async function toThumbnails(files: readonly File[]): Promise<Thumbnail[]> {
   return thumbnails;
 }
 
+/** Prepares a channel picture, or reports why that is not possible. */
+async function toPicture(file: File): Promise<ImageRef | null> {
+  try {
+    const { asset } = await ingestImage(file, AVATAR_STORED_WIDTH);
+    return await storeImage(asset);
+  } catch (error) {
+    notifyError(describe(error));
+    return null;
+  }
+}
+
 /* Variations */
 
 /**
  * Adds dropped, pasted or chosen images. An empty variation is filled first. Everything else
  * becomes a new variation with the same title, so nothing is ever overwritten.
  */
-export async function addThumbnails(files: readonly File[]): Promise<void> {
-  const [first, ...rest] = await toThumbnails(files);
-  const { project } = useStudio.getState();
-  if (!first || !project) return;
-  const active = activeVariation(project);
-  const fills = !active.thumbnail;
-  const added = fills ? rest : [first, ...rest];
-  const count = added.length;
+export function addThumbnails(files: readonly File[]): Promise<void> {
+  return withImages(files.length, async () => {
+    const [first, ...rest] = await toThumbnails(files);
+    const { project } = useStudio.getState();
+    if (!first || !project) return;
+    const active = activeVariation(project);
+    const fills = !active.thumbnail;
+    const added = fills ? rest : [first, ...rest];
+    const count = added.length;
 
-  edit(count > 1 ? 'Add variations' : 'Add thumbnail', (doc) => {
-    let next = fills ? updateVariation(doc, active.id, { thumbnail: first }) : doc;
-    for (const thumbnail of added) {
-      const variation = createVariation(next.variations, { title: active.title, thumbnail });
-      next = { ...next, variations: [...next.variations, variation] };
-    }
-    return next;
+    edit(count > 1 ? 'Add variations' : 'Add thumbnail', (doc) => {
+      let next = fills ? updateVariation(doc, active.id, { thumbnail: first }) : doc;
+      for (const thumbnail of added) {
+        const variation = createVariation(next.variations, { title: active.title, thumbnail });
+        next = { ...next, variations: [...next.variations, variation] };
+      }
+      return next;
+    });
+    selectVideo(OWN_VIDEO);
+    if (count === 0) return;
+    const last = useStudio.getState().project?.doc.variations.at(-1);
+    if (last && !fills) setView({ activeVariationId: last.id });
+    notifyUndoable(
+      count === 1 ? `Added as variation ${last?.name}.` : `Added ${count} variations.`,
+    );
   });
-  selectVideo(OWN_VIDEO);
-  if (count === 0) return;
-  const last = useStudio.getState().project?.doc.variations.at(-1);
-  if (last && !fills) setView({ activeVariationId: last.id });
-  notifyUndoable(count === 1 ? `Added as variation ${last?.name}.` : `Added ${count} variations.`);
 }
 
-export async function replaceThumbnail(variationId: string, file: File): Promise<void> {
-  const [thumbnail] = await toThumbnails([file]);
-  if (thumbnail)
-    edit('Replace thumbnail', (doc) => updateVariation(doc, variationId, { thumbnail }));
+export function replaceThumbnail(variationId: string, file: File): Promise<void> {
+  return withImages(1, async () => {
+    const [thumbnail] = await toThumbnails([file]);
+    if (thumbnail)
+      edit('Replace thumbnail', (doc) => updateVariation(doc, variationId, { thumbnail }));
+  });
 }
 
 export function removeThumbnail(variationId: string): void {
@@ -203,14 +242,12 @@ export function setChannel(patch: Partial<OwnChannel>): void {
   );
 }
 
-export async function setChannelPicture(file: File): Promise<void> {
-  try {
-    const { asset } = await ingestImage(file, AVATAR_STORED_WIDTH);
-    const avatar = await storeImage(asset);
-    edit('Change channel picture', (doc) => ({ ...doc, channel: { ...doc.channel, avatar } }));
-  } catch (error) {
-    notifyError(describe(error));
-  }
+export function setChannelPicture(file: File): Promise<void> {
+  return withImages(1, async () => {
+    const avatar = await toPicture(file);
+    if (avatar)
+      edit('Change channel picture', (doc) => ({ ...doc, channel: { ...doc.channel, avatar } }));
+  });
 }
 
 export function setStats(patch: Partial<VideoStats>): void {
@@ -223,14 +260,14 @@ export function setStats(patch: Partial<VideoStats>): void {
 
 /* Surrounding videos */
 
+/** The list that belongs to the page on the stage. */
+const visibleList = (): ListKey => listKeyFor(useStudio.getState().project?.view.surface ?? 'home');
+
 function editList(
   label: string,
   recipe: (list: VideoList) => VideoList,
-  mergeKey: string | null = null,
+  { key = visibleList(), mergeKey = null }: { key?: ListKey; mergeKey?: string | null } = {},
 ): void {
-  const { project } = useStudio.getState();
-  if (!project) return;
-  const key = listKeyFor(project.view.surface);
   edit(
     label,
     (doc) => {
@@ -248,12 +285,15 @@ export function moveInFeed(from: number, to: number): void {
 export const shuffleOwnSlot = () => editList('Move your video', (list) => shufflePosition(list));
 export const shuffleSurrounding = () => editList('Shuffle videos', (list) => shuffleVideos(list));
 
-export function updateListed(id: string, patch: Partial<ListedVideo>): void {
-  editList(
-    'Change video',
-    (list) => updateVideo(list, id, patch),
-    `video:${id}:${Object.keys(patch).join()}`,
-  );
+export function updateListed(
+  id: string,
+  patch: Partial<ListedVideo>,
+  key: ListKey = visibleList(),
+): void {
+  editList('Change video', (list) => updateVideo(list, id, patch), {
+    key,
+    mergeKey: `video:${id}:${Object.keys(patch).join()}`,
+  });
 }
 
 export function removeListed(id: string): void {
@@ -271,29 +311,38 @@ export function addBlankVideo(): void {
 const withoutExtension = (fileName: string) => fileName.replace(/\.[^.]+$/, '');
 
 /** Adds one video per image, titled after the file until someone types a better title. */
-export async function addVideosFromImages(files: readonly File[]): Promise<void> {
-  const thumbnails = await toThumbnails(files);
-  if (thumbnails.length === 0) return;
-  const videos = thumbnails.map(({ ref, fileName }) =>
-    createListedVideo({ thumbnail: ref, title: withoutExtension(fileName) || 'Untitled video' }),
-  );
-  editList(videos.length === 1 ? 'Add video' : 'Add videos', (list) => addVideos(list, videos));
-  const [first] = videos;
-  if (first) selectVideo(first.id);
+export function addVideosFromImages(files: readonly File[]): Promise<void> {
+  const key = visibleList();
+  return withImages(files.length, async () => {
+    const thumbnails = await toThumbnails(files);
+    if (thumbnails.length === 0) return;
+    const videos = thumbnails.map(({ ref, fileName }) =>
+      createListedVideo({ thumbnail: ref, title: withoutExtension(fileName) || 'Untitled video' }),
+    );
+    const label = videos.length === 1 ? 'Add video' : 'Add videos';
+    editList(label, (list) => addVideos(list, videos), { key });
+    const [first] = videos;
+    if (first) selectVideo(first.id);
+  });
 }
 
-export async function replaceListedThumbnail(id: string, file: File): Promise<void> {
-  const [thumbnail] = await toThumbnails([file]);
-  if (thumbnail) updateListed(id, { thumbnail: thumbnail.ref });
+export function replaceListedThumbnail(id: string, file: File): Promise<void> {
+  const key = visibleList();
+  return withImages(1, async () => {
+    const [thumbnail] = await toThumbnails([file]);
+    if (thumbnail) updateListed(id, { thumbnail: thumbnail.ref }, key);
+  });
 }
 
-export async function replaceListedPicture(video: ListedVideo, file: File): Promise<void> {
-  try {
-    const { asset } = await ingestImage(file, AVATAR_STORED_WIDTH);
-    updateListed(video.id, { channel: { ...video.channel, avatar: await storeImage(asset) } });
-  } catch (error) {
-    notifyError(describe(error));
-  }
+export function replaceListedPicture(id: string, file: File): Promise<void> {
+  const key = visibleList();
+  return withImages(1, async () => {
+    const avatar = await toPicture(file);
+    // Looked up afterwards, because the name may have been changed in the meantime.
+    const { project } = useStudio.getState();
+    const video = project?.doc[key].videos.find((item) => item.id === id);
+    if (avatar && video) updateListed(id, { channel: { ...video.channel, avatar } }, key);
+  });
 }
 
 /** Adds a saved or bundled set after the videos that are already there. */

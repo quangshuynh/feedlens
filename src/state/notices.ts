@@ -8,7 +8,8 @@ export interface NoticeAction {
 
 export interface Notice {
   id: string;
-  tone: 'info' | 'error';
+  /** A busy notice stays until the work it describes is done. */
+  tone: 'info' | 'busy' | 'error';
   message: string;
   action?: NoticeAction;
 }
@@ -33,6 +34,7 @@ function show(tone: Notice['tone'], message: string, action?: NoticeAction): str
 }
 
 export const notify = (message: string, action?: NoticeAction) => show('info', message, action);
+export const notifyBusy = (message: string) => show('busy', message);
 export const notifyError = (message: string, action?: NoticeAction) =>
   show('error', message, action);
 

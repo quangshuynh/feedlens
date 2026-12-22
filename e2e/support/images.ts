@@ -52,6 +52,17 @@ export const BLUE: Rgb = [38, 92, 214];
 export const thumbnail = (name: string, color: Rgb = RED): TestFile =>
   png(`${name}.png`, [1280, 720], color);
 
+/** Makes opening an image take as long as a very large one does on a slow computer. */
+export async function slowDownImages(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const decode = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async (image: ImageBitmapSource) => {
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      return decode(image);
+    };
+  });
+}
+
 const MIME_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
   avif: 'image/avif',

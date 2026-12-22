@@ -17,7 +17,7 @@ import { downloadBlob } from './download';
 import { forgetImages } from './images';
 import { notify, notifyError } from './notices';
 import { resetPreferences } from './preferences';
-import { closeProject, useStudio } from './studio';
+import { closeProject, finishWork, useStudio } from './studio';
 
 interface LibraryState {
   /** Null until the first read finishes. */
@@ -228,6 +228,8 @@ export async function deleteCollection(id: string): Promise<void> {
 export async function clearEverything(): Promise<boolean> {
   closeProject();
   const cleared = await attempt(async () => {
+    // An image that is still being prepared would otherwise be stored after the rest is gone.
+    await finishWork();
     await (await getRepository()).clear();
     return true;
   });

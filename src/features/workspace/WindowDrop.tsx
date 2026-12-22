@@ -11,14 +11,20 @@ import s from './WindowDrop.module.css';
 
 const inStudio = () => parseRoute(window.location.hash).page === 'studio';
 
-/** Outside the workspace, images start a project of their own. */
-async function receiveImages(images: File[]) {
-  if (inStudio() && useStudio.getState().status === 'ready') return addThumbnails(images);
-  const projectId = await startNewProject();
-  if (!projectId) return;
+async function addTo(projectId: string, images: File[]): Promise<boolean> {
   await openProject(projectId);
-  await addThumbnails(images);
-  navigate({ page: 'studio', projectId, compare: false });
+  if (useStudio.getState().project?.id !== projectId) return false;
+  void addThumbnails(images);
+  return true;
+}
+
+/** Images join the project on screen. Outside the workspace, they start one of their own. */
+async function receiveImages(images: File[]) {
+  const route = parseRoute(window.location.hash);
+  if (route.page === 'studio' && (await addTo(route.projectId, images))) return;
+  const projectId = await startNewProject();
+  if (projectId && (await addTo(projectId, images)))
+    navigate({ page: 'studio', projectId, compare: false });
 }
 
 async function receiveFiles(transfer: DataTransfer | null) {

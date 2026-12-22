@@ -32,6 +32,10 @@
   padding: 3px 0;
 }
 
+.busy {
+  padding-right: 16px;
+}
+
 .error svg:first-child {
   color: var(--fl-danger-text);
 }

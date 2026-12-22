@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { dismissNotice, useNotices, type Notice } from '@/state/notices';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
+import { Spinner } from '@/ui/Spinner';
 import s from './Notices.module.css';
 
 const SHOWN_FOR = 6_000;
@@ -13,21 +14,23 @@ function NoticeCard({ notice }: { notice: Notice }) {
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    // Problems stay until someone has read them. The rest waits while it is being looked at.
-    if (held || tone === 'error') return;
+    // Problems stay until someone has read them, and work until it is done. The rest waits while
+    // it is being looked at.
+    if (held || tone !== 'info') return;
     const timer = setTimeout(() => dismissNotice(id), action ? SHOWN_WITH_ACTION_FOR : SHOWN_FOR);
     return () => clearTimeout(timer);
   }, [held, id, tone, action]);
 
   return (
     <li
-      className={cx(s.notice, tone === 'error' && s.error)}
+      className={cx(s.notice, tone === 'error' && s.error, tone === 'busy' && s.busy)}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
       {tone === 'error' && <CircleAlert size={16} />}
+      {tone === 'busy' && <Spinner />}
       <p role={tone === 'error' ? 'alert' : undefined}>{message}</p>
       {action && (
         <Button
@@ -41,13 +44,15 @@ function NoticeCard({ notice }: { notice: Notice }) {
           {action.label}
         </Button>
       )}
-      <IconButton
-        size="small"
-        label="Dismiss"
-        side="top"
-        icon={<X size={15} />}
-        onClick={() => dismissNotice(id)}
-      />
+      {tone !== 'busy' && (
+        <IconButton
+          size="small"
+          label="Dismiss"
+          side="top"
+          icon={<X size={15} />}
+          onClick={() => dismissNotice(id)}
+        />
+      )}
     </li>
   );
 }

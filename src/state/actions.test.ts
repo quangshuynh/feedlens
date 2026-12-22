@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createListedVideo, createProject } from '@/core/project';
+import type { ProjectDoc } from '@/core/types';
 import { ImageError, ingestImage } from '@/media/ingest';
 import { fetchPublicVideo, ImportError } from '@/media/youtubeImport';
 import { setRepository } from '@/storage';
@@ -18,13 +19,27 @@ import {
   loadCollection,
   moveInFeed,
   removeListed,
+  replaceListedPicture,
+  replaceListedThumbnail,
+  replaceThumbnail,
+  setChannelPicture,
   setTitle,
   shuffleOwnSlot,
   stepVariation,
   updateListed,
 } from './actions';
+import { flushSave, startAutosave } from './autosave';
+import { clearEverything } from './library';
 import { useNotices } from './notices';
-import { OWN_VIDEO, selectVideo, setView, showProject, undoEdit, useStudio } from './studio';
+import {
+  openProject,
+  OWN_VIDEO,
+  selectVideo,
+  setView,
+  showProject,
+  undoEdit,
+  useStudio,
+} from './studio';
 
 // Decoding and downloading are covered by their own tests. Here only the editing matters.
 vi.mock(import('@/media/ingest'), async (original) => ({
@@ -107,6 +122,117 @@ describe('adding thumbnails', () => {
     await addThumbnails(['bad.gif', 'good.png', 'worse.gif'].map(imageFile));
     expect(variations()[0]?.thumbnail?.ref).toBe('asset:good');
     expect(messages()).toEqual(['GIF files are not supported.']);
+  });
+});
+
+describe('an image that takes a while to prepare', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const late = () => imageFile('late.png');
+
+  /** Holds every image back until the returned function is called. */
+  function holdImages(): () => void {
+    const prepare = vi.mocked(ingestImage).getMockImplementation();
+    let release = () => undefined as void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    vi.mocked(ingestImage).mockImplementation(async (...image) => {
+      await released;
+      return prepare!(...image);
+    });
+    return release;
+  }
+
+  it.each<[string, () => Promise<void>, (doc: ProjectDoc) => unknown]>([
+    [
+      'new thumbnail',
+      () => addThumbnails([late()]),
+      ({ variations: [first] }) => first?.thumbnail?.ref,
+    ],
+    [
+      'replaced thumbnail',
+      () => replaceThumbnail(variations()[0]!.id, late()),
+      ({ variations: [first] }) => first?.thumbnail?.ref,
+    ],
+    ['channel picture', () => setChannelPicture(late()), ({ channel }) => channel.avatar],
+    [
+      'surrounding video',
+      () => addVideosFromImages([late()]),
+      ({ competitors }) => competitors.videos.at(-1)?.thumbnail,
+    ],
+  ])('stays with its project when another one is opened: %s', async (_, give, find) => {
+    const repository = new MemoryRepository();
+    setRepository(repository);
+    const stopSaving = startAutosave();
+    const first = current();
+    const second = createProject({ name: 'Second' });
+    await repository.saveProject(second);
+    const release = holdImages();
+
+    const given = give();
+    const opened = openProject(second.id);
+    release();
+    await Promise.all([given, opened]);
+    await flushSave();
+    stopSaving();
+
+    expect(current()).toEqual(second);
+    const left = await repository.getProject(first.id);
+    expect(left && find(left.doc)).toBe('asset:late');
+  });
+
+  it.each<[string, () => Promise<void>, () => unknown]>([
+    ['new video', () => addVideosFromImages([late()]), () => rivals().videos.at(-1)?.thumbnail],
+    [
+      'thumbnail',
+      () => replaceListedThumbnail(rivals().videos[0]!.id, late()),
+      () => rivals().videos[0]?.thumbnail,
+    ],
+    [
+      'channel picture',
+      () => replaceListedPicture(rivals().videos[0]!.id, late()),
+      () => rivals().videos[0]?.channel.avatar,
+    ],
+  ])('stays with its list when another page is shown: %s', async (_, give, find) => {
+    const release = holdImages();
+    const given = give();
+    setView({ surface: 'channel' });
+    release();
+    await given;
+    expect(find()).toBe('asset:late');
+  });
+
+  it('leaves alone what was typed meanwhile', async () => {
+    const [video] = rivals().videos;
+    const release = holdImages();
+    const given = replaceListedPicture(video!.id, late());
+    updateListed(video!.id, { channel: { ...video!.channel, name: 'New name' } });
+    release();
+    await given;
+    expect(rivals().videos[0]?.channel).toMatchObject({ name: 'New name', avatar: 'asset:late' });
+  });
+
+  it('is announced after a moment, until it is there', async () => {
+    vi.useFakeTimers();
+    const release = holdImages();
+    const given = addThumbnails([late(), imageFile('later.png')]);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(messages()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(messages()).toEqual(['Preparing 2 images']);
+    release();
+    await given;
+    expect(messages()).toEqual(['Added as variation B.']);
+  });
+
+  it('is not stored after everything was deleted', async () => {
+    const repository = new MemoryRepository();
+    setRepository(repository);
+    const release = holdImages();
+    const given = addThumbnails([late()]);
+    const cleared = clearEverything();
+    release();
+    await Promise.all([given, cleared]);
+    expect(await repository.getAsset('late')).toBeNull();
   });
 });
 

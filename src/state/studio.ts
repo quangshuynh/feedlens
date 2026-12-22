@@ -34,6 +34,22 @@ export function showProject(project: Project): void {
   useStudio.setState({ ...EMPTY, status: 'ready', project });
 }
 
+const unfinished = new Set<Promise<void>>();
+
+/**
+ * Keeps the open project in place until work that ends in an edit is done. Preparing a large image
+ * takes seconds, and without this it would land in whichever project is open by then.
+ */
+export function holdProject(work: Promise<void>): Promise<void> {
+  unfinished.add(work);
+  return work.finally(() => unfinished.delete(work));
+}
+
+/** Resolves once nothing is left that wants to change the open project. */
+export async function finishWork(): Promise<void> {
+  while (unfinished.size > 0) await Promise.allSettled(unfinished);
+}
+
 let requests = 0;
 
 /** Opens a stored project. When several are asked for in a row, the last one wins. */
@@ -41,6 +57,7 @@ export async function openProject(id: string): Promise<void> {
   const request = (requests += 1);
   const { project, status } = useStudio.getState();
   if (project?.id === id && status === 'ready') return;
+  await finishWork();
   if (request !== requests) return;
   useStudio.setState({ ...EMPTY, status: 'loading' });
   try {
