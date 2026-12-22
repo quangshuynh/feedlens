@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cardWidth,
   channelLayout,
   desktopFrame,
   homeGrid,
@@ -58,6 +59,13 @@ describe('search results', () => {
     expect(searchLayout(desktopFrame(viewport)).thumbnailWidth).toBeCloseTo(width, 1);
   });
 });
+
+it.each([1000, 1440, 1920, 2560])(
+  'a search result alone at %ipx keeps the width of the page',
+  (width) => {
+    expect(cardWidth('search', 'desktop', width)).toBe(searchLayout(desktopFrame(width)).width);
+  },
+);
 
 describe('channel page', () => {
   it.each([

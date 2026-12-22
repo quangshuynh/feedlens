@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { inspectImage, png, thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
@@ -68,6 +68,39 @@ test.describe('with three variations', () => {
     }
     await page.getByRole('link', { name: 'Open in preview: variation B' }).click();
     await expect(page.getByRole('heading', { name: 'Variation B' })).toBeVisible();
+  });
+
+  test('cards give the title as much room as its page does', async ({ page, app }) => {
+    const surfaces = [
+      'Home',
+      'Search results',
+      'Suggested videos',
+      'Channel videos',
+      'Subscriptions',
+    ] as const;
+    const room = (title: Locator) => title.evaluate((element) => element.clientWidth);
+    const preview = page.getByRole('navigation', { name: 'Mode' }).getByRole('link').first();
+    const settings = page.getByRole('group', { name: 'Comparison settings' });
+    const surfaceMenu = settings.getByRole('button', {
+      name: new RegExp(`^(${surfaces.join('|')})$`),
+    });
+
+    for (const device of ['Desktop', 'Phone']) {
+      await preview.click();
+      await page.getByRole('radio', { name: device }).click();
+      const onPages: number[] = [];
+      for (const surface of surfaces) {
+        await app.show(surface);
+        onPages.push(await room(app.own.locator('[data-yt-title]')));
+      }
+      await openLab(page);
+      const onCards: number[] = [];
+      for (const surface of surfaces) {
+        await app.chooseFromMenu(surfaceMenu, surface);
+        onCards.push(await room(page.locator('main [data-yt-theme] [data-yt-title]').first()));
+      }
+      expect(onCards, device).toEqual(onPages);
+    }
   });
 
   test('feeds differ only in your video', async ({ page }) => {

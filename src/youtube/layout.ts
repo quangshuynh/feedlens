@@ -108,16 +108,13 @@ export function watchLayout({ viewport, page }: DesktopFrame): WatchLayout {
   return { ...shared, columns: 2, primary: page - secondary - WATCH_MARGIN * 3, secondary };
 }
 
-/** Search results are very wide. On its own, a result only needs room for a full title. */
-const SEARCH_CARD_WIDTH = 1010;
-
 /** The width one video takes up on a surface, at the size YouTube shows it. */
 export function cardWidth(surface: Surface, device: Device, viewport: number): number {
   if (device === 'mobile') return viewport;
   const frame = desktopFrame(viewport);
   switch (surface) {
     case 'search':
-      return Math.min(SEARCH_CARD_WIDTH, searchLayout(frame).width);
+      return searchLayout(frame).width;
     case 'suggested':
       return watchLayout(frame).secondary;
     case 'channel':

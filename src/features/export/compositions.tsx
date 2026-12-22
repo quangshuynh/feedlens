@@ -161,7 +161,9 @@ export function SheetImage({
   const natural = cardWidth(surface, device, viewportOf(project)) + 32;
   const columns = comparisonColumns(natural, candidates.length);
   const room = SHEET_WIDTH - SHEET_MARGIN * 2;
-  const cell = Math.min((room - SHEET_GAP * (columns - 1)) / columns, 860);
+  // Small cards may grow up to this width, and wide search results keep the size of their page.
+  const largest = Math.max(860, natural);
+  const cell = Math.min((room - SHEET_GAP * (columns - 1)) / columns, largest);
   const context = `Simulated YouTube ${surfaceOf(surface).label.toLowerCase()} on ${
     device === 'desktop' ? 'desktop' : 'a phone'
   }`;
