@@ -149,7 +149,7 @@ test('the keyboard focus is always visible', async ({ page, app, browserName }) 
     if (!focused.handle) expect.soft(focused.ring, focused.name).toBeGreaterThanOrEqual(2);
   }
   // One control from each part of the workspace, in reading order.
-  const landmarks = ['Hide feed list', 'Collections', 'Mark your video', 'Remove thumbnail'];
+  const landmarks = ['Feed list', 'Collections', 'Mark your video', 'Remove thumbnail'];
   const order = landmarks.map((name) => seen.indexOf(name));
   expect(order).not.toContain(-1);
   expect(order).toEqual([...order].sort((a, b) => a - b));

@@ -124,7 +124,7 @@ export function Header({ project, compare }: { project: Project; compare: boolea
       )}
       {size !== 'narrow' && !compare && (
         <IconButton
-          label={(size === 'wide' ? feedOpen : drawerOpen) ? 'Hide feed list' : 'Show feed list'}
+          label="Feed list"
           icon={<PanelLeft size={18} />}
           pressed={size === 'wide' ? feedOpen : drawerOpen}
           onClick={() =>
@@ -165,7 +165,7 @@ export function Header({ project, compare }: { project: Project; compare: boolea
         </Button>
         {size !== 'narrow' && !compare && (
           <IconButton
-            label={inspectorOpen ? 'Hide details' : 'Show details'}
+            label="Details"
             icon={size === 'tall' ? <PanelBottom size={18} /> : <PanelRight size={18} />}
             pressed={inspectorOpen}
             onClick={() => setPreferences({ inspectorOpen: !inspectorOpen })}

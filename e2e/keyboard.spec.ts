@@ -146,7 +146,7 @@ test('panels can be resized and hidden with the keyboard, and stay that way', as
   for (let step = 0; step < 3; step += 1) await page.keyboard.press('ArrowLeft');
   expect(await width()).toBeGreaterThan(before);
   const resized = await width();
-  await page.getByRole('button', { name: 'Hide feed list' }).click();
+  await page.getByRole('button', { name: 'Feed list' }).click();
   await expect(app.feed).toHaveCount(0);
   await app.addThumbnails(thumbnail('any'));
   await app.saved();
@@ -293,7 +293,7 @@ test.describe('the keyboard keeps its place when the control it was on goes away
     await press(page.getByRole('button', { name: 'Stop' }));
     await expect(page.getByRole('button', { name: 'Blind test' })).toBeFocused();
 
-    await press(page.getByRole('link', { name: 'Open variation B in the preview' }));
+    await press(page.getByRole('link', { name: 'Open in preview: variation B' }));
     await expect(app.stage).toBeVisible();
     await expect(page.getByRole('main')).toBeFocused();
   });

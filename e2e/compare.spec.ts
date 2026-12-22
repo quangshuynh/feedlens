@@ -37,7 +37,7 @@ test.describe('with three variations', () => {
     for (const card of await cards.all()) {
       await expect(card).toHaveAttribute('data-yt-theme', 'dark');
     }
-    await page.getByRole('link', { name: 'Open variation B in the preview' }).click();
+    await page.getByRole('link', { name: 'Open in preview: variation B' }).click();
     await expect(page.getByRole('heading', { name: 'Variation B' })).toBeVisible();
   });
 
@@ -138,7 +138,7 @@ test.describe('with three variations', () => {
     await page.getByRole('button', { name: 'Hide thumbnails to judge titles' }).click();
     await expect(card.locator('[data-yt-thumb] img')).toHaveCount(0);
     await expect(card.locator('[data-yt-title]')).toBeVisible();
-    await page.getByRole('button', { name: 'Show thumbnails' }).click();
+    await page.getByRole('button', { name: 'Hide thumbnails to judge titles' }).click();
     await expect(card.locator('[data-yt-thumb] img')).toBeVisible();
   });
 
@@ -163,7 +163,7 @@ test.describe('with three variations', () => {
     );
     await expect(cards).toHaveCount(9);
     await page
-      .getByRole('button', { name: /^Keep .+ as a variation$/ })
+      .getByRole('button', { name: /^Keep as variation: / })
       .nth(1)
       .click();
     await expect(app.notices).toContainText('Kept as variation D.');

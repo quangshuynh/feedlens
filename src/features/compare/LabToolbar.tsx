@@ -106,13 +106,13 @@ export function LabToolbar({ project, blind, canTest, testButton, onBlindTest }:
         {showsPage && (
           <>
             <IconButton
-              label={showThumbnails ? 'Hide thumbnails to judge titles' : 'Show thumbnails'}
+              label="Hide thumbnails to judge titles"
               icon={<ImageOff size={17} />}
               pressed={!showThumbnails}
               onClick={() => setLab({ showThumbnails: !showThumbnails, showTitles: true })}
             />
             <IconButton
-              label={showTitles ? 'Hide titles to judge thumbnails' : 'Show titles'}
+              label="Hide titles to judge thumbnails"
               icon={<EyeOff size={17} />}
               pressed={!showTitles}
               onClick={() => setLab({ showTitles: !showTitles, showThumbnails: true })}

@@ -144,7 +144,7 @@ test('on an upright tablet the details lie below a preview of full width', async
   expect(details?.y).toBeGreaterThanOrEqual((stage?.y ?? 0) + (stage?.height ?? 0));
   await expect(app.title).toBeInViewport();
 
-  await page.getByRole('button', { name: 'Hide details' }).click();
+  await page.getByRole('button', { name: 'Details' }).click();
   await expect(app.details).toHaveCount(0);
   const taller = await app.stage.boundingBox();
   expect(taller?.height).toBeGreaterThan((stage?.height ?? 0) + 200);
@@ -154,7 +154,7 @@ test('on a tablet the feed list opens over the preview', async ({ page, app }) =
   await page.setViewportSize({ width: 1024, height: 768 });
   await app.openSample();
   await expect(app.feed).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show feed list' }).click();
+  await page.getByRole('button', { name: 'Feed list' }).click();
   await expect(app.feed).toBeVisible();
   await page
     .getByRole('button', { name: 'Close feed list' })

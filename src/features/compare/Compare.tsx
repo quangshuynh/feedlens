@@ -113,7 +113,7 @@ export function Compare({ project }: { project: Project }) {
             variant="ghost"
             className={s.action}
             href={hrefTo({ page: 'studio', projectId: project.id, compare: false })}
-            aria-label={`Open variation ${candidate.label} in the preview`}
+            aria-label={`Open in preview: variation ${candidate.label}`}
             onClick={() => showVariation(candidate.id)}
           >
             Open in preview
@@ -123,7 +123,7 @@ export function Compare({ project }: { project: Project }) {
             size="small"
             variant="ghost"
             className={s.action}
-            aria-label={`Keep ${candidate.label} as a variation`}
+            aria-label={`Keep as variation: ${candidate.label}`}
             onClick={() => keepAsVariation(candidate)}
           >
             Keep as variation
