@@ -199,6 +199,42 @@ test('the channel page copes with one subscriber and a name without spaces', asy
   await expect(app.stage.getByText('1 subscriber •')).toBeVisible();
 });
 
+test('views and age are never torn apart on the channel page of a phone', async ({ page, app }) => {
+  await app.startProject();
+  await page.getByRole('radio', { name: 'Phone' }).click();
+  await app.show('Channel videos');
+  await app.details.getByLabel('Uploaded', { exact: true }).fill('4');
+  await app.details.getByLabel('Uploaded, unit').selectOption('month');
+
+  /** Where each line of a text begins, in pixels of the simulated page. */
+  const linesOf = (text: string) =>
+    app.own.evaluate((row, wanted) => {
+      const { top, height } = row.getBoundingClientRect();
+      const scale = height / (row as HTMLElement).offsetHeight;
+      const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+        if (node.textContent !== wanted) continue;
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].map((line) => (line.top - top) / scale);
+      }
+      return [];
+    }, text);
+
+  // On YouTube, "4 months ago" fits next to "10M views", but not next to "2.8M views".
+  const views = app.details.getByLabel('Views');
+  await views.fill('10M');
+  await expect(app.own.getByText('10M views')).toBeVisible();
+  expect(await linesOf('4 months ago')).toEqual(await linesOf('10M views'));
+
+  await views.fill('2.8M');
+  await expect(app.own.getByText('2.8M views')).toBeVisible();
+  const [first = NaN] = await linesOf('2.8M views');
+  const age = await linesOf('4 months ago');
+  expect(age).toHaveLength(1);
+  expect(Math.abs((age[0] ?? NaN) - first - 19)).toBeLessThan(1);
+});
+
 test('width presets and custom widths stay within what makes sense', async ({ page, app }) => {
   await app.startProject();
   await page.getByRole('button', { name: /^Window width/ }).click();

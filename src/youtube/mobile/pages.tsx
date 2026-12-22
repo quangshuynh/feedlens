@@ -252,7 +252,8 @@ export function ChannelRow({ item, hideTitles, hideThumbnails }: Hidden & { item
           {item.title}
         </Title>
         <p className={cx(s.rowMeta, hideTitles && conceal)}>
-          {formatViewsLong(item.views)} · {formatAgeLong(item.age)}
+          <span>{formatViewsLong(item.views)}</span>
+          <span>{formatAgeLong(item.age)}</span>
         </p>
       </div>
       <span className={s.rowMenu}>

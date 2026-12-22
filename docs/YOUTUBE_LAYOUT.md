@@ -191,7 +191,9 @@ The bar at the top of a watch page is dark in the light theme as well.
 
 **Channel videos.** Rows are 102 pixels high. The thumbnail is 160 × 90 pixels with 8 pixel corners.
 The text starts 180 pixels from the left edge and ends 68 pixels before the right one, where the menu
-button needs its space. Titles are cut off after three lines.
+button needs its space. Titles are cut off after three lines. Views and age are never torn apart. When
+they do not fit next to each other, the age moves to a second line, 19 pixels below the first. YouTube
+leaves 30 pixels for both, so the lower edge of the second line is cut off. FeedLens does the same.
 
 ## Titles in Hebrew and Arabic
 
