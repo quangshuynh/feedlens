@@ -10,6 +10,9 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+# Text looks different on every system. The Linux set is the one that CI checks.
+e2e/__screenshots__/*
+!e2e/__screenshots__/linux/
 
 # Local environment and editor files
 .env

@@ -21,11 +21,12 @@ export default defineConfig({
   workers: isCI ? 2 : '25%',
   timeout: 60_000,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
-  // Font rendering differs between operating systems, so baselines are kept per platform.
+  // Text looks slightly different on every operating system, so each has its own screenshots.
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{testFileName}/{arg}{ext}',
   expect: {
     timeout: 10_000,
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' },
+    // Strict enough to notice a badge that moved by a pixel or a slightly different gray.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.0005, threshold: 0.04, animations: 'disabled' },
   },
   use: {
     baseURL,
