@@ -61,6 +61,10 @@ function useCandidateUrls(candidates: readonly Candidate[], project: Project): U
   return useImageUrls(refs);
 }
 
+const CARD_GAP = 28;
+/** Cards may shrink this much to stand next to each other instead of below each other. */
+const SMALLEST_PAIR = 0.7;
+
 /** Every candidate on its own, at the size its page would give it. */
 export function CardsView({ project, candidates, renderLabel, activeId }: ViewProps) {
   const { surface, device, youtubeTheme, desktopWidth, mobileWidth } = project.view;
@@ -72,12 +76,17 @@ export function CardsView({ project, candidates, renderLabel, activeId }: ViewPr
   const [room, setRoom] = useState<HTMLUListElement | null>(null);
   const { width: available } = useElementSize(room);
   const natural = cardWidth(surface, device, viewport) + padding * 2;
-  const scale = available > 0 ? Math.min(1, available / natural) : 1;
+  const paired = (available - CARD_GAP) / 2 / natural;
+  const scale =
+    available > 0 ? Math.min(1, paired >= SMALLEST_PAIR ? paired : available / natural) : 1;
   return (
     <ul
       ref={setRoom}
       className={s.cards}
-      style={{ gridTemplateColumns: `repeat(auto-fill, ${natural * scale}px)` }}
+      style={{
+        gridTemplateColumns: `repeat(auto-fill, ${Math.floor(natural * scale)}px)`,
+        columnGap: CARD_GAP,
+      }}
     >
       {candidates.map((candidate, index) => (
         <li key={candidate.id}>
