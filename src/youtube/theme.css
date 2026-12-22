@@ -46,6 +46,7 @@
   --yt-active: #0f0f0f;
   --yt-on-active: #f1f1f1;
   --yt-line: rgba(0, 0, 0, 0.1);
+  --yt-tab-line: rgba(0, 0, 0, 0.2);
   --yt-search-line: #d3d3d3;
   --yt-search-button: #f8f8f8;
   --yt-link: #065fd4;
@@ -62,6 +63,7 @@
   --yt-active: #f1f1f1;
   --yt-on-active: #0f0f0f;
   --yt-line: rgba(255, 255, 255, 0.2);
+  --yt-tab-line: rgba(255, 255, 255, 0.2);
   --yt-search-line: #303030;
   --yt-search-button: #222;
   --yt-link: #3ea6ff;

@@ -4,8 +4,9 @@ import {
   Forward,
   Maximize,
   Play,
+  Search,
   Settings,
-  SlidersHorizontal,
+  Settings2,
   SquarePlay,
   ThumbsDown,
   ThumbsUp,
@@ -143,7 +144,7 @@ export function SearchPage({ frame, items, hideTitles, hideThumbnails }: PagePro
         <Chips labels={SEARCH_CHIPS} gap={8} />
         <span className={s.filters}>
           Filters
-          <SlidersHorizontal size={22} />
+          <Settings2 size={24} />
         </span>
       </div>
       <ul className={s.searchList}>
@@ -361,6 +362,9 @@ export function ChannelPage({ frame, items, channel, hideTitles, hideThumbnails 
               {tab}
             </span>
           ))}
+          <span className={s.tabSearch}>
+            <Search size={24} />
+          </span>
         </div>
       </div>
       <div className={s.channelVideos} style={{ width: layout.width }}>

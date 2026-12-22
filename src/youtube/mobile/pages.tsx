@@ -5,7 +5,7 @@ import {
   House,
   Mic,
   Search,
-  SlidersHorizontal,
+  Settings2,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
@@ -33,10 +33,10 @@ export function TopBar({ surface, searchQuery, channel }: SimulationProps) {
         <BrandSlot wordmark={false} />
         <span className={s.pill}>
           <span>{searchQuery || 'Search'}</span>
-          <SlidersHorizontal size={20} />
+          <Settings2 size={24} />
         </span>
         <span className={s.round}>
-          <Mic size={20} />
+          <Mic size={24} />
         </span>
         <BarButton>
           <MoreMark />

@@ -329,19 +329,22 @@
 
 .tabs {
   display: flex;
-  height: 48px;
+  height: 49px;
+  padding-left: 14px;
   margin-top: 16px;
   overflow: hidden;
-  border-bottom: 1px solid var(--yt-line);
+  border-bottom: 1px solid var(--yt-tab-line);
   color: var(--yt-text-2);
   font-size: 16px;
+  gap: 24px;
   line-height: 48px;
 }
 
 .tab {
   position: relative;
   flex: none;
-  padding: 0 16px;
+  min-width: 48px;
+  text-align: center;
 }
 
 .tabActive {
@@ -350,9 +353,9 @@
 
 .tabActive::after {
   position: absolute;
-  right: 16px;
-  bottom: 0;
-  left: 16px;
+  right: 0;
+  bottom: 1px;
+  left: 0;
   height: 2px;
   background: var(--yt-text);
   content: '';
@@ -391,5 +394,5 @@
   flex: none;
   justify-content: center;
   width: 60px;
-  padding: 12px 0 0 12px;
+  padding: 12px 12px 0 0;
 }

@@ -557,7 +557,7 @@
 }
 
 .tabs {
-  border-bottom: 1px solid var(--yt-line);
+  border-bottom: 1px solid var(--yt-tab-line);
 }
 
 .tabRow {
@@ -575,6 +575,13 @@
   height: 48px;
   line-height: 48px;
   text-align: center;
+}
+
+.tabSearch {
+  display: grid;
+  width: 48px;
+  opacity: 0.8;
+  place-items: center;
 }
 
 .tabActive {
