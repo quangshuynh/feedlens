@@ -52,6 +52,16 @@ test('a full disk is reported at once, and saving resumes when there is room', a
   await expect(app.title).toHaveValue('Fits again');
 });
 
+test('what was typed right before a reload is kept', async ({ page, app }) => {
+  await app.startProject();
+  await app.title.fill('First thought');
+  await app.saved();
+  // The reload comes long before the next automatic save would.
+  await app.title.fill('Typed at the last moment');
+  await page.reload();
+  await expect(app.title).toHaveValue('Typed at the last moment');
+});
+
 test('a damaged project is set aside and the others stay usable', async ({ page, app }) => {
   await app.startProject();
   await app.saved();
