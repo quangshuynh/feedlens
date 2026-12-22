@@ -27,6 +27,7 @@ export function GridItem({ item, showChannel, hideTitles, hideThumbnails }: Grid
           <Title
             className={cx(s.gridTitle, !showChannel && s.plainTitle)}
             lines={2}
+            ownDirection
             hidden={hideTitles}
           >
             {item.title}
@@ -34,7 +35,9 @@ export function GridItem({ item, showChannel, hideTitles, hideThumbnails }: Grid
           <div className={cx(s.secondary, hideTitles && conceal)}>
             {showChannel && (
               <div className={s.channelLine}>
-                <span>{item.channelName}</span>
+                <span>
+                  <bdi>{item.channelName}</bdi>
+                </span>
                 {item.verified && <Verified />}
               </div>
             )}

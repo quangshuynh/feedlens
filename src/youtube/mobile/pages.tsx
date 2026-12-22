@@ -48,7 +48,9 @@ export function TopBar({ surface, searchQuery, channel }: SimulationProps) {
     return (
       <div className={s.topBar} aria-hidden="true">
         <BrandSlot wordmark={false} />
-        <span className={s.barTitle}>{channel.name}</span>
+        <span className={s.barTitle}>
+          <bdi>{channel.name}</bdi>
+        </span>
         <BarButton>
           <Search size={24} />
         </BarButton>
@@ -111,7 +113,8 @@ export function FeedVideo({ item, hideTitles, hideThumbnails }: Hidden & { item:
             {item.title}
           </Title>
           <p className={cx(s.byline, hideTitles && conceal)}>
-            {item.channelName} • {formatViewsLong(item.views)} • {formatAgeLong(item.age)}
+            <bdi>{item.channelName}</bdi> • {formatViewsLong(item.views)} •{' '}
+            {formatAgeLong(item.age)}
           </p>
         </div>
         <span className={s.menu}>
@@ -184,7 +187,9 @@ export function MobileSubscriptions({
         {(subscriptions ?? distinctChannels(items)).slice(0, 7).map((channel) => (
           <div key={channel.name} className={s.channelTile}>
             <Avatar name={channel.name} url={channel.avatarUrl} size={48} />
-            <p>{channel.name}</p>
+            <p>
+              <bdi>{channel.name}</bdi>
+            </p>
           </div>
         ))}
       </div>
@@ -270,7 +275,7 @@ export function MobileChannel({ items, channel, hideTitles, hideThumbnails }: Si
           <Avatar name={channel.name} url={channel.avatarUrl} size={72} />
           <div>
             <div className={s.channelName}>
-              {channel.name}
+              <bdi>{channel.name}</bdi>
               {channel.verified && <Verified size={16} />}
             </div>
             <p className={s.handle}>{handleOf(channel.name)}</p>

@@ -8,6 +8,7 @@ of the live site. This page says how close they are, where they differ and which
 - [Compared with screenshots](#compared-with-screenshots)
 - [Desktop](#desktop)
 - [Phone](#phone)
+- [Titles in Hebrew and Arabic](#titles-in-hebrew-and-arabic)
 - [What was estimated](#what-was-estimated)
 - [YouTube's own limits for thumbnails and titles](#youtubes-own-limits-for-thumbnails-and-titles)
 - [Checking the numbers again](#checking-the-numbers-again)
@@ -20,6 +21,8 @@ of the live site. This page says how close they are, where they differ and which
   feed. See [what was estimated](#what-was-estimated).
 - **Some things are left out.** Ads, Shorts, playlists, live streams, mixes and channel banners take
   up room in a real feed. FeedLens only places ordinary videos.
+- **The simulated interface is in English.** For someone who uses YouTube in Hebrew or Arabic, the
+  whole page is mirrored.
 - **Phone pages follow the website in a phone browser.** The YouTube app has a different layout.
 - **Titles can break one word earlier or later.** Your browser's text engine does the wrapping, and
   engines differ slightly. FeedLens ships the same typeface YouTube uses, so the difference is small.
@@ -189,6 +192,18 @@ The bar at the top of a watch page is dark in the light theme as well.
 **Channel videos.** Rows are 102 pixels high. The thumbnail is 160 × 90 pixels with 8 pixel corners.
 The text starts 180 pixels from the left edge and ends 68 pixels before the right one, where the menu
 button needs its space. Titles are cut off after three lines.
+
+## Titles in Hebrew and Arabic
+
+On YouTube in English, every title starts on the left, even when it is read from the right. The
+ellipsis of a long title stays on the right, so it covers the beginning of its last line instead of
+the end. FeedLens shows the same. Its list of where a title is cut off counts these letters
+correctly, but marks them at the end.
+
+Titles on desktop cards, meaning home, subscriptions, suggested videos and channel pages, have their
+own reading direction. In search results and on phones, they follow the page. This only makes a
+difference when a title mixes scripts or ends with a punctuation mark. Channel names always have
+their own direction and never change places with the numbers next to them.
 
 ## What was estimated
 

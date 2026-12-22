@@ -95,19 +95,23 @@ export function Verified({ size }: { size?: number }) {
 interface TitleProps {
   children: string;
   lines: number;
+  /**
+   * Whether Hebrew or Arabic is read in its own direction. YouTube does this on desktop cards only,
+   * and lines start on the left even there.
+   */
+  ownDirection?: boolean;
   className?: string;
   hidden?: boolean;
 }
 
-export function Title({ children, lines, className, hidden }: TitleProps) {
+export function Title({ children, lines, ownDirection, className, hidden }: TitleProps) {
   return (
     <p
       className={cx(s.clamp, hidden && s.concealed, className)}
       style={{ WebkitLineClamp: lines }}
-      dir="auto"
       data-yt-title
     >
-      {children}
+      {ownDirection ? <span dir="auto">{children}</span> : children}
     </p>
   );
 }

@@ -118,6 +118,57 @@ test('the desktop page rearranges itself at the widths YouTube uses', async ({ p
   }
 });
 
+/**
+ * Read from youtube.com on 22 December 2026. Only the cards on desktop pages give a title its own
+ * direction. Lines start on the left everywhere, and a name never changes places with its neighbors.
+ */
+test('titles and names in Hebrew are placed as on YouTube', async ({ page, app }) => {
+  await app.startProject();
+  await app.title.fill('איך שיפצתי עדשה ישנה ב-12 דולר?');
+  await app.details.getByLabel('Name').fill('המדף השני 7');
+  for (const device of ['Desktop', 'Phone']) {
+    await page.getByRole('radio', { name: device }).click();
+    for (const surface of SURFACES) {
+      await app.show(surface);
+      const placed = await app.own.locator('[data-yt-title]').evaluate((element) => {
+        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode() as Text;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const start = range.getBoundingClientRect().left - element.getBoundingClientRect().left;
+        const { direction } = getComputedStyle(text.parentElement as Element);
+        return { start: Math.round(start), direction };
+      });
+      const card = device === 'Desktop' && surface !== 'Search results';
+      const direction = card ? 'rtl' : 'ltr';
+      expect.soft(placed, `${device}, ${surface}`).toEqual({ start: 0, direction });
+    }
+  }
+
+  // On phones, the name shares a line with the views and the age.
+  await app.show('Home');
+  const { name, rest } = await app.own.getByText('views').evaluate((line) => {
+    const range = document.createRange();
+    const place = (text: string) => {
+      const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      for (
+        let node = texts.nextNode() as Text | null;
+        node;
+        node = texts.nextNode() as Text | null
+      ) {
+        const at = node.data.indexOf(text);
+        if (at < 0) continue;
+        range.setStart(node, at);
+        range.setEnd(node, at + text.length);
+        return range.getBoundingClientRect();
+      }
+      throw new Error(`“${text}” is not on this line.`);
+    };
+    return { name: place('המדף השני 7'), rest: place('views') };
+  });
+  expect(name.right).toBeLessThan(rest.left);
+  expect(rest.left - name.right).toBeLessThan(60);
+});
+
 test('width presets and custom widths stay within what makes sense', async ({ page, app }) => {
   await app.startProject();
   await page.getByRole('button', { name: /^Window width/ }).click();

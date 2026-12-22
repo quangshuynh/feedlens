@@ -121,7 +121,9 @@ export function SearchResult({
           </p>
           <div className={s.resultChannel}>
             <Avatar name={item.channelName} url={item.avatarUrl} size={24} />
-            <span>{item.channelName}</span>
+            <span>
+              <bdi>{item.channelName}</bdi>
+            </span>
             {item.verified && <Verified />}
           </div>
           <p className={s.oneLine}>
@@ -196,12 +198,14 @@ export function RelatedItem({
       </div>
       {item ? (
         <div className={s.relatedText}>
-          <Title className={s.relatedTitle} lines={3} hidden={hideTitles}>
+          <Title className={s.relatedTitle} lines={3} ownDirection hidden={hideTitles}>
             {item.title}
           </Title>
           <div className={cx(s.small, hideTitles && conceal)}>
             <div className={s.channelLine}>
-              <span>{item.channelName}</span>
+              <span>
+                <bdi>{item.channelName}</bdi>
+              </span>
               {item.verified && <Verified />}
             </div>
             <Counts item={item} className={s.relatedCounts} />
@@ -335,7 +339,7 @@ export function ChannelPage({ frame, items, channel, hideTitles, hideThumbnails 
         <Avatar name={channel.name} url={channel.avatarUrl} size={160} />
         <div>
           <div className={s.channelName}>
-            {channel.name}
+            <bdi>{channel.name}</bdi>
             {channel.verified && <Verified size={22} />}
           </div>
           <div className={s.channelMeta}>

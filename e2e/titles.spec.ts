@@ -24,7 +24,7 @@ const charactersOf = (text: string) =>
 /** Shows this much of the title and an ellipsis, on the same lines, without cutting anything off. */
 function drawAsListed(title: Locator, characters: number) {
   return title.evaluate((element, count) => {
-    const text = element.firstChild as Text;
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode() as Text;
     const visible = [...new Intl.Segmenter().segment(text.data)]
       .slice(0, count)
       .map(({ segment }) => segment);

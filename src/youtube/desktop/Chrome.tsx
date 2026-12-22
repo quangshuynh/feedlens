@@ -57,7 +57,9 @@ function GuideItem({ icon, label, active }: { icon: ReactNode; label: string; ac
   return (
     <div className={cx(s.guideItem, active && s.guideActive)}>
       {icon}
-      <span>{label}</span>
+      <span>
+        <bdi>{label}</bdi>
+      </span>
     </div>
   );
 }

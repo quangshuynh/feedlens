@@ -60,7 +60,6 @@ function measure(title: string, box: TitleBox, probe: HTMLElement): Omit<TitleFi
 
 function measureAll(title: string, desktopWidth: number, mobileWidth: number): TitleFit[] {
   const probe = document.createElement('div');
-  probe.dir = 'auto';
   probe.style.cssText =
     'position:absolute;top:0;left:0;visibility:hidden;overflow-wrap:break-word;white-space:normal';
   document.body.append(probe);
