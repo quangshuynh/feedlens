@@ -32,7 +32,8 @@ They stand next to the code as `*.test.ts` and run in jsdom. `src/core`, `src/me
 - `src/styles/tokens.test.ts` checks that grays are neutral and text has enough contrast.
 - `src/samples/data/data.test.ts` checks that every sample has its image, channel and believable numbers.
 - `src/storage/repository.test.ts` runs the same tests against IndexedDB and memory storage.
-- `src/features/export/draw.test.ts` checks how an incomplete exported image is recognized.
+- `src/features/export/pictures.test.ts` checks how a missing picture in an exported image is recognized.
+- `src/ui/focus.test.ts` checks where the keyboard goes when the control it was on disappears.
 
 ## End-to-end tests
 
@@ -41,16 +42,17 @@ They use FeedLens like a person would, through the names on the screen:
 | File                    | Covers                                                                             |
 | ----------------------- | ---------------------------------------------------------------------------------- |
 | `onboarding.spec.ts`    | Front page, sample project, first project, returning to the last one               |
-| `editing.spec.ts`       | Files, drop, paste, long titles, emoji, variations, undo, refused files            |
+| `editing.spec.ts`       | Files, drop, paste, emoji, values that make no sense, variations, undo             |
+| `titles.spec.ts`        | Where titles are cut off, also with emoji and very long words                      |
 | `previews.spec.ts`      | Every page on desktop and phone in both themes, measured against YouTube's numbers |
 | `surroundings.spec.ts`  | Feed list, collections, import from YouTube links with made-up answers             |
 | `compare.spec.ts`       | All comparison views, blind test, lenses, contrast                                 |
 | `export.spec.ts`        | Every export. Saved images are compared with what is on the screen                 |
-| `projects.spec.ts`      | Refresh, rename, copy, delete, project files, damaged files, missing images        |
-| `storage.spec.ts`       | Blocked storage, full disk, damaged records, two tabs                              |
-| `keyboard.spec.ts`      | The whole path without a mouse, shortcuts, focus after dialogs                     |
+| `projects.spec.ts`      | Refresh, leaving right after an edit, rename, copy, delete, project files          |
+| `storage.spec.ts`       | Blocked storage, full disk, damaged records, missing images, two tabs              |
+| `keyboard.spec.ts`      | The whole path without a mouse, shortcuts, focus after dialogs and after deleting  |
 | `accessibility.spec.ts` | Automatic checks for WCAG 2.2 AA in both themes, visible focus                     |
-| `responsive.spec.ts`    | Widths from 320 to 1920 pixels, touch, size of tap targets                         |
+| `responsive.spec.ts`    | Widths from 320 to 1920 pixels, low windows, touch, size of tap targets            |
 | `deployment.spec.ts`    | Paths, security policy, icons, sharing image, licenses                             |
 | `visual/`               | Screenshots of the shell and of every simulated page                               |
 
