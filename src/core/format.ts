@@ -50,15 +50,30 @@ export function formatNumber(value: number): string {
   return groupedNumber.format(value);
 }
 
+/** Digits in groups: 1,234 or 1.234.567, and 12,34,567 as in India. */
+const GROUPED = /^[1-9]\d{0,2}([.,])(?:\d{2,3}\1)*\d{3}$/;
+
+/**
+ * Commas and dots separate thousands in one country and decimals in the next, so their place
+ * decides: in front of three digits they group, anywhere else they start the decimals.
+ */
+function readNumber(text: string, shortened: boolean): number | null {
+  // With a K, M or B behind it, a single dot always starts the decimals: 1.234M.
+  const decimal = shortened && /^\d+\.\d+$/.test(text);
+  if (GROUPED.test(text) && !decimal) return Number(text.replace(/[.,]/g, ''));
+  const [, whole = '', mark = '', end = ''] = /^(.*?)(?:([.,])(\d*))?$/.exec(text) ?? [];
+  const readable = /^\d*$/.test(whole) || (GROUPED.test(whole) && !whole.includes(mark));
+  return readable && whole + end !== '' ? Number(`${whole.replace(/[.,]/g, '')}.${end}`) : null;
+}
+
 /** Reads "12,345", "1.2M" or "850k". Returns null when the text is not a count. */
 export function parseCount(text: string): number | null {
-  const match = /^(\d+(?:\.\d+)?|\.\d+)\s*([kmb])?$/i.exec(text.replace(/[,\s]/g, ''));
-  if (!match) return null;
-  const suffix = match[2]?.toUpperCase();
-  const size = COUNT_STEPS.find((step) => step.suffix === suffix)?.size ?? 1;
+  const [, digits = '', letter] = /^(.*?)([kmb])?$/i.exec(text.replace(/[\s'’]/g, '')) ?? [];
+  const count = readNumber(digits, letter !== undefined);
+  if (count === null) return null;
+  const size = COUNT_STEPS.find(({ suffix }) => suffix === letter?.toUpperCase())?.size ?? 1;
   // Rounding first removes floating point dust such as 1.1 * 1e6 = 1100000.0000000001.
-  const value = Math.floor(Number((Number(match[1]) * size).toFixed(3)));
-  return Math.min(value, MAX_VIEWS);
+  return Math.min(Math.floor(Number((count * size).toFixed(3))), MAX_VIEWS);
 }
 
 export function formatDuration(totalSeconds: number): string {

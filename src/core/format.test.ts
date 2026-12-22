@@ -63,13 +63,39 @@ describe('parseCount', () => {
     ['850 k', 850_000],
     ['2b', 2_000_000_000],
     ['0', 0],
+    ['.5M', 500_000],
+    ['1,234.5K', 1_234_500],
+    ['1,234K', 1_234_000],
+    ['1.234M', 1_234_000],
   ])('reads %s', (text, expected) => {
     expect(parseCount(text)).toBe(expected);
   });
 
-  it.each(['', 'lots', '-5', '1.2.3', '5x', 'K'])('rejects "%s"', (text) => {
-    expect(parseCount(text)).toBeNull();
+  it.each([
+    ['1,5K', 1_500],
+    ['1,25 M', 1_250_000],
+    ['12.345', 12_345],
+    ['1.234.567', 1_234_567],
+    ['1.234,5K', 1_234_500],
+    ['1 234 567', 1_234_567],
+    ['1\u202f234', 1_234],
+    ['1’234’567', 1_234_567],
+    ['12,34,567', 1_234_567],
+  ])('reads %s as people in other countries mean it', (text, expected) => {
+    expect(parseCount(text)).toBe(expected);
   });
+
+  it('makes sense of everything on the way to a number', () => {
+    const steps = ['1', '1.', '1.2', '1.2M', '1,', '1,2', '1,23', '1,234'];
+    expect(steps.map(parseCount)).toEqual([1, 1, 1, 1_200_000, 1, 1, 1, 1_234]);
+  });
+
+  it.each(['', '.', ',', 'lots', '-5', '1.2.3', '1.2.345', '1,2345,678', '5x', 'K', '1..5'])(
+    'rejects "%s"',
+    (text) => {
+      expect(parseCount(text)).toBeNull();
+    },
+  );
 });
 
 describe('durations', () => {
