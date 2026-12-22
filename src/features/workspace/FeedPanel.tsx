@@ -13,8 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { OWN_VIDEO } from '@/core/feed';
-import { composeFeed } from '@/core/feed';
+import { composeFeed, OWN_VIDEO } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { Project } from '@/core/types';
 import { IMAGE_ACCEPT, imageFilesFrom } from '@/media/ingest';
@@ -73,10 +72,10 @@ function Row({ id, index, count, title, detail, url, selected }: RowProps) {
         onClick={open}
         onKeyDown={(event) => {
           const offset = keyboardMove(event, 'ArrowUp', 'ArrowDown');
-          const target = index + offset;
-          if (offset === 0 || target < 0 || target >= count) return;
+          if (offset === 0) return;
           event.preventDefault();
-          moveRow(title, index, target);
+          const target = index + offset;
+          if (target >= 0 && target < count) moveRow(title, index, target);
         }}
       >
         <span className={s.number}>{index + 1}</span>

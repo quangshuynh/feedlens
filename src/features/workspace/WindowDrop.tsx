@@ -6,6 +6,7 @@ import { addThumbnails } from '@/state/actions';
 import { importProject, startNewProject } from '@/state/library';
 import { notifyError } from '@/state/notices';
 import { openProject, useStudio } from '@/state/studio';
+import { TYPING } from '@/ui/focus';
 import { setSession } from './session';
 import s from './WindowDrop.module.css';
 
@@ -64,7 +65,7 @@ export function WindowDrop() {
     };
     const onPaste = (event: ClipboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      const typing = target?.closest('input, textarea, [contenteditable="true"]');
+      const typing = target?.closest(TYPING);
       const text = event.clipboardData?.getData('text/plain').trim() ?? '';
       const images = imageFilesFrom(event.clipboardData);
       if (images.length > 0 && !(typing && text)) {

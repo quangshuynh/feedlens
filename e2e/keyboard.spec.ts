@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import { pasteInto } from './support/feedlens';
 import { thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
@@ -153,6 +154,35 @@ test('panels can be resized and hidden with the keyboard, and stay that way', as
   await expect(app.details).toBeVisible();
   expect(await width()).toBeCloseTo(resized, 0);
   await expect(app.feed).toHaveCount(0);
+});
+
+test('shortcuts and pasted links still work after choosing a file', async ({ page, app }) => {
+  await app.startProject();
+  // Browsers leave the keyboard on the field that opened the file dialog.
+  await app.details.getByLabel('Choose a thumbnail').focus();
+  await page.keyboard.press('d');
+  await expect(app.stage.locator('[data-yt-device="mobile"]')).toBeVisible();
+  await pasteInto(page, { text: 'https://www.youtube.com/watch?v=aBcDeFgHiJ0' });
+  await expect(page.getByRole('dialog', { name: 'Import from YouTube' })).toBeVisible();
+});
+
+test('Alt and an arrow never leave the page, also at the ends of a list', async ({ page, app }) => {
+  await app.openSample();
+  // Browsers go back and forward with these keys, unless the page says that it used them.
+  await page.evaluate(() => {
+    const seen: boolean[] = [];
+    Object.assign(window, { seen });
+    window.addEventListener('keydown', (event) => {
+      if (event.altKey && event.key.startsWith('Arrow')) seen.push(event.defaultPrevented);
+    });
+  });
+  await press(app.variations('A'), 'Alt+ArrowLeft');
+  await press(app.variations('C'), 'Alt+ArrowRight');
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen)).toEqual([
+    true,
+    true,
+  ]);
+  await expect(app.variations().first()).toHaveAccessibleName(/^Variation A: /);
 });
 
 test.describe('the keyboard keeps its place when the control it was on goes away', () => {

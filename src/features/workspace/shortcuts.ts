@@ -5,6 +5,7 @@ import { shuffleOwnSlot, showVariation, stepVariation } from '@/state/actions';
 import { setLens, useLens } from '@/state/lens';
 import { usePreferences } from '@/state/preferences';
 import { redoEdit, setView, undoEdit } from '@/state/studio';
+import { TYPING } from '@/ui/focus';
 import { setSession } from './session';
 import { SURFACES } from './surfaces';
 
@@ -53,7 +54,6 @@ export const SHORTCUT_GROUPS: readonly { title: string; shortcuts: readonly Shor
   },
 ];
 
-const FIELDS = 'input, textarea, select, [contenteditable="true"]';
 const LAYERS = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 
 function runWithModifier(event: KeyboardEvent): boolean {
@@ -127,7 +127,7 @@ export function useShortcuts(project: Project | null, compare: boolean): void {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : document.body;
       if (event.defaultPrevented || event.isComposing || target.closest(LAYERS)) return;
-      const field = target.closest(FIELDS);
+      const field = target.closest(TYPING);
       // Fields that belong to the project share its undo history. Other fields keep their own.
       if (field && !field.closest('[data-doc-fields]')) return;
       let handled = false;

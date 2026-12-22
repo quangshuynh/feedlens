@@ -68,10 +68,11 @@ function Frame({ variation, index, count, active, url }: FrameProps) {
         onClick={() => showVariation(variation.id)}
         onKeyDown={(event) => {
           const offset = keyboardMove(event, 'ArrowLeft', 'ArrowRight');
-          const target = index + offset;
-          if (offset === 0 || target < 0 || target >= count) return;
+          if (offset === 0) return;
+          // Also at the ends, where the browser would leave the page.
           event.preventDefault();
-          move(variation, index, target);
+          const target = index + offset;
+          if (target >= 0 && target < count) move(variation, index, target);
         }}
       >
         <span className={s.picture}>
