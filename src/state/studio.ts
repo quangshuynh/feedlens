@@ -34,14 +34,19 @@ export function showProject(project: Project): void {
   useStudio.setState({ ...EMPTY, status: 'ready', project });
 }
 
+let requests = 0;
+
+/** Opens a stored project. When several are asked for in a row, the last one wins. */
 export async function openProject(id: string): Promise<void> {
+  const request = (requests += 1);
   const { project, status } = useStudio.getState();
   if (project?.id === id && status === 'ready') return;
+  if (request !== requests) return;
   useStudio.setState({ ...EMPTY, status: 'loading' });
   try {
     const repository = await getRepository();
     const found = await repository.getProject(id);
-    if (useStudio.getState().status !== 'loading') return;
+    if (request !== requests) return;
     if (!found) {
       useStudio.setState({ ...EMPTY, status: 'missing' });
       return;
@@ -49,11 +54,13 @@ export async function openProject(id: string): Promise<void> {
     showProject(found);
     await repository.setLastProjectId(id);
   } catch {
-    if (!useStudio.getState().project) useStudio.setState({ ...EMPTY, status: 'failed' });
+    if (request === requests && !useStudio.getState().project)
+      useStudio.setState({ ...EMPTY, status: 'failed' });
   }
 }
 
 export function closeProject(): void {
+  requests += 1;
   useStudio.setState(EMPTY);
 }
 

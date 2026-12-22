@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProject, createVariation, removeVariation, updateVariation } from '@/core/project';
 import { setRepository } from '@/storage';
 import { MemoryRepository } from '@/storage/memoryRepository';
@@ -96,6 +96,30 @@ describe('openProject', () => {
     await openProject(project.id);
     expect(studio()).toMatchObject({ status: 'ready', project: { name: 'Stored' } });
     expect(await repository.getLastProjectId()).toBe(project.id);
+  });
+
+  it.each([
+    ['first', ['Slow', 'Quick']],
+    ['last', ['Quick', 'Slow']],
+  ])('shows the project asked for last when the slow one comes %s', async (_, order) => {
+    const repository = new MemoryRepository();
+    setRepository(repository);
+    const projects = order.map((name) => createProject({ name }));
+    for (const project of projects) await repository.saveProject(project);
+    let arrive = () => undefined as void;
+    const arrived = new Promise<void>((resolve) => (arrive = resolve));
+    const read = repository.getProject.bind(repository);
+    vi.spyOn(repository, 'getProject').mockImplementation(async (id) => {
+      const project = await read(id);
+      if (project?.name === 'Slow') await arrived;
+      return project;
+    });
+
+    const opened = projects.map(({ id }) => openProject(id));
+    await opened[order.indexOf('Quick')];
+    arrive();
+    await Promise.all(opened);
+    expect(studio()).toMatchObject({ status: 'ready', project: { name: order[1] } });
   });
 
   it('says so when the project does not exist', async () => {
