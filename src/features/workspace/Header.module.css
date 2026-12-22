@@ -1,0 +1,141 @@
+.header {
+  display: grid;
+  grid-area: header;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+  gap: 8px;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fl-control);
+  height: var(--fl-control);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+
+.header > .title:first-child {
+  grid-column: span 2;
+  padding-left: 4px;
+}
+
+.name {
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: var(--fl-radius-small);
+  cursor: text;
+}
+
+.name:hover {
+  background: var(--fl-fill);
+}
+
+.name h1 {
+  overflow: hidden;
+  font: var(--fl-type-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rename {
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--fl-accent);
+  border-radius: var(--fl-radius-small);
+  outline: none;
+  background: var(--fl-field);
+  font: var(--fl-type-strong);
+}
+
+.save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--fl-text-3);
+  gap: 5px;
+}
+
+.unsaved {
+  padding: 4px 8px;
+  border-radius: var(--fl-radius-small);
+  background: var(--fl-danger-fill);
+  color: var(--fl-danger-text);
+}
+
+.modes {
+  display: flex;
+  height: 100%;
+  gap: 4px;
+}
+
+.mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--fl-text-2);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.mode:hover {
+  color: var(--fl-text);
+}
+
+.mode:focus-visible {
+  outline-offset: -4px;
+}
+
+.current {
+  color: var(--fl-text);
+}
+
+.current::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--fl-accent);
+  content: '';
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.export {
+  margin: 0 8px;
+}
+
+@media (max-width: 759px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .save:not(.unsaved) {
+    display: none;
+  }
+
+  .export {
+    margin: 0 4px;
+  }
+}
