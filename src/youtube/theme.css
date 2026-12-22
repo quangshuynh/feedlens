@@ -47,8 +47,11 @@
   --yt-on-active: #f1f1f1;
   --yt-line: rgba(0, 0, 0, 0.1);
   --yt-tab-line: rgba(0, 0, 0, 0.2);
-  --yt-search-line: #d3d3d3;
+  --yt-search-line: #c6c6c6;
+  --yt-search-field: #fff;
+  --yt-search-shadow: #eee;
   --yt-search-button: #f8f8f8;
+  --yt-search-button-line: #d3d3d3;
   --yt-link: #065fd4;
   --yt-skeleton: #e5e5e5;
   --yt-bar: rgba(255, 255, 255, 0.9);
@@ -65,7 +68,10 @@
   --yt-line: rgba(255, 255, 255, 0.2);
   --yt-tab-line: rgba(255, 255, 255, 0.2);
   --yt-search-line: #303030;
-  --yt-search-button: #222;
+  --yt-search-field: #121212;
+  --yt-search-shadow: transparent;
+  --yt-search-button: #212121;
+  --yt-search-button-line: #303030;
   --yt-link: #3ea6ff;
   --yt-skeleton: #272727;
   --yt-bar: rgba(15, 15, 15, 0.9);
