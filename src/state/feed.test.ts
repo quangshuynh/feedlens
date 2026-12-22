@@ -82,6 +82,7 @@ describe('searchQueryFor', () => {
     expect(searchQueryFor('I Restored a $12 Camera Lens (and it BEAT my new one!)')).toBe(
       'i restored a $12 camera',
     );
+    expect(searchQueryFor('Here’s What Didn’t Work')).toBe("here's what didn't work");
     expect(searchQueryFor('東京の夜 🌃 walk')).toBe('東京の夜 walk');
     expect(searchQueryFor('🔥🔥🔥')).toBe('');
   });

@@ -87,6 +87,7 @@ export function subscribedChannels(project: Project, urlOf: UrlOf): SubscribedCh
 export function searchQueryFor(title: string): string {
   return title
     .toLowerCase()
+    .replaceAll('’', "'")
     .replace(/[^\p{L}\p{N}\s'$-]/gu, ' ')
     .split(/\s+/)
     .filter(Boolean)
