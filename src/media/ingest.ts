@@ -10,7 +10,7 @@ export const ACCEPTED_IMAGE_TYPES = [
 ] as const;
 export const IMAGE_ACCEPT = ACCEPTED_IMAGE_TYPES.join(',');
 
-/** Files beyond these limits risk crashing the tab, so they are refused before decoding. */
+/** Images beyond these limits risk crashing the tab. */
 export const MAX_IMAGE_BYTES = 100 * 1024 ** 2;
 const MAX_IMAGE_PIXELS = 100_000_000;
 
@@ -56,7 +56,8 @@ function describeUnsupported(type: string | null, fileName: string): string {
     : `"${fileName}" is not an image FeedLens can read. Use a PNG, JPEG, WebP or AVIF image.`;
 }
 
-async function contentId(data: ArrayBuffer): Promise<string> {
+/** The id of an image follows from its contents, so the same image is stored only once. */
+export async function contentId(data: ArrayBuffer): Promise<string> {
   // Hashing needs a secure context, which a development server on a local network is not.
   if (!globalThis.crypto?.subtle) return createId();
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
@@ -107,6 +108,28 @@ async function encodePreview(canvas: HTMLCanvasElement, original: string): Promi
   return fallback;
 }
 
+/** Whether an image from a project file opens in this browser and is safe to use. */
+export async function canShow({ data, mime }: Asset): Promise<boolean> {
+  try {
+    const bitmap = await createImageBitmap(new Blob([data], { type: mime }));
+    const safe = bitmap.width * bitmap.height <= MAX_IMAGE_PIXELS;
+    bitmap.close();
+    return safe;
+  } catch {
+    return false;
+  }
+}
+
+async function readHeader(file: File): Promise<Uint8Array> {
+  try {
+    return new Uint8Array(await file.slice(0, 64).arrayBuffer());
+  } catch {
+    throw new ImageError(
+      `"${file.name}" could not be read. It may have been moved or deleted since you chose it.`,
+    );
+  }
+}
+
 export interface IngestedImage {
   asset: Asset;
   original: Omit<Thumbnail, 'ref'>;
@@ -124,8 +147,7 @@ export async function ingestImage(
     );
   }
 
-  const header = new Uint8Array(await file.slice(0, 64).arrayBuffer());
-  const type = sniffImageType(header);
+  const type = sniffImageType(await readHeader(file));
   if (!type || !(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(type)) {
     throw new ImageError(describeUnsupported(type, file.name));
   }

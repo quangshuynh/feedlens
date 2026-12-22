@@ -19,8 +19,9 @@ function objectUrl(asset: Asset): string {
   return URL.createObjectURL(new Blob([asset.data], { type: asset.mime }));
 }
 
+/** Images that were not found are looked for again, because an import may have brought them back. */
 async function load(id: string): Promise<void> {
-  if (loading.has(id) || useImages.getState().urls[id] !== undefined) return;
+  if (loading.has(id) || useImages.getState().urls[id]) return;
   loading.add(id);
   try {
     const asset = await (await getRepository()).getAsset(id);

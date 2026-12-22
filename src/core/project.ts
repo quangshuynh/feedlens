@@ -11,6 +11,7 @@ import {
   type ProjectView,
   type Thumbnail,
   type Variation,
+  type VideoList,
   type VideoStats,
 } from './types';
 
@@ -213,4 +214,27 @@ export function assetIdsIn(refs: Iterable<ImageRef>): Set<string> {
 /** The images that a stored record mentions anywhere, even one too damaged to understand. */
 export function assetIdsMentioned(record: unknown): string[] {
   return [...JSON.stringify(record).matchAll(/"asset:([\w-]+)"/g)].map(([, id]) => id as string);
+}
+
+/** Exchanges images throughout a document. */
+export function replaceRefs(doc: ProjectDoc, replace: (ref: ImageRef) => ImageRef): ProjectDoc {
+  const swap = (ref: ImageRef | null) => ref && replace(ref);
+  const swapIn = (list: VideoList): VideoList => ({
+    ...list,
+    videos: list.videos.map((video) => ({
+      ...video,
+      thumbnail: swap(video.thumbnail),
+      channel: { ...video.channel, avatar: swap(video.channel.avatar) },
+    })),
+  });
+  return {
+    ...doc,
+    channel: { ...doc.channel, avatar: swap(doc.channel.avatar) },
+    variations: doc.variations.map(({ thumbnail, ...variation }) => ({
+      ...variation,
+      thumbnail: thumbnail && { ...thumbnail, ref: replace(thumbnail.ref) },
+    })),
+    competitors: swapIn(doc.competitors),
+    uploads: swapIn(doc.uploads),
+  };
 }

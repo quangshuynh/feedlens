@@ -10,7 +10,8 @@ import type { Asset, Project } from './types';
 export const PROJECT_FILE_FORMAT = 'feedlens-project';
 export const PROJECT_FILE_VERSION = 1;
 export const PROJECT_FILE_EXTENSION = '.feedlens.json';
-export const MAX_PROJECT_FILE_BYTES = 200 * 1024 ** 2;
+/** Browsers cannot hold much longer texts, and a file is read as a single one. */
+export const MAX_PROJECT_FILE_BYTES = 400 * 1024 ** 2;
 
 interface EmbeddedAsset {
   name: string;
@@ -51,6 +52,12 @@ export function fromBase64(text: string): ArrayBuffer {
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
   return bytes.buffer;
+}
+
+/** Whether a file with these images could be opened again. Base64 makes them a third larger. */
+export function fitsInProjectFile(assets: readonly Asset[]): boolean {
+  const bytes = assets.reduce((sum, { data }) => sum + data.byteLength, 0);
+  return (bytes * 4) / 3 < MAX_PROJECT_FILE_BYTES * 0.95;
 }
 
 export function serializeProject(project: Project, assets: readonly Asset[]): string {

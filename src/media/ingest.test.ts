@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { imageFilesFrom, ingestImage, MAX_IMAGE_BYTES, sniffImageType } from './ingest';
+import { testAsset } from '@/test/images';
+import {
+  canShow,
+  ImageError,
+  imageFilesFrom,
+  ingestImage,
+  MAX_IMAGE_BYTES,
+  sniffImageType,
+} from './ingest';
 
 const SIGNATURES = {
   png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
@@ -39,19 +47,19 @@ describe('sniffImageType', () => {
   });
 });
 
+let bitmap: { width: number; height: number; close: () => void };
+
+beforeEach(() => {
+  bitmap = { width: 1280, height: 720, close: vi.fn() };
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(() => Promise.resolve(bitmap)),
+  );
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe('ingestImage', () => {
-  let bitmap: { width: number; height: number; close: () => void };
-
-  beforeEach(() => {
-    bitmap = { width: 1280, height: 720, close: vi.fn() };
-    vi.stubGlobal(
-      'createImageBitmap',
-      vi.fn(() => Promise.resolve(bitmap)),
-    );
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('keeps small images byte for byte and gives equal content the same id', async () => {
     const first = await ingestImage(fileOf(SIGNATURES.png, 'a.png'));
     const second = await ingestImage(fileOf(SIGNATURES.png, 'renamed.png'));
@@ -86,10 +94,35 @@ describe('ingestImage', () => {
     expect(bitmap.close).toHaveBeenCalled();
   });
 
+  it('says so when a file was moved or deleted since it was chosen', async () => {
+    const file = fileOf(SIGNATURES.png, 'moved.png');
+    const gone = () => Promise.reject(new DOMException('Not found', 'NotFoundError'));
+    vi.spyOn(file, 'slice').mockReturnValue(Object.assign(new Blob(), { arrayBuffer: gone }));
+    const failed = ingestImage(file);
+    await expect(failed).rejects.toBeInstanceOf(ImageError);
+    await expect(failed).rejects.toThrow(/"moved.png" could not be read/);
+  });
+
   it('explains a damaged image and an unsupported AVIF differently', async () => {
     vi.mocked(createImageBitmap).mockRejectedValue(new Error('decode'));
     await expect(ingestImage(fileOf(SIGNATURES.png, 'a.png'))).rejects.toThrow(/damaged/);
     await expect(ingestImage(fileOf(SIGNATURES.avif, 'a.avif'))).rejects.toThrow(/Convert it/);
+  });
+});
+
+describe('canShow', () => {
+  it('accepts an image that opens', async () => {
+    expect(await canShow(testAsset('good'))).toBe(true);
+    expect(bitmap.close).toHaveBeenCalled();
+  });
+
+  it('refuses one that is damaged, or that could crash the tab', async () => {
+    Object.assign(bitmap, { width: 20_000, height: 20_000 });
+    expect(await canShow(testAsset('bomb'))).toBe(false);
+    expect(bitmap.close).toHaveBeenCalled();
+
+    vi.mocked(createImageBitmap).mockRejectedValue(new Error('decode'));
+    expect(await canShow(testAsset('damaged'))).toBe(false);
   });
 });
 

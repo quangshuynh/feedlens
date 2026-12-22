@@ -1,12 +1,15 @@
+import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createListedVideo, createProject, updateVariation } from '@/core/project';
-import type { Project } from '@/core/types';
+import { serializeProject } from '@/core/projectFile';
+import type { Asset, Project } from '@/core/types';
+import { canShow } from '@/media/ingest';
 import { setRepository } from '@/storage';
 import { MemoryRepository } from '@/storage/memoryRepository';
 import { stubObjectUrls, testAsset, testThumbnail } from '@/test/images';
 import { flushSave, startAutosave } from './autosave';
 import { downloadBlob } from './download';
-import { storeImage } from './images';
+import { forgetImages, storeImage, useImageUrl } from './images';
 import {
   clearEverything,
   copyProject,
@@ -35,6 +38,11 @@ import {
 } from './studio';
 
 vi.mock('./download', () => ({ downloadBlob: vi.fn() }));
+// jsdom opens no images.
+vi.mock(import('@/media/ingest'), async (original) => ({
+  ...(await original()),
+  canShow: vi.fn(),
+}));
 
 let repository: MemoryRepository;
 let stopAutosave: () => void;
@@ -48,7 +56,13 @@ const listed = (name: string) =>
 const titleOf = (project: Project | null | undefined) => project?.doc.variations[0]?.title;
 const typeTitle = (title: string) =>
   edit('Change title', (doc) => updateVariation(doc, doc.variations[0]!.id, { title }));
+const bytesOf = async (id: string) => {
+  const asset = await repository.getAsset(id);
+  return asset && [...new Uint8Array(asset.data)];
+};
 const lastDownload = (): Promise<string> => vi.mocked(downloadBlob).mock.lastCall![0].text();
+const thumbnailId = (project: Project | null) =>
+  project!.doc.variations[0]!.thumbnail!.ref.slice('asset:'.length);
 
 function projectWithImage(name: string, assetId: string): Project {
   const { doc, ...project } = createProject({ name });
@@ -66,6 +80,7 @@ beforeEach(async () => {
   setRepository(repository);
   useNotices.setState({ notices: [], announcement: '' });
   vi.mocked(downloadBlob).mockClear();
+  vi.mocked(canShow).mockResolvedValue(true);
   stopAutosave = startAutosave();
   await refreshLibrary();
 });
@@ -268,8 +283,87 @@ describe('project files', () => {
     expect(first).not.toBe(project.id);
     expect(second).not.toBe(first);
     expect(names()?.sort()).toEqual(['Lens', 'Lens 2']);
-    const image = await repository.getAsset('thumb');
-    expect([...new Uint8Array(image!.data)]).toEqual([7, 8, 9]);
+    const imported = await repository.getProject(first!);
+    expect(await bytesOf(thumbnailId(imported))).toEqual([7, 8, 9]);
+  });
+
+  it('cannot replace an image that another project uses', async () => {
+    await repository.saveAsset(testAsset('mine', [1, 2, 3]));
+    await repository.saveProject(projectWithImage('Mine', 'mine'));
+    const stranger = projectWithImage('From a stranger', 'mine');
+    const contents = serializeProject(stranger, [testAsset('mine', [9, 9, 9])]);
+    const id = await importProject(file(contents));
+    expect(await bytesOf('mine')).toEqual([1, 2, 3]);
+    expect(await bytesOf(thumbnailId(await repository.getProject(id!)))).toEqual([9, 9, 9]);
+  });
+
+  it('leave out images that cannot be shown, and say so', async () => {
+    vi.mocked(canShow).mockResolvedValueOnce(false);
+    const contents = serializeProject(projectWithImage('Lens', 'bomb'), [testAsset('bomb')]);
+    expect(await importProject(file(contents))).not.toBeNull();
+    expect(await repository.getAsset('bomb')).toBeNull();
+    expect(notices().at(-1)?.[1]).toContain('one image was missing');
+  });
+
+  it('bring a missing image back everywhere at once', async () => {
+    const asset = testAsset('lost');
+    const contents = serializeProject(projectWithImage('Lens', 'lost'), [asset]);
+    const id = await importProject(file(contents));
+    const { ref } = (await repository.getProject(id!))!.doc.variations[0]!.thumbnail!;
+    await repository.clear();
+    forgetImages();
+
+    const { result } = renderHook(() => useImageUrl(ref));
+    await waitFor(() => expect(result.current).toBeNull());
+    await importProject(file(contents));
+    await waitFor(() => expect(result.current).toMatch(/^blob:/));
+  });
+
+  it('can replace the old copy of a project at the same time', async () => {
+    await repository.saveAsset(testAsset('thumb', [7, 8, 9]));
+    await repository.saveProject(projectWithImage('Lens', 'thumb'));
+    const contents = await exported(projectWithImage('Lens', 'thumb'));
+    const first = await importProject(file(contents));
+
+    const [second] = await Promise.all([importProject(file(contents)), deleteProject(first!)]);
+    const imported = await repository.getProject(second!);
+    expect(await bytesOf(thumbnailId(imported))).toEqual([7, 8, 9]);
+  });
+
+  it('say so when they were moved or deleted since they were chosen', async () => {
+    const gone = file('{}');
+    gone.text = () => Promise.reject(new DOMException('Not found', 'NotFoundError'));
+    expect(await importProject(gone)).toBeNull();
+    expect(notices().at(-1)?.[1]).toContain('This file could not be read.');
+  });
+
+  it('remove what they stored when there is no room for the rest', async () => {
+    const contents = serializeProject(projectWithImage('Lens', 'thumb'), [testAsset('thumb')]);
+    vi.spyOn(repository, 'saveProject').mockRejectedValueOnce(
+      new DOMException('Full', 'QuotaExceededError'),
+    );
+    const save = vi.spyOn(repository, 'saveAsset');
+    expect(await importProject(file(contents))).toBeNull();
+    const [stored] = save.mock.lastCall!;
+    expect(await repository.getAsset(stored.id)).toBeNull();
+    expect(notices().at(-1)?.[1]).toContain('run out of storage');
+  });
+
+  it('say so when an image could not be included', async () => {
+    await exported(projectWithImage('Lens', 'never-stored'));
+    expect(notices().at(-1)).toEqual([
+      'error',
+      'Project file saved, but one image is not in it because this browser no longer has it.',
+    ]);
+  });
+
+  it('are not made when FeedLens could never open them again', async () => {
+    const huge = { ...testAsset('huge'), data: { byteLength: 400 * 1024 ** 2 } } as Asset;
+    vi.spyOn(repository, 'getAsset').mockResolvedValue(huge);
+    await exportProject(projectWithImage('Lens', 'huge'));
+    expect(downloadBlob).not.toHaveBeenCalled();
+    expect(notices().at(-1)?.[0]).toBe('error');
+    expect(notices().at(-1)?.[1]).toContain('too large for one project file');
   });
 
   it('say how many images are missing', async () => {
@@ -277,7 +371,7 @@ describe('project files', () => {
     expect(await importProject(file(contents))).not.toBeNull();
     expect(notices().at(-1)).toEqual([
       'error',
-      'Imported “Lens”, but one image was missing from the file.',
+      'Imported “Lens”, but one image was missing or damaged.',
     ]);
   });
 

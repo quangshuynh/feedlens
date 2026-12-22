@@ -186,7 +186,7 @@ test('a project file with missing images still opens and says what is missing', 
   await page
     .getByLabel('Import a project file')
     .setInputFiles(projectFile('partial.feedlens.json', JSON.stringify(contents)));
-  await expect(app.notices).toContainText('one image was missing from the file');
+  await expect(app.notices).toContainText('one image was missing or damaged');
   await expect(app.title).toHaveValue('Without its picture');
   await expect(app.details.getByText('This image is no longer stored')).toBeVisible();
 });

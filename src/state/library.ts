@@ -6,24 +6,34 @@ import {
   duplicateProject,
   refsInDoc,
   refsInVideos,
+  replaceRefs,
 } from '@/core/project';
 import {
+  fitsInProjectFile,
   MAX_PROJECT_FILE_BYTES,
   parseProjectFile,
   projectFileName,
   serializeProject,
 } from '@/core/projectFile';
 import { uniqueName } from '@/core/text';
-import type { Asset, Collection, ImageRef, ListedVideo, Project, ProjectView } from '@/core/types';
+import type { Collection, ImageRef, ListedVideo, Project, ProjectView } from '@/core/types';
 import { InvalidDataError } from '@/core/normalize';
+import { canShow, contentId } from '@/media/ingest';
 import { SAMPLE_PROJECT_ID, sampleProject, starterDoc } from '@/samples';
 import { getRepository, toStorageError } from '@/storage';
 import { announceDeletion, flushSave, storeProject } from './autosave';
 import { downloadBlob } from './download';
-import { forgetImages } from './images';
-import { notify, notifyError } from './notices';
+import { forgetImages, storeImage } from './images';
+import { explainWait, notify, notifyError } from './notices';
 import { resetPreferences } from './preferences';
-import { closeProject, finishWork, renameOpenProject, unsaved, useStudio } from './studio';
+import {
+  closeProject,
+  finishWork,
+  holdProject,
+  renameOpenProject,
+  unsaved,
+  useStudio,
+} from './studio';
 import { isOnlyTab } from './tabs';
 
 interface LibraryState {
@@ -187,53 +197,93 @@ export async function deleteProject(id: string): Promise<void> {
   });
 }
 
-async function assetsOf(project: Project): Promise<Asset[]> {
+export async function exportProject(project: Project): Promise<void> {
+  const current = (await newest(project).catch(() => null)) ?? project;
   const repository = await getRepository();
-  const ids = [...assetIdsIn(refsInDoc(project.doc))];
-  const found = await Promise.all(ids.map((id) => repository.getAsset(id)));
-  return found.filter((asset) => asset !== null);
+  const ids = [...assetIdsIn(refsInDoc(current.doc))];
+  const found = await Promise.all(ids.map((id) => repository.getAsset(id).catch(() => null)));
+  const assets = found.filter((asset) => asset !== null);
+  if (!fitsInProjectFile(assets)) {
+    notifyError(
+      'These images are too large for one project file. Duplicate the project, and remove a different half of the images from each copy.',
+    );
+    return;
+  }
+  try {
+    const contents = serializeProject(current, assets);
+    downloadBlob(new Blob([contents], { type: 'application/json' }), projectFileName(current));
+  } catch {
+    notifyError('Your browser ran out of memory for this file. Close other tabs and try again.');
+    return;
+  }
+  const missing = ids.length - assets.length;
+  if (missing === 0) notify('Project file saved to your downloads.');
+  else {
+    notifyError(
+      missing === 1
+        ? 'Project file saved, but one image is not in it because this browser no longer has it.'
+        : `Project file saved, but ${missing} images are not in it because this browser no longer has them.`,
+    );
+  }
 }
 
-export async function exportProject(project: Project): Promise<void> {
+async function readText(file: File): Promise<string> {
+  if (file.size > MAX_PROJECT_FILE_BYTES) {
+    throw new InvalidDataError('This file is larger than any FeedLens project can be.');
+  }
   try {
-    const current = (await newest(project)) ?? project;
-    const contents = serializeProject(current, await assetsOf(current));
-    downloadBlob(new Blob([contents], { type: 'application/json' }), projectFileName(current));
-    notify('Project file saved to your downloads.');
+    return await file.text();
+  } catch {
+    throw new InvalidDataError(
+      'This file could not be read. It may have been moved or deleted since you chose it.',
+    );
+  }
+}
+
+/** Stores the contents of a project file next to everything else, without touching any of it. */
+async function unpackProject(file: File): Promise<string> {
+  const { project, assets, missingImages } = parseProjectFile(await readText(file));
+  const images = new Map<ImageRef, ImageRef>();
+  let missing = missingImages;
+  try {
+    for (const asset of assets) {
+      if (await canShow(asset)) {
+        // The id in the file is not trusted, because an image of another project may have it.
+        const id = await contentId(asset.data);
+        images.set(`asset:${asset.id}`, await storeImage({ ...asset, id }));
+      } else missing += 1;
+    }
+    const { projects } = await (await getRepository()).listProjects();
+    const name = uniqueName(
+      project.name,
+      projects.map((other) => other.name),
+    );
+    const doc = replaceRefs(project.doc, (ref) => images.get(ref) ?? ref);
+    // A new id means importing a file twice never overwrites work.
+    const id = await store({ ...project, id: createId(), name, doc, updatedAt: Date.now() });
+    if (missing === 0) notify(`Imported “${name}”.`);
+    else {
+      notifyError(
+        `Imported “${name}”, but ${missing === 1 ? 'one image was' : `${missing} images were`} missing or damaged.`,
+      );
+    }
+    return id;
   } catch (error) {
-    notifyError(toStorageError(error).message);
+    await removeImages(images.values());
+    throw error;
   }
 }
 
 /** Reads a project file. Returns the id of the imported project, or null with a notice. */
 export async function importProject(file: File): Promise<string | null> {
+  let id: string | null = null;
   try {
-    if (file.size > MAX_PROJECT_FILE_BYTES) {
-      throw new InvalidDataError('This file is larger than any FeedLens project can be.');
-    }
-    const { project, assets, missingImages } = parseProjectFile(await file.text());
-    const repository = await getRepository();
-    for (const asset of assets) await repository.saveAsset(asset);
-    const { projects } = await repository.listProjects();
-    const name = uniqueName(
-      project.name,
-      projects.map((other) => other.name),
-    );
-    // A new id means importing a file twice never overwrites work.
-    const id = await store({ ...project, id: createId(), name, updatedAt: Date.now() });
-    await refreshLibrary();
-    if (missingImages > 0) {
-      notifyError(
-        `Imported “${name}”, but ${missingImages === 1 ? 'one image was' : `${missingImages} images were`} missing from the file.`,
-      );
-    } else {
-      notify(`Imported “${name}”.`);
-    }
-    return id;
+    id = await explainWait('Importing the project', holdProject(unpackProject(file)));
   } catch (error) {
     notifyError(error instanceof InvalidDataError ? error.message : toStorageError(error).message);
-    return null;
   }
+  await refreshLibrary();
+  return id;
 }
 
 export async function saveCollection(name: string, videos: readonly ListedVideo[]): Promise<void> {
