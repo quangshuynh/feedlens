@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OWN_VIDEO } from '@/core/feed';
 import { createListedVideo, createProject } from '@/core/project';
 import type { ProjectDoc } from '@/core/types';
 import { ImageError, ingestImage } from '@/media/ingest';
@@ -33,7 +34,6 @@ import { clearEverything } from './library';
 import { useNotices } from './notices';
 import {
   openProject,
-  OWN_VIDEO,
   selectVideo,
   setView,
   showProject,

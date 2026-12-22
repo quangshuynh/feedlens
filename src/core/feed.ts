@@ -1,6 +1,9 @@
 import { differentIndex, reshuffled, type RandomSource } from './random';
 import type { ListedVideo, VideoList } from './types';
 
+/** Identifies the creator's own video wherever videos are listed by id. */
+export const OWN_VIDEO = 'own';
+
 export type FeedSlot = { kind: 'own' } | { kind: 'listed'; video: ListedVideo };
 
 /** The number of leading slots a viewer is likely to see, used when picking a random position. */

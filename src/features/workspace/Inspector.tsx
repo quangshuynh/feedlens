@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { checkThumbnail, checkTitle, formatImageType, type Check } from '@/core/checks';
+import { OWN_VIDEO } from '@/core/feed';
 import { formatAspectRatio, formatBytes, formatNumber, parseCount } from '@/core/format';
 import { activeVariation } from '@/core/project';
 import { countCharacters } from '@/core/text';
@@ -27,7 +28,7 @@ import {
 } from '@/state/actions';
 import { listKeyFor } from '@/state/feed';
 import { useImageUrl } from '@/state/images';
-import { OWN_VIDEO, selectVideo, useStudio } from '@/state/studio';
+import { selectVideo, useStudio } from '@/state/studio';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
 import { Field, ParsedInput, TextArea, TextInput } from '@/ui/Field';

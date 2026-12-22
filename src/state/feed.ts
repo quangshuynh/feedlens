@@ -1,9 +1,9 @@
+import { OWN_VIDEO } from '@/core/feed';
 import { composeFeed } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { ImageRef, ListKey, Project, Surface } from '@/core/types';
 import type { FeedItem, SimulatedChannel, SubscribedChannel } from '@/youtube/types';
 import { distinctChannels } from '@/youtube/shared/helpers';
-import { OWN_VIDEO } from './studio';
 
 type UrlOf = (ref: ImageRef | null) => string | null | undefined;
 

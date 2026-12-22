@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { OWN_VIDEO } from '@/core/feed';
 import { createListedVideo, createProject } from '@/core/project';
 import type { ImageRef, Project, Surface } from '@/core/types';
 import { feedItems, listKeyFor, searchQueryFor, subscribedChannels } from './feed';
-import { OWN_VIDEO } from './studio';
 
 const urlOf = (ref: ImageRef | null) => (ref ? `url:${ref}` : null);
 

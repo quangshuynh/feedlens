@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Logomark } from '@/brand/Logo';
 import type { Candidate } from '@/core/candidates';
+import { OWN_VIDEO } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { ImageRef, Project } from '@/core/types';
 import { sampleRef } from '@/samples/art';
@@ -11,7 +12,6 @@ import {
   simulatedChannel,
   subscribedChannels,
 } from '@/state/feed';
-import { OWN_VIDEO } from '@/state/studio';
 import { Scaled } from '@/ui/Scaled';
 import { cardWidth, SCROLLBAR } from '@/youtube/layout';
 import { Simulation } from '@/youtube/Simulation';

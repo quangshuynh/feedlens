@@ -1,6 +1,7 @@
 import {
   addVideos,
   moveSlot,
+  OWN_VIDEO,
   removeVideo,
   shufflePosition,
   shuffleVideos,
@@ -33,7 +34,7 @@ import { toStorageError } from '@/storage';
 import { listKeyFor } from './feed';
 import { storeImage } from './images';
 import { dismissNotice, notify, notifyBusy, notifyError } from './notices';
-import { edit, holdProject, OWN_VIDEO, selectVideo, setView, undoEdit, useStudio } from './studio';
+import { edit, holdProject, selectVideo, setView, undoEdit, useStudio } from './studio';
 
 /**
  * Announces the edit that was just made, with an Undo button. The notice goes away with the next

@@ -1,10 +1,10 @@
 import { Monitor, Moon, Smartphone, Sun } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { OWN_VIDEO } from '@/core/feed';
 import type { Device, Project, ProjectView, Surface, YouTubeTheme } from '@/core/types';
 import { sampleProject } from '@/samples';
 import { sampleRef, sampleUrl } from '@/samples/art';
 import { feedItems, searchQueryFor, simulatedChannel, subscribedChannels } from '@/state/feed';
-import { OWN_VIDEO } from '@/state/studio';
 import { Brackets } from '@/ui/Brackets';
 import { cx } from '@/ui/cx';
 import { Scaled } from '@/ui/Scaled';

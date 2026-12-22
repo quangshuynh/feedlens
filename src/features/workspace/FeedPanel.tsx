@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { OWN_VIDEO } from '@/core/feed';
 import { composeFeed } from '@/core/feed';
 import { activeVariation } from '@/core/project';
 import type { Project } from '@/core/types';
@@ -27,7 +28,7 @@ import {
 import { listKeyFor } from '@/state/feed';
 import { useImageUrls } from '@/state/images';
 import { announce } from '@/state/notices';
-import { OWN_VIDEO, selectVideo, useStudio } from '@/state/studio';
+import { selectVideo, useStudio } from '@/state/studio';
 import { Brackets } from '@/ui/Brackets';
 import { Button, IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';

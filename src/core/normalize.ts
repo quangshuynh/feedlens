@@ -1,5 +1,5 @@
 import { createId } from './ids';
-import { clampPosition } from './feed';
+import { clampPosition, OWN_VIDEO } from './feed';
 import { createVariation, DEFAULT_CHANNEL, DEFAULT_LAB, DEFAULT_STATS } from './project';
 import {
   PROJECT_SCHEMA_VERSION,
@@ -17,6 +17,7 @@ import {
   type VideoList,
   type VideoStats,
 } from './types';
+import { parseVideoId, watchUrl } from './youtubeUrl';
 
 /**
  * Turns untrusted data (an imported file or an old local record) into a valid domain object.
@@ -128,20 +129,20 @@ function variation(value: unknown, previous: readonly Variation[]): Variation {
 
 export function normalizeListedVideo(value: unknown): ListedVideo {
   const source = fields(value);
-  const sourceUrl = text(source.sourceUrl, '', LIMITS.url);
+  const videoId = parseVideoId(text(source.sourceUrl, '', LIMITS.url));
   return {
     id: identifier(source.id),
     title: text(source.title, 'Untitled video', LIMITS.title),
     channel: channel(source.channel, 'Another channel'),
     thumbnail: imageRef(source.thumbnail),
     ...stats(source),
-    // Only plain web links are kept, because the value is rendered as a link.
-    ...(/^https:\/\//.test(sourceUrl) ? { sourceUrl } : {}),
+    // Shown as a link to YouTube, so it must not lead anywhere else.
+    ...(videoId ? { sourceUrl: watchUrl(videoId) } : {}),
   };
 }
 
-function withUniqueIds<T extends { id: string }>(items: T[]): T[] {
-  const seen = new Set<string>();
+function withUniqueIds<T extends { id: string }>(items: T[], ...taken: string[]): T[] {
+  const seen = new Set(taken);
   return items.map((item) => {
     const id = seen.has(item.id) ? createId() : item.id;
     seen.add(id);
@@ -151,7 +152,7 @@ function withUniqueIds<T extends { id: string }>(items: T[]): T[] {
 
 function videos(value: unknown): ListedVideo[] {
   if (!Array.isArray(value)) return [];
-  return withUniqueIds(value.slice(0, LIMITS.videos).map(normalizeListedVideo));
+  return withUniqueIds(value.slice(0, LIMITS.videos).map(normalizeListedVideo), OWN_VIDEO);
 }
 
 function videoList(value: unknown): VideoList {

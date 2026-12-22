@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { OWN_VIDEO } from '@/state/studio';
+import { OWN_VIDEO } from '@/core/feed';
 import { Brackets } from '@/ui/Brackets';
 import s from './FeedOverlay.module.css';
 

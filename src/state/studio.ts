@@ -1,11 +1,9 @@
 import { create } from 'zustand';
+import { OWN_VIDEO } from '@/core/feed';
 import { emptyHistory, record, redo, undo, type History, type HistoryStep } from '@/core/history';
 import type { LabSettings, Project, ProjectDoc, ProjectView } from '@/core/types';
 import { getRepository } from '@/storage';
 import { announce } from './notices';
-
-/** Identifies the creator's own video wherever videos are listed by id. */
-export const OWN_VIDEO = 'own';
 
 export type StudioStatus = 'idle' | 'loading' | 'ready' | 'missing' | 'failed';
 export type SaveState = 'saved' | 'pending' | 'failed';

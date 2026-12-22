@@ -120,6 +120,29 @@ describe('normalizeProject', () => {
     expect(project.view.activeVariationId).toBe(project.doc.variations[0]?.id);
   });
 
+  it('links to nothing but YouTube, whatever a file says', () => {
+    const videos = ['https://evil.example/login', 'https://youtu.be/dQw4w9WgXcQ?si=tracking'].map(
+      (sourceUrl) => ({ sourceUrl }),
+    );
+    const project = normalizeProject({
+      schemaVersion: 1,
+      doc: { variations: [], competitors: { videos } },
+    });
+    const [stranger, video] = project.doc.competitors.videos;
+    expect(stranger).not.toHaveProperty('sourceUrl');
+    expect(video?.sourceUrl).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  });
+
+  it('never confuses a listed video with the one being tested', () => {
+    const project = normalizeProject({
+      schemaVersion: 1,
+      doc: { variations: [], competitors: { videos: [{ id: 'own' }, { id: 'other' }] } },
+    });
+    const [first, second] = project.doc.competitors.videos;
+    expect(first?.id).not.toBe('own');
+    expect(second?.id).toBe('other');
+  });
+
   it('gives an empty project one variation to edit', () => {
     const project = normalizeProject({ schemaVersion: 1, doc: { variations: [] } });
     expect(project.doc.variations).toHaveLength(1);

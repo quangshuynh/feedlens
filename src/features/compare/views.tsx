@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode, type UIEvent } from 'react';
 import type { Candidate } from '@/core/candidates';
+import { OWN_VIDEO } from '@/core/feed';
 import type { Project } from '@/core/types';
 import { sampleRef } from '@/samples/art';
 import {
@@ -12,7 +13,6 @@ import {
 import { activeVariation } from '@/core/project';
 import { useImageUrls } from '@/state/images';
 import { useLens } from '@/state/lens';
-import { OWN_VIDEO } from '@/state/studio';
 import { Brackets } from '@/ui/Brackets';
 import { cx } from '@/ui/cx';
 import { Scaled } from '@/ui/Scaled';
