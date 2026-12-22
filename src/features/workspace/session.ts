@@ -31,3 +31,14 @@ export const useSession = create<Session>(() => ({
 }));
 
 export const setSession = (patch: Partial<Session>) => useSession.setState(patch);
+
+/** Closes every dialog and drawer. They belong to the page they were opened on. */
+export const closeLayers = () =>
+  setSession({
+    drawerOpen: false,
+    exportOpen: false,
+    shortcutsOpen: false,
+    collectionsOpen: false,
+    contrastOpen: false,
+    importLinks: null,
+  });

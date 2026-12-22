@@ -6,6 +6,7 @@ import { GuidePage } from '@/features/site/GuidePage';
 import { HomePage } from '@/features/site/HomePage';
 import { PrivacyPage } from '@/features/site/PrivacyPage';
 import { UnknownPage } from '@/features/site/UnknownPage';
+import { closeLayers } from '@/features/workspace/session';
 import { ShortcutsDialog } from '@/features/workspace/ShortcutsDialog';
 import { Studio } from '@/features/workspace/Studio';
 import { WindowDrop } from '@/features/workspace/WindowDrop';
@@ -14,6 +15,7 @@ import { findLastProject, refreshLibrary, tidyStorage } from '@/state/library';
 import { announce } from '@/state/notices';
 import { startThemeSync } from '@/state/preferences';
 import { useStudio } from '@/state/studio';
+import { settleConfirm } from '@/ui/confirm';
 import { ConfirmHost } from '@/ui/ConfirmHost';
 import { TooltipProvider } from '@/ui/Tooltip';
 import s from './App.module.css';
@@ -89,10 +91,23 @@ export function App() {
 
   useEffect(startThemeSync, []);
   useEffect(startAutosave, []);
+/** The back button can leave a page while a dialog is open. The dialog must not follow along. */
+function useClosingLayers() {
+  useEffect(() => {
+    const leave = () => {
+      closeLayers();
+      settleConfirm(false);
+    };
+    window.addEventListener('hashchange', leave);
+    return () => window.removeEventListener('hashchange', leave);
+  }, []);
+}
+
   useEffect(() => {
     void refreshLibrary().then(tidyStorage);
   }, []);
 
+  useClosingLayers();
   return (
     <TooltipProvider delayDuration={450} skipDelayDuration={200}>
       <ErrorBoundary>

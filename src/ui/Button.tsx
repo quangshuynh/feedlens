@@ -55,6 +55,8 @@ interface IconButtonProps extends Omit<ComponentProps<'button'>, 'aria-label' | 
   size?: Size;
   /** Set for buttons that switch something on and off. */
   pressed?: boolean;
+  /** Turn off where the icon is obvious, so Escape is never spent on closing the tooltip. */
+  tooltip?: boolean;
   side?: 'top' | 'right' | 'bottom' | 'left';
 }
 
@@ -64,21 +66,26 @@ export function IconButton({
   shortcut,
   size = 'medium',
   pressed,
+  tooltip = true,
   side,
   className,
   ...props
 }: IconButtonProps) {
+  const button = (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      className={cx(s.button, s.ghost, s.icon, s[size], className)}
+      {...props}
+    >
+      {icon}
+    </button>
+  );
+  if (!tooltip) return button;
   return (
     <Tooltip label={label} shortcut={shortcut} side={side}>
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={pressed}
-        className={cx(s.button, s.ghost, s.icon, s[size], className)}
-        {...props}
-      >
-        {icon}
-      </button>
+      {button}
     </Tooltip>
   );
 }

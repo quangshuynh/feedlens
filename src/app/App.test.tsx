@@ -1,10 +1,12 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createProject } from '@/core/project';
+import { setSession } from '@/features/workspace/session';
 import { closeProject } from '@/state/studio';
 import { setRepository } from '@/storage';
 import { MemoryRepository } from '@/storage/memoryRepository';
 import { stubObjectUrls } from '@/test/images';
+import { confirm } from '@/ui/confirm';
 import { App } from './App';
 import { navigate } from './router';
 
@@ -73,5 +75,41 @@ describe('pages', () => {
     await heading('About FeedLens');
     await waitFor(() => expect(document.activeElement).toContainElement(screen.getByRole('main')));
     expect(await screen.findByText('About - FeedLens')).toBeInTheDocument();
+  });
+});
+
+describe('leaving a page', () => {
+  /** Changing the address in jsdom takes effect a moment later. */
+  const visit = async (page: 'guide' | 'about') => {
+    const arrived = new Promise((resolve) => {
+      window.addEventListener('hashchange', resolve, { once: true });
+    });
+    await act(async () => {
+      navigate({ page });
+      await arrived;
+    });
+  };
+
+  it('closes its dialogs', async () => {
+    await visit('guide');
+    render(<App />);
+    act(() => setSession({ shortcutsOpen: true }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await visit('about');
+    expect(await heading('About FeedLens')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('answers an open question with no', async () => {
+    await visit('guide');
+    render(<App />);
+    let answer: Promise<boolean> | undefined;
+    act(() => {
+      answer = confirm({ title: 'Really?', body: 'Gone for good.', action: 'Delete' });
+    });
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await visit('about');
+    await expect(answer).resolves.toBe(false);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 });

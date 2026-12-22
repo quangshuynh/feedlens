@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { IconButton } from './Button';
 import { cx } from './cx';
 import s from './Dialog.module.css';
+import { useReturnFocus } from './useReturnFocus';
 
 interface DialogProps {
   open: boolean;
@@ -27,6 +28,7 @@ export function Dialog({
   width = 'medium',
   flush = false,
 }: DialogProps) {
+  const { remember, restore } = useReturnFocus();
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
@@ -37,9 +39,11 @@ export function Dialog({
           // Starts on the dialog itself, unless a field inside asked for focus. The first control is
           // the close button, which nobody opens a dialog for.
           onOpenAutoFocus={(event) => {
+            remember();
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
+          onCloseAutoFocus={restore}
           // Notices float above dialogs. Using one is not a reason to close what is underneath.
           onInteractOutside={(event) => {
             if ((event.target as Element).closest('[data-notices]')) event.preventDefault();
@@ -54,7 +58,7 @@ export function Dialog({
               )}
             </div>
             <Radix.Close asChild>
-              <IconButton label="Close" icon={<X size={18} />} />
+              <IconButton label="Close" tooltip={false} icon={<X size={18} />} />
             </Radix.Close>
           </header>
           <div className={cx(s.body, flush && s.flush)}>{children}</div>

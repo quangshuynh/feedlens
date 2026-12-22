@@ -14,10 +14,16 @@ interface Pending extends Question {
 
 export const usePending = create<{ pending: Pending | null }>(() => ({ pending: null }));
 
+/** Closes the question with an answer. */
+export function settleConfirm(confirmed: boolean): void {
+  usePending.getState().pending?.answer(confirmed);
+  usePending.setState({ pending: null });
+}
+
 /** Asks before something that cannot be undone. Resolves to false when dismissed. */
 export function confirm(question: Question): Promise<boolean> {
   return new Promise((resolve) => {
-    usePending.getState().pending?.answer(false);
+    settleConfirm(false);
     usePending.setState({ pending: { ...question, answer: resolve } });
   });
 }
