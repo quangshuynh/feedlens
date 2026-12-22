@@ -102,8 +102,9 @@ export function AboutPage() {
 
         <Part title="Open source">
           <p>
-            The code is public under the MIT license, with <a href={LINKS.attribution}>credits</a>{' '}
-            for the typefaces, icons and libraries it builds on. There are no ads, accounts or paid
+            The code is public under the MIT license. It builds on typefaces, icons and libraries by
+            other people, listed in the <a href={LINKS.attribution}>credits</a> and with their{' '}
+            <a href={LINKS.thirdPartyLicenses}>full licenses</a>. There are no ads, accounts or paid
             features. Read what that means for{' '}
             <a href={hrefTo({ page: 'privacy' })}>your privacy</a>.
           </p>

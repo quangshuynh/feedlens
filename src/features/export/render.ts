@@ -1,3 +1,4 @@
+import { createContext, destroyContext, domToCanvas } from 'modern-screenshot';
 import { applyLens, isLensActive, NO_LENS, type LensSettings } from '@/media/lens';
 import { embeddedFontCss } from './fonts';
 
@@ -49,7 +50,6 @@ function toBlob(canvas: HTMLCanvasElement, format: ImageFormat): Promise<Blob> {
 /** Draws a part of the page as an image, at its natural size times `scale`. */
 export async function renderImage(node: HTMLElement, options: RenderOptions): Promise<Blob> {
   const { format, lens = NO_LENS } = options;
-  const { createContext, destroyContext, domToCanvas } = await import('modern-screenshot');
   const cssText = await embeddedFontCss();
   const scale = safeScale(node.offsetWidth, node.offsetHeight, options.scale);
   const filtered = isLensActive(lens);

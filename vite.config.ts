@@ -59,6 +59,12 @@ export default defineConfig({
     target: 'baseline-widely-available',
     // Sample artwork is loaded on demand, so never inline it into the JavaScript bundle.
     assetsInlineLimit: (file) => (/\.(webp|woff2?)$/.test(file) ? false : undefined),
+    // The app is one file on purpose, about 210 kB compressed. GitHub Pages removes the files of
+    // the previous version when a new one is published, so a tab that is still open could no longer
+    // load a part it had not needed yet.
+    chunkSizeWarningLimit: 800,
+    // The licenses of bundled libraries and typefaces ask to be passed along with them.
+    license: { fileName: 'licenses.txt' },
   },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
