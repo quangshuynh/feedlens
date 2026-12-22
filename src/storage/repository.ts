@@ -24,13 +24,20 @@ export interface Repository {
   getAsset(id: string): Promise<Asset | null>;
   saveAsset(asset: Asset): Promise<void>;
   /** Removes stored images that no project or collection uses. Returns how many were removed. */
-  removeUnusedAssets(olderThan?: number): Promise<number>;
+  removeUnusedAssets(options?: CleanUpOptions): Promise<number>;
 
   getLastProjectId(): Promise<string | null>;
   setLastProjectId(id: string | null): Promise<void>;
 
   /** Deletes everything FeedLens has stored. */
   clear(): Promise<void>;
+}
+
+export interface CleanUpOptions {
+  /** Leaves images alone that were stored after this moment. */
+  olderThan?: number;
+  /** Images that something outside storage still needs, such as the undo history. */
+  keep?: ReadonlySet<string>;
 }
 
 export function byMostRecent(a: { updatedAt: number }, b: { updatedAt: number }): number {

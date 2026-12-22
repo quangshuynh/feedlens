@@ -1,6 +1,11 @@
 import { assetIdsIn, refsInDoc, refsInVideos } from '@/core/project';
 import type { Asset, Collection, Project } from '@/core/types';
-import { byMostRecent, type ProjectListing, type Repository } from './repository';
+import {
+  byMostRecent,
+  type CleanUpOptions,
+  type ProjectListing,
+  type Repository,
+} from './repository';
 
 /** Keeps everything in memory. Used when the browser blocks storage, and in tests. */
 export class MemoryRepository implements Repository {
@@ -54,8 +59,9 @@ export class MemoryRepository implements Repository {
     return Promise.resolve();
   }
 
-  removeUnusedAssets(olderThan = Date.now()) {
+  removeUnusedAssets({ olderThan = Date.now(), keep = new Set() }: CleanUpOptions = {}) {
     const used = new Set([
+      ...keep,
       ...[...this.projects.values()].flatMap(({ doc }) => [...assetIdsIn(refsInDoc(doc))]),
       ...[...this.collections.values()].flatMap(({ videos }) => [
         ...assetIdsIn(refsInVideos(videos)),

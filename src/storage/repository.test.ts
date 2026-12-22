@@ -85,7 +85,8 @@ describe.each(implementations)('%s', (_, create) => {
     await repository.saveProject(projectUsing('p', 'in-project'));
     await repository.saveCollection(collection);
 
-    expect(await repository.removeUnusedAssets(0)).toBe(0);
+    expect(await repository.removeUnusedAssets({ olderThan: 0 })).toBe(0);
+    expect(await repository.removeUnusedAssets({ keep: new Set(['orphan']) })).toBe(0);
     expect(await repository.removeUnusedAssets()).toBe(1);
     expect(await repository.getAsset('orphan')).toBeNull();
     expect(await repository.getAsset('in-project')).not.toBeNull();

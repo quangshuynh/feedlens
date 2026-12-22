@@ -3,7 +3,12 @@ import { normalizeCollection, normalizeProject } from '@/core/normalize';
 import { assetIdsIn, refsInDoc, refsInVideos } from '@/core/project';
 import type { Asset, Collection, Project } from '@/core/types';
 import { toStorageError } from './errors';
-import { byMostRecent, type ProjectListing, type Repository } from './repository';
+import {
+  byMostRecent,
+  type CleanUpOptions,
+  type ProjectListing,
+  type Repository,
+} from './repository';
 
 export const DATABASE_NAME = 'feedlens';
 const DATABASE_VERSION = 1;
@@ -124,7 +129,7 @@ export class IndexedDbRepository implements Repository {
     await this.run((db) => db.put('assets', { ...asset, storedAt: Date.now() }));
   }
 
-  async removeUnusedAssets(olderThan = Date.now()): Promise<number> {
+  async removeUnusedAssets({ olderThan = Date.now(), keep }: CleanUpOptions = {}): Promise<number> {
     return this.run(async (db) => {
       const transaction = db.transaction(['projects', 'collections', 'assets'], 'readwrite');
       const [projects, collections, candidates] = await Promise.all([
@@ -135,7 +140,7 @@ export class IndexedDbRepository implements Repository {
           .index('storedAt')
           .getAllKeys(IDBKeyRange.upperBound(olderThan)),
       ]);
-      const used = new Set<string>();
+      const used = new Set<string>(keep);
       for (const { doc } of projects) assetIdsIn(refsInDoc(doc)).forEach((id) => used.add(id));
       for (const { videos } of collections) {
         assetIdsIn(refsInVideos(videos)).forEach((id) => used.add(id));
