@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { showVariation } from '@/state/actions';
 import { useImageUrls } from '@/state/images';
 import { Brackets } from '@/ui/Brackets';
 import { Button, IconButton } from '@/ui/Button';
@@ -32,25 +33,31 @@ function useAutoAdvance(playing: boolean, seconds: number, advance: () => void) 
 
 /** Swaps candidates in the same spot, so the eye catches exactly what changes. */
 export function FlipView({ project, candidates, activeId }: ViewProps) {
+  const { view } = project;
   const [currentId, setCurrentId] = useState(activeId);
-  const [followed, setFollowed] = useState(activeId);
+  const [followed, setFollowed] = useState(view);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>('1');
   const urlOf = useImageUrls(candidates.map(({ thumbnail }) => thumbnail?.ref ?? null));
 
-  // The variation shortcuts keep working here: whatever they open is shown next.
-  if (activeId !== followed) {
-    setFollowed(activeId);
+  // The variation shortcuts keep working here: whatever they open is shown next. The view is a new
+  // one also when they open the variation that was open before.
+  if (view !== followed) {
+    setFollowed(view);
     if (activeId) setCurrentId(activeId);
   }
 
   const found = candidates.findIndex(({ id }) => id === currentId);
   const index = Math.max(0, found);
-  const step = (offset: number) => {
-    const next = candidates[(index + offset + candidates.length) % candidates.length];
-    if (next) setCurrentId(next.id);
+  const neighbor = (offset: number) =>
+    candidates[(index + offset + candidates.length) % candidates.length]?.id ?? null;
+  // Every change of the open variation is saved, which would never end while this plays.
+  useAutoAdvance(playing && candidates.length > 1, Number(speed), () => setCurrentId(neighbor(1)));
+
+  const show = (id: string | null) => {
+    setCurrentId(id);
+    if (activeId && id) showVariation(id);
   };
-  useAutoAdvance(playing && candidates.length > 1, Number(speed), () => step(1));
 
   const current = candidates[index];
   if (!current) return null;
@@ -63,12 +70,15 @@ export function FlipView({ project, candidates, activeId }: ViewProps) {
             label="Previous"
             side="top"
             icon={<ChevronLeft size={18} />}
-            onClick={() => step(-1)}
+            onClick={() => show(neighbor(-1))}
           />
           <Button
             icon={playing ? <Pause size={15} /> : <Play size={15} />}
             disabled={candidates.length < 2}
-            onClick={() => setPlaying(!playing)}
+            onClick={() => {
+              setPlaying(!playing);
+              if (playing) show(current.id);
+            }}
           >
             {playing ? 'Pause' : 'Play'}
           </Button>
@@ -76,7 +86,7 @@ export function FlipView({ project, candidates, activeId }: ViewProps) {
             label="Next"
             side="top"
             icon={<ChevronRight size={18} />}
-            onClick={() => step(1)}
+            onClick={() => show(neighbor(1))}
           />
         </div>
         <Segmented label="Seconds for each" value={speed} options={SPEEDS} onChange={setSpeed} />
@@ -92,7 +102,7 @@ export function FlipView({ project, candidates, activeId }: ViewProps) {
                   aria-current={active ? 'true' : undefined}
                   onClick={() => {
                     setPlaying(false);
-                    setCurrentId(id);
+                    show(id);
                   }}
                 >
                   <span className={s.picture}>

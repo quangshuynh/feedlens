@@ -85,6 +85,27 @@ test.describe('with three variations', () => {
     await page.getByRole('button', { name: 'Pause' }).click();
   });
 
+  test('flip and the number keys always mean the same variation', async ({ page, app }) => {
+    await view(page, 'Flip');
+    const title = app.own.locator('[data-yt-title]');
+    const first = await title.innerText();
+    const shown = page.locator('[aria-current="true"]').filter({ hasText: /^[A-C]$/ });
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(shown).toHaveText('B');
+    await page.keyboard.press('1');
+    await expect(shown).toHaveText('A');
+    await expect(title).toHaveText(first);
+
+    // What was looked at last is also what the preview shows.
+    await page.getByRole('button', { name: 'Previous' }).click();
+    await expect(shown).toHaveText('C');
+    await page
+      .getByRole('navigation', { name: 'Mode' })
+      .getByRole('link', { name: 'Preview' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Variation C' })).toBeVisible();
+  });
+
   test('sizes show thumbnails from small to large, and any size between', async ({ page }) => {
     await view(page, 'Sizes');
     const row = page.locator('section').filter({ hasText: 'Any size' });
