@@ -14,6 +14,7 @@ API key. This page explains how the parts fit together and why they were built t
 - [Exports](#exports)
 - [Importing public videos](#importing-public-videos)
 - [Pages and addresses](#pages-and-addresses)
+- [Keyboard focus](#keyboard-focus)
 - [Build and deployment](#build-and-deployment)
 - [Decisions](#decisions)
 
@@ -86,7 +87,8 @@ preferences, the lens, the addresses of loaded images, and notices. Which panels
 
 `edit(label, recipe, mergeKey)` is the only way to change a document. It keeps the previous document as an
 undo step, up to 100. Documents share the parts that did not change, so a step costs little. Quick edits with
-the same merge key, such as typing in one field, become one step.
+the same merge key, such as typing in one field, become one step. A step also remembers which variation was open, so
+undo shows the one it changes.
 
 Preparing a large image takes seconds, long enough to open another project. Actions that wait before they edit
 therefore run inside `holdProject()`, and `openProject()` lets them finish first. Without that, a thumbnail would land
@@ -98,12 +100,15 @@ in whichever project is open by then. A notice explains a wait that people can n
 `assets` and `meta`. When the browser blocks it or does not answer within ten seconds, the app continues in
 memory and says clearly that work will be lost.
 
-- **Autosave** writes 500 ms after the last change, when the page is hidden and when you leave a project.
-  A failed write turns "Saved" into "Not saved" and leads to the export dialog.
-- **Two tabs** with the same project tell each other about saves. The tab without unsaved changes takes over
-  the newer version.
-- **Images** have their content hash as id, so the same file is stored once. Unused images are removed when a
-  project is deleted and at the next start. Images that only undo still mentions are kept.
+- **Autosave** writes 500 ms after the last change, when the page is hidden or about to close, and when you leave a
+  project. Writes wait for each other, so an older copy never comes last.
+- **A failed write** turns "Saved" into "Not saved" and leads to the export dialog. The project stays in memory, even
+  when you open another one, and the next save tries again. The browser asks before it closes a page with such work.
+- **Tabs** tell each other about saves and deletions. A tab without unsaved changes takes over the newer version of its
+  project, or closes a project that was deleted elsewhere.
+- **Images** have a hash of their contents as id, so the same file is stored once. Deleting a project or a collection
+  also removes the images that nothing else uses, except those that undo can bring back. Leftovers go at the next start,
+  once they are an hour old and if FeedLens is open in no other tab. A lock that all tabs share tells whether it is.
 - **Damaged records** are set aside and reported. The other projects stay usable.
 
 ## Images
@@ -118,6 +123,9 @@ memory and says clearly that work will be lost.
 
 The details panel shows the numbers of the original file.
 
+Images inside a project file have to open and stay below the same number of megapixels, or they count as missing. They
+get a new id from their contents. Otherwise a file could name the id of an image from another project and replace it.
+
 ## The YouTube simulation
 
 YouTube arranges its pages with media queries that react to the real window. FeedLens has to show a 2560 pixel
@@ -128,7 +136,8 @@ size and then scaled with a CSS transform.
 - `Simulation` draws a whole page, and `VideoCard` a single video as it looks on that page.
 - Everything starts from `all: initial` and uses its own `--yt-*` tokens.
 - Marks around your video are an overlay from the shell, placed above the page.
-- Where titles are cut off is measured with the same typeface, width and number of lines.
+- To find out where a title is cut off, the whole title is laid out with the typeface and width of each page. The
+  browser breaks the lines, and characters are taken from the last visible one until the ellipsis fits.
 
 The measured rules and their limits are in [YOUTUBE_LAYOUT.md](YOUTUBE_LAYOUT.md).
 
@@ -147,19 +156,26 @@ Oliveira and Fernandes, "A Physiologically-based Model for Simulation of Color V
 ## Exports
 
 `renderImage()` turns a part of the page into an image. `modern-screenshot` copies the elements with their styles,
-fonts and pictures into one SVG image, and [`draw.ts`](../src/features/export/draw.ts) draws that on a canvas. Four
-things needed care:
+fonts and pictures into one SVG image, and [`draw.ts`](../src/features/export/draw.ts) draws that on a canvas. Browsers
+treat such an image differently from a page, so several things needed care:
 
 - **Fonts** are embedded, or the image falls back to the system font.
 - **Styles** are copied by comparing each element with the browser's defaults. Firefox reports wrong defaults
   until a helper frame has loaded, so the capture waits for it.
+- **Long titles** need three CSS properties to end with an ellipsis. Each browser loses or changes a different one
+  while styles are copied, so the copy gets all three again.
+- **Pictures** are halved until they are less than twice as large as drawn. Firefox and Safari skip pixels when they
+  reduce one inside an SVG, which made small thumbnails grainy.
 - **Completeness** is checked. Browsers may draw such a copy before everything in it is ready. WebKit left out
   thumbnails, and Chromium sometimes a line of text. FeedLens looks for every thumbnail and every line that should
   be in view, and draws again until they are there.
-- **Size** is limited to what the browser can draw. Mobile Safari allows far less than others.
+- **Size** is limited to what the browser can draw: 16 megapixels in Safari on phones and tablets, and 100 elsewhere.
+  The dialog shows the size before you save.
 
-Cards, side by side images and feedback sheets are React components drawn off screen in
-[`compositions.tsx`](../src/features/export/compositions.tsx).
+Cards, side by side images and feedback sheets are React components in
+[`compositions.tsx`](../src/features/export/compositions.tsx). The preview in the dialog is the very element that becomes
+the image. Opened from Compare, the dialog follows the settings there, such as hidden titles. Opened from the preview, it
+shows the variations as they are.
 
 ## Importing public videos
 
@@ -185,6 +201,15 @@ on a 404 page. So FeedLens uses the part after `#`:
 | `#/guide`, `#/about`, `#/privacy` | Reading pages                        |
 
 Changing the page sets the title, scrolls up, moves the focus and announces the new page to screen readers.
+
+## Keyboard focus
+
+When the control that has the focus goes away, browsers start again at the top of the page. After deleting a video with
+the keyboard, people would have to find their way back to the list. [`focus.ts`](../src/ui/focus.ts) notices when that
+happens and moves on to the nearest control, if possible the same button in the next row.
+
+Dialogs open from shortcuts, menus and pasted links, not only from buttons. Each one remembers where the focus was and
+gives it back there when it closes.
 
 ## Build and deployment
 
