@@ -33,7 +33,7 @@ import { fetchPublicVideo, ImportError } from '@/media/youtubeImport';
 import { toStorageError } from '@/storage';
 import { listKeyFor } from './feed';
 import { storeImage } from './images';
-import { dismissNotice, notify, notifyBusy, notifyError } from './notices';
+import { dismissNotice, explainWait, notify, notifyError } from './notices';
 import { edit, holdProject, selectVideo, setView, undoEdit, useStudio } from './studio';
 
 /**
@@ -53,24 +53,13 @@ function notifyUndoable(message: string): void {
 const describe = (error: unknown) =>
   error instanceof ImageError ? error.message : toStorageError(error).message;
 
-/** Images that take longer than this to prepare need an explanation. */
-const PATIENCE = 400;
-
 /**
  * Runs an action that prepares images and then edits the project. The project stays open until
  * both are done, and a notice explains a longer wait.
  */
-async function withImages(count: number, action: () => Promise<void>): Promise<void> {
-  let notice: string | null = null;
-  const timer = setTimeout(() => {
-    notice = notifyBusy(count === 1 ? 'Preparing the image' : `Preparing ${count} images`);
-  }, PATIENCE);
-  try {
-    await holdProject(action());
-  } finally {
-    clearTimeout(timer);
-    if (notice) dismissNotice(notice);
-  }
+function withImages(count: number, action: () => Promise<void>): Promise<void> {
+  const message = count === 1 ? 'Preparing the image' : `Preparing ${count} images`;
+  return explainWait(message, holdProject(action()));
 }
 
 async function toThumbnail(file: File): Promise<Thumbnail> {
@@ -111,11 +100,14 @@ async function toPicture(file: File): Promise<ImageRef | null> {
  * becomes a new variation with the same title, so nothing is ever overwritten.
  */
 export function addThumbnails(files: readonly File[]): Promise<void> {
+  const shown = useStudio.getState().project?.view.activeVariationId;
   return withImages(files.length, async () => {
     const [first, ...rest] = await toThumbnails(files);
     const { project } = useStudio.getState();
     if (!first || !project) return;
-    const active = activeVariation(project);
+    // The variation that was shown when the images were given, even if another one is by now.
+    const target = project.doc.variations.find(({ id }) => id === shown);
+    const active = target ?? activeVariation(project);
     const fills = !active.thumbnail;
     const added = fills ? rest : [first, ...rest];
     const count = added.length;

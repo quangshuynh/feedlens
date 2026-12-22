@@ -32,14 +32,7 @@ import {
 import { flushSave, startAutosave } from './autosave';
 import { clearEverything } from './library';
 import { useNotices } from './notices';
-import {
-  openProject,
-  selectVideo,
-  setView,
-  showProject,
-  undoEdit,
-  useStudio,
-} from './studio';
+import { openProject, selectVideo, setView, showProject, undoEdit, useStudio } from './studio';
 
 // Decoding and downloading are covered by their own tests. Here only the editing matters.
 vi.mock(import('@/media/ingest'), async (original) => ({
@@ -199,6 +192,20 @@ describe('an image that takes a while to prepare', () => {
     release();
     await given;
     expect(find()).toBe('asset:late');
+  });
+
+  it('stays with its variation when another one is shown', async () => {
+    setTitle(variations()[0]!.id, 'First title');
+    await addThumbnails([imageFile('a.png')]);
+    addVariation();
+    const empty = active()!;
+    const release = holdImages();
+    const given = addThumbnails([late()]);
+    setView({ activeVariationId: variations()[0]!.id });
+    release();
+    await given;
+    expect(variations().map(({ thumbnail }) => thumbnail?.ref)).toEqual(['asset:a', 'asset:late']);
+    expect(variations()[1]?.id).toBe(empty.id);
   });
 
   it('leaves alone what was typed meanwhile', async () => {

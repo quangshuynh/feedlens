@@ -42,6 +42,21 @@ export function dismissNotice(id: string): void {
   useNotices.setState(({ notices }) => ({ notices: notices.filter((item) => item.id !== id) }));
 }
 
+/** People notice a wait that is longer than this, and wonder. */
+const PATIENCE = 400;
+
+/** Says what is going on when work takes long enough to notice. */
+export async function explainWait<T>(message: string, work: Promise<T>): Promise<T> {
+  let notice: string | null = null;
+  const timer = setTimeout(() => (notice = notifyBusy(message)), PATIENCE);
+  try {
+    return await work;
+  } finally {
+    clearTimeout(timer);
+    if (notice) dismissNotice(notice);
+  }
+}
+
 export function announce(announcement: string): void {
   // The trailing space makes a repeated message count as a change, so it is read again.
   useNotices.setState((state) => ({
