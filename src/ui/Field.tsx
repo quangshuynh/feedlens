@@ -94,7 +94,9 @@ export function ParsedInput<T>({
         onBlur?.(event);
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') setDraft(null);
+        // Undo changes the value underneath, so the text being typed has to give way to it.
+        const undoes = (event.ctrlKey || event.metaKey) && /^[zy]$/i.test(event.key);
+        if (event.key === 'Enter' || undoes) setDraft(null);
         onKeyDown?.(event);
       }}
     />

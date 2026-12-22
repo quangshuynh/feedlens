@@ -3,16 +3,18 @@
 
   position: absolute;
   inset: var(--gap);
+
+  /* Every layer says no-repeat itself. Exports copy this as one shorthand, which would otherwise
+     keep it for the first layer only and fill the whole frame. */
   background:
-    var(--corner) top left / var(--arm) var(--weight),
-    var(--corner) top left / var(--weight) var(--arm),
-    var(--corner) top right / var(--arm) var(--weight),
-    var(--corner) top right / var(--weight) var(--arm),
-    var(--corner) bottom left / var(--arm) var(--weight),
-    var(--corner) bottom left / var(--weight) var(--arm),
-    var(--corner) bottom right / var(--arm) var(--weight),
-    var(--corner) bottom right / var(--weight) var(--arm);
-  background-repeat: no-repeat;
+    var(--corner) top left / var(--arm) var(--weight) no-repeat,
+    var(--corner) top left / var(--weight) var(--arm) no-repeat,
+    var(--corner) top right / var(--arm) var(--weight) no-repeat,
+    var(--corner) top right / var(--weight) var(--arm) no-repeat,
+    var(--corner) bottom left / var(--arm) var(--weight) no-repeat,
+    var(--corner) bottom left / var(--weight) var(--arm) no-repeat,
+    var(--corner) bottom right / var(--arm) var(--weight) no-repeat,
+    var(--corner) bottom right / var(--weight) var(--arm) no-repeat;
   color: var(--fl-accent);
   pointer-events: none;
 }

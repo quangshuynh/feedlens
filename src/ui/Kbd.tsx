@@ -5,6 +5,9 @@ const isApple = /mac|iphone|ipad/i.test(navigator.userAgent);
 const NAMES: Record<string, string> = {
   mod: isApple ? '⌘' : 'Ctrl',
   shift: isApple ? '⇧' : 'Shift',
+  alt: isApple ? '⌥' : 'Alt',
+  up: '↑',
+  down: '↓',
   left: '←',
   right: '→',
   escape: 'Esc',

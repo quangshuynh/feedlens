@@ -33,7 +33,7 @@
   padding: 0 10px;
   border: 1px solid var(--fl-line-strong);
   border-radius: var(--fl-radius);
-  background: var(--fl-well);
+  background-color: var(--fl-field);
   color: var(--fl-text);
   transition: border-color var(--fl-quick) var(--fl-ease);
 }

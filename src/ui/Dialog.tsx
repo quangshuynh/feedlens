@@ -13,6 +13,8 @@ interface DialogProps {
   children: ReactNode;
   footer?: ReactNode;
   width?: 'narrow' | 'medium' | 'wide';
+  /** Lets the content reach the edges and manage its own spacing. */
+  flush?: boolean;
 }
 
 export function Dialog({
@@ -23,6 +25,7 @@ export function Dialog({
   children,
   footer,
   width = 'medium',
+  flush = false,
 }: DialogProps) {
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -30,6 +33,17 @@ export function Dialog({
         <Radix.Overlay className={s.scrim} />
         <Radix.Content
           className={cx(s.content, s[width])}
+          data-dialog
+          // Starts on the dialog itself, unless a field inside asked for focus. The first control is
+          // the close button, which nobody opens a dialog for.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus();
+          }}
+          // Notices float above dialogs. Using one is not a reason to close what is underneath.
+          onInteractOutside={(event) => {
+            if ((event.target as Element).closest('[data-notices]')) event.preventDefault();
+          }}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <header className={s.header}>
@@ -43,7 +57,7 @@ export function Dialog({
               <IconButton label="Close" icon={<X size={18} />} />
             </Radix.Close>
           </header>
-          <div className={s.body}>{children}</div>
+          <div className={cx(s.body, flush && s.flush)}>{children}</div>
           {footer && <footer className={s.footer}>{footer}</footer>}
         </Radix.Content>
       </Radix.Portal>

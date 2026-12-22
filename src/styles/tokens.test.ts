@@ -23,14 +23,15 @@ function rgb(value: string | undefined): Rgb {
 }
 
 const themes = {
-  dark: tokensOf(":root[data-theme='dark']"),
-  light: tokensOf(":root[data-theme='light']"),
+  dark: tokensOf("[data-theme='dark']"),
+  light: tokensOf("[data-theme='light']"),
 };
 
 const NEUTRAL = [
   'rail',
   'panel',
   'well',
+  'field',
   'raised',
   'float',
   'stage',
