@@ -66,7 +66,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
-    css: { modules: { classNameStrategy: 'non-scoped' } },
+    // Stylesheets are skipped in unit tests, except where a test reads one as text.
+    css: { include: [/\?raw$/], modules: { classNameStrategy: 'non-scoped' } },
     restoreMocks: true,
     coverage: {
       provider: 'v8',
