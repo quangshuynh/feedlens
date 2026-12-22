@@ -227,7 +227,7 @@ describe('importing public videos', () => {
     expect(rivalTitles()).toEqual(['One', 'Two', 'Three']);
   });
 
-  it('adds nothing after it was cancelled', async () => {
+  it('adds nothing after it was canceled', async () => {
     const controller = new AbortController();
     vi.mocked(fetchPublicVideo).mockImplementation(() => {
       controller.abort();

@@ -35,7 +35,7 @@
   color: var(--fl-text-2);
 }
 
-/* A small colour chart, seen through each lens. */
+/* A small color chart, seen through each lens. */
 .swatch {
   flex: none;
   width: 32px;

@@ -1,5 +1,5 @@
 /*
- * YouTube's own colours and type, scoped to the simulation.
+ * YouTube's own colors and type, scoped to the simulation.
  *
  * `all: initial` cuts off everything the FeedLens shell could pass down, and only --yt-*
  * variables are allowed in this folder. src/youtube/isolation.test.ts enforces both rules.

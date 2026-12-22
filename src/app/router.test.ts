@@ -23,7 +23,7 @@ describe('parseRoute', () => {
   });
 
   it.each(['#/nope', '#/home/extra', '#/studio', '#/studio/abc/other', '#/studio/abc/compare/x'])(
-    'does not recognise %s',
+    'does not recognize %s',
     (hash) => {
       expect(parseRoute(hash)).toEqual({ page: 'unknown' });
     },

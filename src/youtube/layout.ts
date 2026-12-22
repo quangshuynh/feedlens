@@ -59,7 +59,7 @@ export function homeGrid({ viewport, main }: DesktopFrame): GridLayout {
 }
 
 export interface ChannelLayout {
-  /** The centred column that holds the tabs and videos. */
+  /** The centered column that holds the tabs and videos. */
   width: number;
   /** The banner and channel details sit slightly inside that column. */
   headerWidth: number;

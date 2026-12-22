@@ -24,7 +24,7 @@ function look(mode: LensMode, color: Rgb, threshold = 0.5): number[] {
 }
 
 describe('applyLens', () => {
-  it('leaves neutral colours neutral in every vision simulation', () => {
+  it('leaves neutral colors neutral in every vision simulation', () => {
     for (const mode of ['protanopia', 'deuteranopia', 'tritanopia'] as const) {
       for (const level of [0, 64, 128, 200, 255]) {
         const [red, green, blue, alpha] = look(mode, [level, level, level]);

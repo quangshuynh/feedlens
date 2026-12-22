@@ -1,6 +1,6 @@
 /**
  * Inspection lenses: ways of looking at a layout that reveal contrast, tonal structure and
- * how much a design depends on colour. They describe an image and never score it.
+ * how much a design depends on color. They describe an image and never score it.
  *
  * Each lens exists twice, with the same maths: as an SVG filter for the live preview and as a
  * pixel operation for exported images. A shared definition keeps the two in agreement.
@@ -168,13 +168,13 @@ export function relativeLuminance([red, green, blue]: Rgb): number {
   );
 }
 
-/** The WCAG contrast ratio between two colours, from 1 (identical) to 21 (black on white). */
+/** The WCAG contrast ratio between two colors, from 1 (identical) to 21 (black on white). */
 export function contrastRatio(first: Rgb, second: Rgb): number {
   const [light, dark] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
   return ((light as number) + 0.05) / ((dark as number) + 0.05);
 }
 
-/** The average colour of a small square, which avoids sampling a single noisy pixel. */
+/** The average color of a small square, which avoids sampling a single noisy pixel. */
 export function averageColor(pixels: Pixels, x: number, y: number, radius = 2): Rgb {
   const total = [0, 0, 0];
   let count = 0;

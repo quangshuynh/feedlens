@@ -1,8 +1,8 @@
 import type { LensMode, LensSettings } from '@/media/lens';
 
 export const LENSES: readonly { mode: LensMode; label: string; detail: string }[] = [
-  { mode: 'none', label: 'No lens', detail: 'Colours as they are' },
-  { mode: 'grayscale', label: 'Grayscale', detail: 'Does it still read without colour?' },
+  { mode: 'none', label: 'No lens', detail: 'Colors as they are' },
+  { mode: 'grayscale', label: 'Grayscale', detail: 'Does it still read without color?' },
   { mode: 'values', label: 'Five tones', detail: 'Shows whether the subject separates' },
   { mode: 'twotone', label: 'Two tones', detail: 'The strongest shapes, nothing else' },
   { mode: 'protanopia', label: 'Protanopia', detail: 'No red cones' },

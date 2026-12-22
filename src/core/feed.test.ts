@@ -83,7 +83,7 @@ describe('shuffling', () => {
 });
 
 describe('editing', () => {
-  it('keeps the own video between the same neighbours when an earlier one is removed', () => {
+  it('keeps the own video between the same neighbors when an earlier one is removed', () => {
     expect(order(removeVideo(listOf(4, 2), 'v0'))).toEqual(['v1', 'own', 'v2', 'v3']);
     expect(order(removeVideo(listOf(4, 2), 'v3'))).toEqual(['v0', 'v1', 'own', 'v2']);
   });

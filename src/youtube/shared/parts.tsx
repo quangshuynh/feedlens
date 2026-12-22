@@ -55,7 +55,7 @@ function initialColor(name: string): string {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? '#455a64';
 }
 
-/** A channel picture, or the coloured initial YouTube shows when a channel has none. */
+/** A channel picture, or the colored initial YouTube shows when a channel has none. */
 export function Avatar({ name, url, size }: { name: string; url: string | null; size: number }) {
   const style: CSSProperties = { width: size, height: size };
   if (url) {

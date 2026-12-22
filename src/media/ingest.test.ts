@@ -29,7 +29,7 @@ describe('sniffImageType', () => {
     ['avifByCompatibleBrand', 'image/avif'],
     ['heic', 'image/heic'],
     ['gif', 'image/gif'],
-  ] as const)('recognises %s', (name, expected) => {
+  ] as const)('recognizes %s', (name, expected) => {
     expect(sniffImageType(new Uint8Array(SIGNATURES[name]))).toBe(expected);
   });
 

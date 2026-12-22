@@ -1,6 +1,6 @@
 /**
  * Small marks drawn for FeedLens that match the size and weight of YouTube's own. YouTube's
- * artwork is not copied. The remaining icons in the simulation come from Lucide (ISC licence).
+ * artwork is not copied. The remaining icons in the simulation come from Lucide (ISC license).
  */
 export function VerifiedMark({ size = 12 }: { size?: number }) {
   return (

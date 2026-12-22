@@ -17,7 +17,7 @@ function tokensOf(selector: string): Tokens {
 
 function rgb(value: string | undefined): Rgb {
   const channels = /^#(..)(..)(..)$/.exec(value ?? '');
-  if (!channels) throw new Error(`Expected a six digit colour, got ${value}`);
+  if (!channels) throw new Error(`Expected a six digit color, got ${value}`);
   const [, red = '', green = '', blue = ''] = channels;
   return [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)];
 }
@@ -49,7 +49,7 @@ const NEUTRAL = [
 ];
 
 describe.each(Object.entries(themes))('%s theme', (_, tokens) => {
-  it.each(NEUTRAL)('%s is a true grey', (name) => {
+  it.each(NEUTRAL)('%s is a true gray', (name) => {
     const [red, green, blue] = rgb(tokens[name]);
     expect([green, blue]).toEqual([red, red]);
   });

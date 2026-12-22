@@ -62,7 +62,7 @@ export function removeVideo(list: VideoList, id: string): VideoList {
   const index = list.videos.findIndex((video) => video.id === id);
   if (index < 0) return list;
   const videos = list.videos.filter((video) => video.id !== id);
-  // Keep the creator's video between the same neighbours.
+  // Keep the creator's video between the same neighbors.
   const position = index < list.position ? list.position - 1 : list.position;
   return { videos, position: clampPosition(position, videos.length) };
 }
