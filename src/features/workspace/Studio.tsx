@@ -7,6 +7,7 @@ import { FEED_WIDTH, INSPECTOR_WIDTH, setPreferences, usePreferences } from '@/s
 import { openProject, useStudio } from '@/state/studio';
 import { Button, ButtonLink } from '@/ui/Button';
 import { cx } from '@/ui/cx';
+import { Drawer } from '@/ui/Drawer';
 import { Resizer } from '@/ui/Resizer';
 import { Spinner } from '@/ui/Spinner';
 import { Compare } from '../compare/Compare';
@@ -99,6 +100,7 @@ function WideBody({ project, size }: { project: Project; size: LayoutSize }) {
   const { feedOpen, feedWidth, inspectorOpen, inspectorWidth } = usePreferences();
   const drawerOpen = useSession((state) => state.drawerOpen);
   const docked = size === 'wide';
+  const closeDrawer = () => setSession({ drawerOpen: false });
   return (
     <>
       {docked && feedOpen && (
@@ -137,19 +139,9 @@ function WideBody({ project, size }: { project: Project; size: LayoutSize }) {
           </Inspector>
         </div>
       )}
-      {!docked && drawerOpen && (
-        <>
-          <button
-            type="button"
-            className={s.scrim}
-            aria-label="Close feed list"
-            onClick={() => setSession({ drawerOpen: false })}
-          />
-          <div className={s.drawer}>
-            <FeedPanel project={project} />
-          </div>
-        </>
-      )}
+      <Drawer label="Feed list" open={!docked && drawerOpen} onClose={closeDrawer}>
+        <FeedPanel project={project} onClose={closeDrawer} />
+      </Drawer>
     </>
   );
 }

@@ -11,6 +11,7 @@ import {
   RectangleHorizontal,
   Shuffle,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { composeFeed, OWN_VIDEO } from '@/core/feed';
@@ -170,12 +171,14 @@ function AddVideo() {
 
 interface FeedPanelProps {
   project: Project;
+  /** Given where the panel covers the page and can be closed. */
+  onClose?: () => void;
   /** Something that belongs to the panel itself, such as the handle that resizes it. */
   children?: ReactNode;
 }
 
 /** Everything in the simulated feed, in order, with the creator's video among it. */
-export function FeedPanel({ project, children }: FeedPanelProps) {
+export function FeedPanel({ project, onClose, children }: FeedPanelProps) {
   const selectedId = useStudio((state) => state.selectedId);
   const [over, setOver] = useState(false);
   const sensors = useSortSensors();
@@ -245,6 +248,9 @@ export function FeedPanel({ project, children }: FeedPanelProps) {
             icon={<LibraryBig size={17} />}
             onClick={() => setSession({ collectionsOpen: true })}
           />
+          {onClose && (
+            <IconButton label="Close" tooltip={false} icon={<X size={18} />} onClick={onClose} />
+          )}
         </div>
       </header>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

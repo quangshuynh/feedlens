@@ -54,32 +54,6 @@
   border-top: 1px solid var(--fl-line);
 }
 
-.scrim {
-  position: absolute;
-  z-index: 20;
-  background: var(--fl-scrim);
-  cursor: default;
-  inset: 0;
-}
-
-.drawer {
-  position: absolute;
-  z-index: 21;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 300px;
-  box-shadow: var(--fl-shadow);
-  animation: slide var(--fl-smooth) var(--fl-ease);
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(-24px);
-    opacity: 0;
-  }
-}
-
 .tabs {
   display: flex;
   grid-area: tabs;

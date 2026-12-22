@@ -54,7 +54,8 @@ export const SHORTCUT_GROUPS: readonly { title: string; shortcuts: readonly Shor
   },
 ];
 
-const LAYERS = '[role="dialog"], [role="alertdialog"], [role="menu"]';
+// The drawer holds a part of the workspace, so the shortcuts work in it as well.
+const LAYERS = '[role="dialog"]:not([data-drawer]), [role="alertdialog"], [role="menu"]';
 
 function runWithModifier(event: KeyboardEvent): boolean {
   switch (event.key.toLowerCase()) {

@@ -154,10 +154,24 @@ test('on a tablet the feed list opens over the preview', async ({ page, app }) =
   await page.setViewportSize({ width: 1024, height: 768 });
   await app.openSample();
   await expect(app.feed).toHaveCount(0);
-  await page.getByRole('button', { name: 'Feed list' }).click();
+  const opener = page.getByRole('button', { name: 'Feed list' });
+  await opener.click();
   await expect(app.feed).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Close feed list' })
-    .click({ position: { x: 600, y: 300 } });
+  // A tap beside it closes it.
+  await page.mouse.click(700, 400);
   await expect(app.feed).toHaveCount(0);
+
+  // The keyboard goes with it, there and back.
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Feed list' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(app.feed).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // Changing a video closes it as well, because its details are beside it.
+  await opener.click();
+  await app.rows().first().getByRole('button').first().click();
+  await expect(app.feed).toHaveCount(0);
+  await expect(app.details.getByRole('button', { name: 'Back to your video' })).toBeVisible();
 });
