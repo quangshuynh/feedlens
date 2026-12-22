@@ -34,6 +34,19 @@ export default defineConfig(
       jsxA11y.configs.recommended,
     ],
     languageOptions: { globals: globals.browser },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          'AssignmentExpression[left.property.name=/^(inner|outer)HTML$/]',
+          "CallExpression[callee.property.name='insertAdjacentHTML']",
+        ].map((selector) => ({
+          selector,
+          message: 'Titles and names can come from files of other people. Show them as text.',
+        })),
+      ],
+    },
   },
   {
     // Domain logic stays framework-free so it can be tested and reused without a DOM.
