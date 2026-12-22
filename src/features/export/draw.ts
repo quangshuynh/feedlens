@@ -1,5 +1,13 @@
 import { newCanvas } from '@/media/canvas';
-import { isFlat, isMissing, middleOf, partsOf, type Area, type Box } from './pictures';
+import {
+  isFlat,
+  isMissing,
+  middleOf,
+  partsOf,
+  reducePictures,
+  type Area,
+  type Box,
+} from './pictures';
 
 /** How long pictures may take to arrive. Without them the image is useless. */
 const PICTURE_PATIENCE = 15_000;
@@ -68,6 +76,7 @@ export async function drawCopy(
   scale: number,
   place: (box: Box) => Area,
 ): Promise<HTMLCanvasElement> {
+  reducePictures(svg, node, place);
   const copy = new Image();
   copy.src = toDataUrl(svg);
   await copy.decode();

@@ -1,4 +1,4 @@
-import { newCanvas } from '@/media/canvas';
+import { halveTo, newCanvas } from '@/media/canvas';
 
 /** An area of the finished image, in pixels. */
 export interface Area {
@@ -30,6 +30,30 @@ export const middleOf = ({ x, y, width, height }: Area): Area => ({
   width: width / 2,
   height: height / 2,
 });
+
+/**
+ * Exchanges the pictures in a copy of `node` that are much larger than they get drawn. Firefox and
+ * Safari skip pixels when they reduce a picture inside an SVG.
+ */
+export function reducePictures(copy: Element, node: Element, place: (box: Box) => Area): void {
+  const copies = [...copy.querySelectorAll('img')];
+  const pictures = [...node.querySelectorAll('img')];
+  if (copies.length !== pictures.length) return;
+  const known = new Map<string, string | null>();
+  pictures.forEach((picture, index) => {
+    const area = place(picture.getBoundingClientRect());
+    if (area.width === 0 || area.height === 0 || picture.naturalWidth === 0) return;
+    const neededWidth = (picture.naturalWidth * area.width) / shownPart(picture, area).width;
+    const key = `${Math.round(neededWidth)} ${picture.currentSrc}`;
+    let data = known.get(key);
+    if (data === undefined) {
+      const smaller = halveTo(picture, neededWidth);
+      data = smaller instanceof HTMLCanvasElement ? smaller.toDataURL('image/png') : null;
+      known.set(key, data);
+    }
+    if (data) copies[index]?.setAttribute('src', data);
+  });
+}
 
 /** A picture is judged by this many parts along each side, and each part by this many pixels. */
 const PARTS = 6;

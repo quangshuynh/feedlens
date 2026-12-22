@@ -3,12 +3,14 @@ import { download } from './support/feedlens';
 import {
   BLACK,
   compareImages,
+  contrastIn,
   endOfText,
   inspectImage,
   png,
   RED,
   ring,
   thumbnail,
+  WHITE,
 } from './support/images';
 import { expect, test } from './support/test';
 
@@ -75,6 +77,23 @@ test('a title that is cut off ends with the same ellipsis in the image', async (
   const exported = await endOfText(page, file.buffer, lastLine, card);
   expect(shown).toBeGreaterThan(0.5);
   expect(Math.abs(exported - shown)).toBeLessThan(0.01);
+});
+
+test('fine details in a small picture are smooth', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.startProject();
+  // Lines of one pixel. Skipping some of them leaves stripes, blending them gives an even gray.
+  await app.addThumbnails(png('lines.png', [1280, 720], (x) => (x % 2 === 0 ? BLACK : WHITE)));
+  const dialog = await app.openExport('Video card');
+  await dialog.getByRole('radio', { name: '1×' }).click();
+  const file = await download(page, () =>
+    dialog.getByRole('button', { name: 'Download PNG' }).click(),
+  );
+  const card = await boxOf(dialog.locator('[data-export-image]'));
+  const { x, y, width, height } = await boxOf(dialog.locator('[data-export-image] img').first());
+  const [across, down] = [width / 4, height / 4];
+  const middle = { x: x + across, y: y + down, width: across * 2, height: down * 2 };
+  expect(await contrastIn(page, file.buffer, middle, card)).toBeLessThan(25);
 });
 
 test('a picture of almost one color is not taken for a missing one', async ({ page, app }) => {

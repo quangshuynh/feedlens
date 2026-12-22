@@ -51,6 +51,7 @@ export function png(
 export const RED: Rgb = [214, 48, 40];
 export const BLUE: Rgb = [38, 92, 214];
 export const BLACK: Rgb = [0, 0, 0];
+export const WHITE: Rgb = [255, 255, 255];
 
 /** A sharp 1280 × 720 thumbnail in one color. */
 export const thumbnail = (name: string, color: Rgb = RED): TestFile =>
@@ -190,6 +191,15 @@ export async function endOfText(page: Page, picture: Buffer, inner: Box, outer: 
   const isText = (value: number) => Math.abs(value - (values[0] ?? 0)) > 80;
   const ends = values.map((value, at) => (isText(value) ? at % columns : 0));
   return ends.reduce((last, end) => Math.max(last, end)) / columns;
+}
+
+/** The difference between the darkest and the brightest pixel in a part of a picture. */
+export async function contrastIn(page: Page, picture: Buffer, inner: Box, outer: Box) {
+  const { values } = await redIn(page, picture, inner, outer);
+  const [darkest, brightest] = [Math.min, Math.max].map((choose) =>
+    values.reduce((found, value) => choose(found, value)),
+  );
+  return (brightest ?? 0) - (darkest ?? 0);
 }
 
 /** The size, average color and strongest color of a picture, or of its lowest part. */

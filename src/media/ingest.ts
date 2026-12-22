@@ -1,6 +1,7 @@
 import { formatBytes } from '@/core/format';
 import { createId } from '@/core/ids';
 import type { Asset, Thumbnail } from '@/core/types';
+import { halveTo, newCanvas } from './canvas';
 
 export const ACCEPTED_IMAGE_TYPES = [
   'image/png',
@@ -64,33 +65,6 @@ export async function contentId(data: ArrayBuffer): Promise<string> {
   return Array.from(digest.subarray(0, 20), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function canvasOf(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (!context) throw new ImageError('This browser could not process the image.');
-  context.imageSmoothingQuality = 'high';
-  return [canvas, context];
-}
-
-/** Halves repeatedly before the final step, which avoids the shimmer of one large reduction. */
-function resize(source: ImageBitmap, width: number, height: number): HTMLCanvasElement {
-  let current: CanvasImageSource = source;
-  let currentWidth = source.width;
-  let currentHeight = source.height;
-  while (currentWidth > width * 2) {
-    const nextWidth = Math.round(currentWidth / 2);
-    const nextHeight = Math.round(currentHeight / 2);
-    const [step, context] = canvasOf(nextWidth, nextHeight);
-    context.drawImage(current, 0, 0, nextWidth, nextHeight);
-    [current, currentWidth, currentHeight] = [step, nextWidth, nextHeight];
-  }
-  const [result, context] = canvasOf(width, height);
-  context.drawImage(current, 0, 0, width, height);
-  return result;
-}
-
 function encode(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
@@ -104,8 +78,23 @@ async function encodePreview(canvas: HTMLCanvasElement, original: string): Promi
     original === 'image/jpeg' ? 'image/jpeg' : 'image/png',
     0.92,
   );
-  if (!fallback) throw new ImageError('This browser could not process the image.');
+  if (!fallback) throw new Error('The browser could not encode the image.');
   return fallback;
+}
+
+async function smallerCopy(
+  bitmap: ImageBitmap,
+  width: number,
+  height: number,
+  type: string,
+): Promise<Blob> {
+  try {
+    const context = newCanvas(width, height);
+    context.drawImage(halveTo(bitmap, width), 0, 0, width, height);
+    return await encodePreview(context.canvas, type);
+  } catch {
+    throw new ImageError('This browser could not process the image.');
+  }
 }
 
 /** Whether an image from a project file opens in this browser and is safe to use. */
@@ -177,7 +166,7 @@ export async function ingestImage(
       const scale = Math.min(1, storedWidth / width);
       assetWidth = Math.max(1, Math.round(width * scale));
       assetHeight = Math.max(1, Math.round(height * scale));
-      stored = await encodePreview(resize(bitmap, assetWidth, assetHeight), type);
+      stored = await smallerCopy(bitmap, assetWidth, assetHeight, type);
     }
 
     const data = await stored.arrayBuffer();
