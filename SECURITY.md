@@ -32,7 +32,10 @@ mistake could hurt someone:
 - A Content Security Policy blocks scripts from other places, plugins, forms and requests to unknown addresses.
 - Images are recognized by their contents, not by their name. Only PNG, JPEG, WebP and AVIF are accepted. SVG files are
   refused, because they can contain scripts.
-- Project files are checked field by field. Unknown fields are dropped, and a file always becomes a new project.
+- Project files are checked field by field. Unknown fields are dropped, and links are built again from the id of the
+  video. A file always becomes a new project. Its images are stored under ids made from their contents, so it cannot
+  replace an image of another project.
+- Files that could crash the tab are refused: images over 100 MB or 100 megapixels, and project files over 400 MB.
 - Texts are shown as text and never as HTML. ESLint rejects `dangerouslySetInnerHTML` and similar shortcuts.
 - The project uses few dependencies, and a lockfile pins every version.
 - No secrets are needed to build, test or publish.

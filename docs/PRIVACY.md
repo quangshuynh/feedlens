@@ -6,13 +6,13 @@ under [Privacy](https://quangshuynh.github.io/feedlens/#/privacy).
 
 ## What is stored, and where
 
-| What                                                 | Where                               | Removed when                                           |
-| ---------------------------------------------------- | ----------------------------------- | ------------------------------------------------------ |
-| Projects, saved collections, uploaded images         | IndexedDB database `feedlens`       | You delete them, delete everything, or clear site data |
-| Theme, panel sizes, single-key shortcuts and similar | localStorage `feedlens:preferences` | You delete everything or clear site data               |
+| What                                                                           | Where                               | Removed when                                           |
+| ------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------ |
+| Projects, saved collections, uploaded images                                   | IndexedDB database `feedlens`       | You delete them, delete everything, or clear site data |
+| Theme, open panels and sections, their sizes, single-key shortcuts and similar | localStorage `feedlens:preferences` | You delete everything or clear site data               |
 
-Images that no project uses anymore are removed the next time FeedLens cleans up. Until then, undo can
-still bring them back.
+Deleting a project or a collection also deletes its images, unless something else uses them. An image that you
+replaced or removed is kept until a later visit, so that undo can bring it back.
 
 Anyone who uses the same browser profile on the same device can open your projects.
 
