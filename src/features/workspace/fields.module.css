@@ -1,0 +1,52 @@
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.age {
+  grid-column: 1 / -1;
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.amount {
+  width: 64px;
+  flex: none;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px dashed var(--fl-line-strong);
+  border-radius: 50%;
+  color: var(--fl-text-3);
+}
+
+.avatar:has(img) {
+  border: 0;
+}
+
+.avatar:hover {
+  background: var(--fl-fill);
+  color: var(--fl-text);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity var(--fl-quick) var(--fl-ease);
+}
+
+.avatar:hover img {
+  opacity: 0.8;
+}
