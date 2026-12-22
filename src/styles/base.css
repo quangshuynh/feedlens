@@ -77,6 +77,18 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Animations have to go completely. With a duration of zero they still count as running, and what
+ * Radix removes at the end of one could stay on the screen.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+}
+
 ::selection {
   background: var(--fl-accent-fill);
 }

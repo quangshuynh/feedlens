@@ -11,7 +11,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {
-    animation-duration: 3s;
+    /* Slow rather than still, because a still one looks like the page has stopped working. */
+    animation: spin 3s linear infinite !important;
   }
 }
 
