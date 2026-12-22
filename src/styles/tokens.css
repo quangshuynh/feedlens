@@ -1,12 +1,12 @@
 /*
  * FeedLens design tokens.
  *
- * The workspace is a proofing desk. Every surface is a true grey (red = green = blue), so nothing
- * around a thumbnail tints how its colours look. The stage is a middle grey, lighter than the
+ * The workspace is a proofing desk. Every surface is a true gray (red = green = blue), so nothing
+ * around a thumbnail tints how its colors look. The stage is a middle gray, lighter than the
  * panels, for two reasons: attention goes to the work, and both of YouTube's themes stay visible
  * as separate sheets on it. Amber is the only hue, and it only ever means "yours" or "selected".
  *
- * src/styles/tokens.test.ts checks the greys for neutrality and the text colours for contrast.
+ * src/styles/tokens.test.ts checks the grays for neutrality and the text colors for contrast.
  */
 :root {
   /* Type: one family. The width axis gives compact controls without shrinking the text. */
@@ -18,6 +18,7 @@
   --fl-type-reading: 420 15px/24px var(--fl-font);
   --fl-type-title: 600 16px/22px var(--fl-font);
   --fl-type-heading: 600 20px/26px var(--fl-font);
+  --fl-type-page: 550 clamp(26px, 3vw, 34px) / 1.15 var(--fl-font);
   --fl-type-display: 500 clamp(32px, 4.4vw, 52px) / 1.06 var(--fl-font);
 
   /* Space: multiples of four. */

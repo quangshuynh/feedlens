@@ -22,14 +22,17 @@ function Tones({ mode, threshold }: Pick<LensSettings, 'mode' | 'threshold'>) {
   );
 }
 
-/** Defines the filter that `lensFilter` points at. Rendered once, near the root. */
-export function LensFilter() {
-  const { mode, threshold } = useLens();
+interface LensDefinitionProps extends Pick<LensSettings, 'mode' | 'threshold'> {
+  /** What `filter: url(#id)` refers to. */
+  id: string;
+}
+
+export function LensDefinition({ id, mode, threshold }: LensDefinitionProps) {
   const matrix = lensMatrix(mode);
   if (!matrix) return null;
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      <filter id={FILTER_ID} x="0" y="0" width="100%" height="100%">
+      <filter id={id} x="0" y="0" width="100%" height="100%">
         <feColorMatrix
           type="matrix"
           values={toFilterMatrix(matrix)}
@@ -39,4 +42,10 @@ export function LensFilter() {
       </filter>
     </svg>
   );
+}
+
+/** Defines the filter that `lensFilter` points at. Rendered once, near the root. */
+export function LensFilter() {
+  const { mode, threshold } = useLens();
+  return <LensDefinition id={FILTER_ID} mode={mode} threshold={threshold} />;
 }

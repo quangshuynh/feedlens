@@ -1,0 +1,121 @@
+.features {
+  width: min(1240px, 100% - 48px);
+  margin: 0 auto;
+}
+
+.split,
+.wide {
+  display: grid;
+  padding: 56px 0;
+}
+
+.split + .split,
+.split + .wide,
+.wide + .split {
+  border-top: 1px solid var(--fl-line);
+}
+
+.split {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 56px;
+}
+
+.wide {
+  gap: 28px;
+}
+
+.words > h2 {
+  font: var(--fl-type-heading);
+  text-wrap: balance;
+}
+
+.words > p {
+  max-width: 46ch;
+  margin-top: 8px;
+  color: var(--fl-text-2);
+  font: var(--fl-type-reading);
+  text-wrap: pretty;
+}
+
+.wide > .words > p {
+  max-width: 64ch;
+}
+
+.example {
+  min-width: 0;
+}
+
+.cards,
+.rows {
+  display: grid;
+  gap: 16px;
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cards > li > h3,
+.rows > li > h3 {
+  margin-bottom: 8px;
+}
+
+.lenses {
+  display: grid;
+  gap: 20px 16px;
+}
+
+.lenses > li > p {
+  margin-top: 8px;
+  color: var(--fl-text-2);
+}
+
+.titles {
+  display: grid;
+  gap: 8px;
+}
+
+.titles > input {
+  height: 44px;
+  padding: 0 14px;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.collections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.collections h3 {
+  margin-top: 8px;
+}
+
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--fl-line);
+}
+
+@media (max-width: 1000px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .split,
+  .wide {
+    padding: 40px 0;
+  }
+}
+
+@media (max-width: 759px) {
+  .features {
+    width: auto;
+    margin: 0 16px;
+  }
+
+  .collections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
