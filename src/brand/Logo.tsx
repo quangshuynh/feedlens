@@ -1,18 +1,16 @@
+import { AMBER, BRACKET_PATH, FRAME } from './mark';
 import { WORDMARK_PATH, WORDMARK_WIDTH } from './wordmark';
-
-/** The bracket takes the text colour. The thumbnail is always amber: it stands for yours. */
-const AMBER = '#e8a33d';
 
 function Mark() {
   return (
     <>
-      <path fill="currentColor" d="M8 6h48v11H19v41H8z" />
-      <rect x="24" y="22" width="32" height="18" rx="1.5" fill={AMBER} />
+      <path fill="currentColor" d={BRACKET_PATH} />
+      <rect {...FRAME} fill={AMBER} />
     </>
   );
 }
 
-/** A viewfinder corner around a thumbnail, which together read as an F. */
+/** The mark on its own. The bracket takes the color of the text around it. */
 export function Logomark({ size = 24, title }: { size?: number; title?: string }) {
   return (
     <svg
