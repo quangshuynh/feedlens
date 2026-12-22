@@ -1,90 +1,12 @@
-/** An area of the finished image, in pixels. */
-export interface Area {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import { newCanvas } from '@/media/canvas';
+import { isFlat, isMissing, middleOf, partsOf, type Area, type Box } from './pictures';
 
-/** An area of the window, as the browser measures it. */
-export type Box = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
-
-/** Samples along each side of a picture. */
-const GRID = 6;
 /** How long pictures may take to arrive. Without them the image is useless. */
 const PICTURE_PATIENCE = 15_000;
 /** The same for text. Some titles consist of characters that show nothing, so this gives up. */
 const TEXT_PATIENCE = 2000;
 
-type Samples = ArrayLike<number>;
-
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function newCanvas(width: number, height: number): CanvasRenderingContext2D {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('The browser gave no canvas to draw on.');
-  return context;
-}
-
-/** One color all over, apart from what compression does to it. */
-export function isFlat(samples: Samples): boolean {
-  const lowest = [255, 255, 255];
-  const highest = [0, 0, 0];
-  for (let index = 0; index < samples.length; index += 1) {
-    const channel = index % 4;
-    if (channel === 3) continue;
-    const value = samples[index] as number;
-    const low = Math.min(lowest[channel] as number, value);
-    const high = Math.max(highest[channel] as number, value);
-    if (high - low > 4) return false;
-    lowest[channel] = low;
-    highest[channel] = high;
-  }
-  return true;
-}
-
-/** The samples that let nothing shine through. */
-function solidPart(samples: Samples): number[] {
-  const values = Array.from(samples);
-  return values.filter((_, index) => (values[index - (index % 4) + 3] as number) > 250);
-}
-
-/**
- * Whether an area is still empty although a picture belongs there. An empty area shows a single
- * color. Pictures that are a single color themselves have to be told apart by which one it is.
- *
- * Where a picture is transparent, there is no telling which color to expect. One without anything
- * solid in it therefore never counts as missing.
- */
-export function isMissing(drawn: Samples, original: Samples): boolean {
-  if (!isFlat(drawn)) return false;
-  const solid = solidPart(original);
-  if (solid.length === 0) return false;
-  if (!isFlat(solid)) return true;
-  return [0, 1, 2].some(
-    (channel) => Math.abs((drawn[channel] as number) - (solid[channel] as number)) > 24,
-  );
-}
-
-/** Colors from the middle half of an area, where nothing lies on top of a picture. */
-function sampleMiddle(source: CanvasImageSource, { x, y, width, height }: Area): Samples {
-  const context = newCanvas(GRID, GRID);
-  const middle = [x + width / 4, y + height / 4, width / 2, height / 2] as const;
-  context.drawImage(source, ...middle, 0, 0, GRID, GRID);
-  return context.getImageData(0, 0, GRID, GRID).data;
-}
-
-/** The part of a picture its box shows. It reaches past the picture where bars fill the box. */
-function shownPart(picture: HTMLImageElement, box: Area): Area {
-  const { naturalWidth, naturalHeight } = picture;
-  const fits = getComputedStyle(picture).objectFit === 'contain' ? Math.min : Math.max;
-  const scale = fits(box.width / naturalWidth, box.height / naturalHeight);
-  const [width, height] = [box.width / scale, box.height / scale];
-  return { x: (naturalWidth - width) / 2, y: (naturalHeight - height) / 2, width, height };
-}
 
 function overlap(first: Box, second: Box): Box {
   return {
@@ -153,8 +75,11 @@ export async function drawCopy(
   const context = newCanvas(
     Math.floor(node.offsetWidth * scale),
     Math.floor(node.offsetHeight * scale),
+    { willReadFrequently: true },
   );
   const { canvas } = context;
+  const pixelsIn = ({ x, y, width, height }: Area) =>
+    context.getImageData(Math.round(x), Math.round(y), Math.ceil(width), Math.ceil(height)).data;
   const viewOf = viewInto(node);
 
   let pictures = [...node.querySelectorAll('img')].flatMap((picture) => {
@@ -169,7 +94,7 @@ export async function drawCopy(
       box.bottom - down <= view.bottom;
     if (!inView || picture.naturalWidth === 0) return [];
     const area = place(box);
-    return [{ area, original: sampleMiddle(picture, shownPart(picture, area)) }];
+    return area.width > 0 && area.height > 0 ? [{ area, parts: partsOf(picture, area) }] : [];
   });
 
   const range = document.createRange();
@@ -192,12 +117,8 @@ export async function drawCopy(
   for (;;) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(copy, 0, 0, canvas.width, canvas.height);
-    pictures = pictures.filter(({ area, original }) =>
-      isMissing(sampleMiddle(canvas, area), original),
-    );
-    lines = lines.filter(({ x, y, width, height }) =>
-      isFlat(context.getImageData(x, y, width, height).data),
-    );
+    pictures = pictures.filter(({ area, parts }) => isMissing(pixelsIn(middleOf(area)), parts));
+    lines = lines.filter((area) => isFlat(pixelsIn(area)));
     const waited = performance.now() - start;
     if (pictures.length === 0 && (lines.length === 0 || waited > TEXT_PATIENCE)) return canvas;
     if (waited > PICTURE_PATIENCE) throw new Error('The browser left pictures out of the image.');

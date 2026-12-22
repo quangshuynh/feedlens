@@ -1,7 +1,8 @@
 import { createContext, destroyContext, domToForeignObjectSvg } from 'modern-screenshot';
 import { applyLens, isLensActive, NO_LENS, type LensSettings } from '@/media/lens';
-import { drawCopy, type Area, type Box } from './draw';
+import { drawCopy } from './draw';
 import { embeddedFontCss } from './fonts';
+import type { Area, Box } from './pictures';
 import { imageSize } from './size';
 
 export type ImageFormat = 'image/png' | 'image/jpeg';

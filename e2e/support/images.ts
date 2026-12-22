@@ -50,6 +50,7 @@ export function png(
 
 export const RED: Rgb = [214, 48, 40];
 export const BLUE: Rgb = [38, 92, 214];
+export const BLACK: Rgb = [0, 0, 0];
 
 /** A sharp 1280 × 720 thumbnail in one color. */
 export const thumbnail = (name: string, color: Rgb = RED): TestFile =>

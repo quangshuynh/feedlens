@@ -1,6 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
 import { download } from './support/feedlens';
-import { compareImages, endOfText, inspectImage, ring, thumbnail } from './support/images';
+import {
+  BLACK,
+  compareImages,
+  endOfText,
+  inspectImage,
+  png,
+  RED,
+  ring,
+  thumbnail,
+} from './support/images';
 import { expect, test } from './support/test';
 
 const KINDS = ['Feed', 'Video card', 'Side by side', 'Feedback sheet'] as const;
@@ -66,6 +75,15 @@ test('a title that is cut off ends with the same ellipsis in the image', async (
   const exported = await endOfText(page, file.buffer, lastLine, card);
   expect(shown).toBeGreaterThan(0.5);
   expect(Math.abs(exported - shown)).toBeLessThan(0.01);
+});
+
+test('a picture of almost one color is not taken for a missing one', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.startProject();
+  await app.addThumbnails(
+    png('almost-plain.png', [1280, 720], (x, y) => (y < 520 || (x + y) % 3 ? RED : BLACK)),
+  );
+  await expectSameAsPreview(page, await app.openExport('Video card'));
 });
 
 test('a lens looks the same in the image as on the screen', async ({ page, app }) => {
