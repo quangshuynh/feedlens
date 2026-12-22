@@ -26,6 +26,11 @@
   background: var(--fl-well);
 }
 
+/* An image keeps its own corners, so nothing of it is hidden while it is judged. */
+.well:has(img) {
+  border-radius: 0;
+}
+
 .wellButton {
   display: flex;
   align-items: center;
