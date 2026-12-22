@@ -17,6 +17,7 @@ import {
   thumbnailFromAsset,
   updateVariation,
 } from '@/core/project';
+import { plural } from '@/core/format';
 import { createId } from '@/core/ids';
 import type {
   ImageRef,
@@ -343,7 +344,8 @@ export function addCollection(name: string, videos: readonly ListedVideo[]): voi
   // New ids, because the same collection can be added more than once.
   const copies = videos.map((video) => ({ ...video, id: createId() }));
   editList('Add collection', (list) => addVideos(list, copies));
-  notifyUndoable(`Added ${videos.length} videos from “${name}”.`);
+  const { length } = videos;
+  notifyUndoable(`Added ${length} ${plural(length, 'video')} from “${name}”.`);
 }
 
 /** Swaps the surrounding videos for a saved or bundled set. */

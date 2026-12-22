@@ -329,6 +329,7 @@ describe('surrounding videos', () => {
     expect(rivalTitles()).toEqual(['New']);
     expect(rivals().position).toBe(1);
     addCollection('Rivals', collection);
+    expect(messages()).toEqual(['Added 1 video from “Rivals”.']);
     addCollection('Rivals', collection);
     expect(new Set(rivals().videos.map(({ id }) => id)).size).toBe(3);
   });

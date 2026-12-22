@@ -38,6 +38,11 @@ export function formatSubscribers(count: number): string {
   return String(value);
 }
 
+/** The word that follows a number, as in "1 video" and "2 videos". */
+export function plural(count: number, word: string): string {
+  return count === 1 ? word : `${word}s`;
+}
+
 export function formatViewsLong(count: number): string {
   if (count < 1) return 'No views';
   if (count === 1) return '1 view';
@@ -113,7 +118,7 @@ export function formatAgeCompact({ value, unit }: VideoAge): string {
 
 /** "3 days ago", used by the mobile channel page. */
 export function formatAgeLong({ value, unit }: VideoAge): string {
-  return `${value} ${unit}${value === 1 ? '' : 's'} ago`;
+  return `${value} ${plural(value, unit)} ago`;
 }
 
 export function formatBytes(bytes: number): string {

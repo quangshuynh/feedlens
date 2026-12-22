@@ -11,6 +11,7 @@ import {
   formatViewsLong,
   parseCount,
   parseDuration,
+  plural,
 } from './format';
 
 describe('formatCompactCount', () => {
@@ -122,6 +123,7 @@ describe('durations', () => {
 it('formats ages for the desktop and mobile sites', () => {
   expect(formatAgeCompact({ value: 11, unit: 'hour' })).toBe('11h ago');
   expect(formatAgeCompact({ value: 1, unit: 'month' })).toBe('1mo ago');
+  expect([0, 1, 2].map((count) => plural(count, 'video'))).toEqual(['videos', 'video', 'videos']);
   expect(formatAgeLong({ value: 1, unit: 'month' })).toBe('1 month ago');
   expect(formatAgeLong({ value: 3, unit: 'day' })).toBe('3 days ago');
 });

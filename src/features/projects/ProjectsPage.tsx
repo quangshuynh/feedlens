@@ -11,7 +11,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { hrefTo, navigate } from '@/app/router';
 import { Logomark } from '@/brand/Logo';
-import { formatSince } from '@/core/format';
+import { formatSince, plural } from '@/core/format';
 import { PROJECT_FILE_EXTENSION } from '@/core/projectFile';
 import { coverOf } from '@/core/project';
 import type { Project } from '@/core/types';
@@ -127,8 +127,7 @@ function ProjectTile({ project, open }: { project: Project; open: boolean }) {
             <h2 dir="auto">{project.name}</h2>
           )}
           <p>
-            {length === 1 ? '1 variation' : `${length} variations`}, edited{' '}
-            {formatSince(project.updatedAt)}
+            {length} {plural(length, 'variation')}, edited {formatSince(project.updatedAt)}
           </p>
         </div>
         <ProjectMenu project={project} onRename={() => setRenaming(true)} />

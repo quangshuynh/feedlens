@@ -10,12 +10,7 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import {
-  formatAgeLong,
-  formatCompactCount,
-  formatSubscribers,
-  formatViewsLong,
-} from '@/core/format';
+import { formatAgeLong, formatSubscribers, formatViewsLong, plural } from '@/core/format';
 import { MoreMark, ShortsMark, SubscriptionsMark } from '../shared/icons';
 import { conceal, cx, distinctChannels, handleOf, placeholders } from '../shared/helpers';
 import { Avatar, BrandSlot, Chips, SkeletonLine, Thumb, Title, Verified } from '../shared/parts';
@@ -280,8 +275,8 @@ export function MobileChannel({ items, channel, hideTitles, hideThumbnails }: Si
             </div>
             <p className={s.handle}>{handleOf(channel.name)}</p>
             <p className={s.channelMeta}>
-              {formatSubscribers(channel.subscribers)} subscribers •{' '}
-              {formatCompactCount(items.length)} videos
+              {formatSubscribers(channel.subscribers)} {plural(channel.subscribers, 'subscriber')} •{' '}
+              {items.length} {plural(items.length, 'video')}
             </p>
           </div>
         </div>

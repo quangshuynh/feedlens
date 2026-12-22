@@ -1,5 +1,6 @@
 import { PencilLine, Trash2 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
+import { plural } from '@/core/format';
 import type { Collection, ImageRef, ListedVideo, Project } from '@/core/types';
 import { SAMPLE_COLLECTIONS, toListedVideos } from '@/samples';
 import { addCollection, loadCollection } from '@/state/actions';
@@ -150,9 +151,7 @@ export function CollectionsDialog({ project }: { project: Project }) {
                 key={collection.id}
                 collection={collection}
                 name={collection.name}
-                detail={
-                  collection.videos.length === 1 ? '1 video' : `${collection.videos.length} videos`
-                }
+                detail={`${collection.videos.length} ${plural(collection.videos.length, 'video')}`}
                 refs={collection.videos.map(({ thumbnail }) => thumbnail)}
                 videos={() => collection.videos}
               />
