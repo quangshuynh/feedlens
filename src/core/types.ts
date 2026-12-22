@@ -95,7 +95,7 @@ export interface ProjectView {
 }
 
 export type CompareBy = 'variations' | 'thumbnails' | 'titles' | 'combinations';
-export type LabView = 'cards' | 'feed' | 'sizes' | 'flip';
+export type LabView = 'cards' | 'feed' | 'flip' | 'sizes' | 'titles';
 
 export interface LabSettings {
   compareBy: CompareBy;

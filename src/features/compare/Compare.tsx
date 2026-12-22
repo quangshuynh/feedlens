@@ -1,0 +1,144 @@
+import { Copy, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { hrefTo } from '@/app/router';
+import { buildCandidates, type Candidate } from '@/core/candidates';
+import type { Project } from '@/core/types';
+import { addThumbnails, copyVariation, keepAsVariation, showVariation } from '@/state/actions';
+import { announce } from '@/state/notices';
+import { setLab } from '@/state/studio';
+import { Button, ButtonLink } from '@/ui/Button';
+import { FileButton } from '../workspace/ImagePicker';
+import { inBlindOrder, recordPick, startBlindTest, type BlindTest } from './blind';
+import { BlindBar } from './BlindBar';
+import s from './Compare.module.css';
+import { FlipView } from './FlipView';
+import { LabToolbar } from './LabToolbar';
+import { CardsView, FeedView, SizesView, TitlesView } from './views';
+
+const VIEWS = { cards: CardsView, feed: FeedView, sizes: SizesView, titles: TitlesView };
+
+function NotEnough({ project }: { project: Project }) {
+  const [only] = project.doc.variations;
+  return (
+    <div className={s.empty}>
+      <h2>Add a second variation to compare</h2>
+      <p>
+        Try another thumbnail with the same title, or duplicate this variation and reword the title.
+      </p>
+      <div>
+        <FileButton
+          multiple
+          label="Add thumbnails to compare"
+          className={s.upload}
+          onFiles={(files) => void addThumbnails(files)}
+        >
+          <Plus size={16} />
+          Add thumbnails
+        </FileButton>
+        {only && (
+          <Button icon={<Copy size={16} />} onClick={() => copyVariation(only.id)}>
+            Duplicate {only.name}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Puts variations next to each other under the same conditions. */
+export function Compare({ project }: { project: Project }) {
+  const { lab, doc, view } = project;
+  const [test, setTest] = useState<BlindTest | null>(null);
+  // The titles view always lists titles, whatever the other views compare.
+  const compareBy = lab.view === 'titles' ? 'titles' : lab.compareBy;
+  const candidates = useMemo(
+    () => buildCandidates(doc.variations, compareBy, lab.sharedVariationId),
+    [doc.variations, compareBy, lab.sharedVariationId],
+  );
+  const hidden = test !== null && !test.revealed;
+  const shown = hidden ? inBlindOrder(candidates, test) : candidates;
+  const activeId = compareBy === 'variations' && !hidden ? view.activeVariationId : null;
+
+  const start = () => {
+    if (lab.view !== 'cards' && lab.view !== 'feed') setLab({ view: 'cards' });
+    setTest(startBlindTest(candidates.map(({ id }) => id)));
+  };
+
+  const pick = (candidate: Candidate) => {
+    if (!test) return;
+    setTest(recordPick(test, candidate.id));
+    announce('Picked. The order has changed.');
+  };
+
+  const renderLabel = (candidate: Candidate, index: number) => {
+    if (hidden) {
+      return (
+        <div className={s.label}>
+          <h2>{index + 1}</h2>
+          <Button size="small" onClick={() => pick(candidate)}>
+            I would click this
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <div className={s.label}>
+        <h2>{candidate.label}</h2>
+        {compareBy === 'variations' ? (
+          <ButtonLink
+            size="small"
+            variant="ghost"
+            className={s.action}
+            href={hrefTo({ page: 'studio', projectId: project.id, compare: false })}
+            aria-label={`Open variation ${candidate.label} in the preview`}
+            onClick={() => showVariation(candidate.id)}
+          >
+            Open in preview
+          </ButtonLink>
+        ) : (
+          <Button
+            size="small"
+            variant="ghost"
+            className={s.action}
+            aria-label={`Keep ${candidate.label} as a variation`}
+            onClick={() => keepAsVariation(candidate)}
+          >
+            Keep as variation
+          </Button>
+        )}
+      </div>
+    );
+  };
+
+  const props = { project, candidates: shown, renderLabel, activeId };
+  const View = lab.view === 'flip' ? null : VIEWS[lab.view];
+
+  return (
+    <main className={s.compare}>
+      <LabToolbar
+        project={project}
+        blind={test !== null}
+        canTest={candidates.length > 1 || test !== null}
+        onBlindTest={() => (test ? setTest(null) : start())}
+      />
+      {test && (
+        <BlindBar
+          test={test}
+          candidates={candidates}
+          onReveal={() => setTest({ ...test, revealed: true })}
+          onRestart={start}
+          onStop={() => setTest(null)}
+        />
+      )}
+      {doc.variations.length < 2 ? (
+        <NotEnough project={project} />
+      ) : View ? (
+        <div className={s.canvas}>
+          <View {...props} />
+        </div>
+      ) : (
+        <FlipView {...props} />
+      )}
+    </main>
+  );
+}

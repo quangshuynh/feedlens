@@ -4,6 +4,7 @@ import { RelatedItem, SearchResult } from './desktop/pages';
 import { cardWidth, desktopFrame, searchLayout, watchLayout } from './layout';
 import { ChannelRow, FeedVideo } from './mobile/pages';
 import './theme.css';
+import { Thumb } from './shared/parts';
 import type { FeedItem } from './types';
 
 interface VideoCardProps {
@@ -15,6 +16,8 @@ interface VideoCardProps {
   hideTitles?: boolean;
   hideThumbnails?: boolean;
   filter?: string;
+  /** Page background around the card, for showing it away from its page. */
+  padding?: number;
 }
 
 /** A single video, exactly as it appears inside the full page. */
@@ -27,6 +30,7 @@ export function VideoCard({
   hideTitles,
   hideThumbnails,
   filter,
+  padding = 0,
 }: VideoCardProps) {
   const hidden = { hideTitles, hideThumbnails };
   const card = () => {
@@ -59,9 +63,28 @@ export function VideoCard({
       className="yt"
       data-yt-theme={theme}
       data-yt-device={device}
-      style={{ width: cardWidth(surface, device, viewport), overflow: 'visible' }}
+      style={{ width: cardWidth(surface, device, viewport) + padding * 2, padding }}
     >
       <ul style={{ filter }}>{card()}</ul>
+    </div>
+  );
+}
+
+interface VideoThumbnailProps {
+  item: FeedItem;
+  theme: YouTubeTheme;
+  width: number;
+  radius: number;
+  filter?: string;
+}
+
+/** Only the thumbnail and its duration badge, at a size YouTube uses. */
+export function VideoThumbnail({ item, theme, width, radius, filter }: VideoThumbnailProps) {
+  return (
+    <div className="yt" data-yt-theme={theme} style={{ width, background: 'none' }}>
+      <div style={{ filter }}>
+        <Thumb item={item} radius={radius} />
+      </div>
     </div>
   );
 }

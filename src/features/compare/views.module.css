@@ -1,0 +1,90 @@
+.cards,
+.pages {
+  display: grid;
+  justify-content: center;
+}
+
+.cards {
+  gap: 32px 28px;
+}
+
+.sheet {
+  position: relative;
+  box-shadow: var(--fl-sheet-shadow);
+}
+
+.page {
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.page:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The phone scrolls inside its own bars. */
+.phone {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.sizes {
+  display: grid;
+  gap: 32px;
+}
+
+.size header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.size header > :last-child:not(p) {
+  width: 260px;
+}
+
+.size header p,
+.size li > span {
+  color: var(--fl-stage-text-2);
+}
+
+.size ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.size li {
+  display: grid;
+  align-content: start;
+  font: var(--fl-type-small);
+  gap: 5px;
+}
+
+.titles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.titles li {
+  min-width: 0;
+}
+
+.titles > li {
+  padding: 16px;
+  border-radius: var(--fl-radius);
+  background: var(--fl-panel);
+  color: var(--fl-text);
+}
+
+.titles h2 {
+  margin: 4px 0 14px;
+  font: var(--fl-type-title);
+  overflow-wrap: anywhere;
+}
+
+.titleLabel {
+  color: var(--fl-text-3);
+}

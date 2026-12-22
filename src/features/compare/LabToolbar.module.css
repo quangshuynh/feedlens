@@ -1,0 +1,38 @@
+.toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+  gap: 6px 16px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compare {
+  color: var(--fl-text);
+}
+
+.shared {
+  color: var(--fl-text-3);
+}
+
+@media (max-width: 759px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .group {
+    flex: none;
+  }
+}

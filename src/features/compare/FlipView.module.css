@@ -1,0 +1,84 @@
+.flip {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+  gap: 16px;
+}
+
+.transport {
+  display: flex;
+  gap: 4px;
+}
+
+.transport button:nth-child(2) {
+  width: 92px;
+}
+
+.frames {
+  display: flex;
+  min-width: 0;
+  padding: 5px;
+  overflow-x: auto;
+  gap: 14px;
+  scrollbar-width: none;
+}
+
+.frame {
+  display: grid;
+  width: 84px;
+  gap: 5px;
+  text-align: left;
+}
+
+.picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--fl-fill-strong);
+  opacity: 0.65;
+}
+
+.frame:hover .picture,
+.active .picture {
+  opacity: 1;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.label {
+  overflow: hidden;
+  color: var(--fl-text-2);
+  font: var(--fl-type-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active .label {
+  color: var(--fl-text);
+}
+
+@media (max-width: 759px) {
+  .controls {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px 12px;
+  }
+
+  .frames {
+    width: 100%;
+  }
+}

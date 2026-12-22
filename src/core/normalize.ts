@@ -190,7 +190,7 @@ function lab(value: unknown): LabSettings {
       ['variations', 'thumbnails', 'titles', 'combinations'],
       DEFAULT_LAB.compareBy,
     ),
-    view: oneOf(source.view, ['cards', 'feed', 'sizes', 'flip'], DEFAULT_LAB.view),
+    view: oneOf(source.view, ['cards', 'feed', 'flip', 'sizes', 'titles'], DEFAULT_LAB.view),
     showThumbnails: flag(source.showThumbnails, true),
     showTitles: flag(source.showTitles, true),
     sharedVariationId:
