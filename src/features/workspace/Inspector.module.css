@@ -1,4 +1,5 @@
 .panel {
+  container: details / inline-size;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -28,16 +29,15 @@
   scrollbar-width: thin;
 }
 
-.top {
-  border-bottom: 1px solid var(--fl-line);
-}
-
-.top > section {
+/* A block goes on from the one above it. Collapsible sections begin with a line. */
+.group > section:first-child,
+.block + section {
   border-top: 1px solid var(--fl-line);
 }
 
 .block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0 16px 16px;
   gap: 10px;
 }
@@ -150,4 +150,29 @@
 
 .end {
   padding: 16px;
+}
+
+/* Below the stage there is room for the groups side by side. */
+@container details (min-width: 620px) {
+  .scroll {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .group {
+    align-content: start;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .group + .group {
+    border-left: 1px solid var(--fl-line);
+  }
+
+  .group > section:first-child {
+    margin-top: -8px;
+    border-top: 0;
+  }
 }

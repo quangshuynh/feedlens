@@ -23,6 +23,10 @@
   grid-area: body;
 }
 
+.stacked {
+  flex-direction: column;
+}
+
 .main {
   display: flex;
   flex: 1;
@@ -42,6 +46,12 @@
 
 .right {
   border-left: 1px solid var(--fl-line);
+}
+
+.below {
+  flex: none;
+  height: clamp(270px, 30dvh, 380px);
+  border-top: 1px solid var(--fl-line);
 }
 
 .scrim {

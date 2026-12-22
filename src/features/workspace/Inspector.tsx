@@ -81,8 +81,8 @@ function VariationDetails({ variation, project }: { variation: Variation; projec
   const replace = (file: File) => void replaceThumbnail(id, file);
   const characters = countCharacters(title);
   return (
-    <div className={s.top}>
-      <div className={s.block}>
+    <>
+      <div className={cx(s.group, s.block)}>
         <ThumbnailWell
           url={url}
           hasImage={thumbnail !== null}
@@ -123,37 +123,39 @@ function VariationDetails({ variation, project }: { variation: Variation; projec
           </>
         )}
       </div>
-      <div className={s.block}>
-        <Field
-          label="Title"
-          aside={
-            <span className={cx(characters > TITLE_LIMIT && s.over)}>
-              {characters} of {TITLE_LIMIT}
-            </span>
-          }
-        >
-          {(ids) => (
-            <TextArea
-              {...ids}
-              rows={3}
-              className={s.title}
-              value={title}
-              placeholder="What would make someone click?"
-              // Titles are a single line on YouTube.
-              onChange={(event) => setTitle(id, event.target.value.replace(/[\r\n]+/g, ' '))}
-            />
-          )}
-        </Field>
-        <Checks checks={checkTitle(title).filter(({ id: check }) => check !== 'title-empty')} />
+      <div className={s.group}>
+        <div className={s.block}>
+          <Field
+            label="Title"
+            aside={
+              <span className={cx(characters > TITLE_LIMIT && s.over)}>
+                {characters} of {TITLE_LIMIT}
+              </span>
+            }
+          >
+            {(ids) => (
+              <TextArea
+                {...ids}
+                rows={3}
+                className={s.title}
+                value={title}
+                placeholder="What would make someone click?"
+                // Titles are a single line on YouTube.
+                onChange={(event) => setTitle(id, event.target.value.replace(/[\r\n]+/g, ' '))}
+              />
+            )}
+          </Field>
+          <Checks checks={checkTitle(title).filter(({ id: check }) => check !== 'title-empty')} />
+        </div>
+        <Section title="Where the title is cut off">
+          <TitleFits
+            title={title}
+            desktopWidth={project.view.desktopWidth}
+            mobileWidth={project.view.mobileWidth}
+          />
+        </Section>
       </div>
-      <Section title="Where the title is cut off">
-        <TitleFits
-          title={title}
-          desktopWidth={project.view.desktopWidth}
-          mobileWidth={project.view.mobileWidth}
-        />
-      </Section>
-    </div>
+    </>
   );
 }
 
@@ -165,55 +167,57 @@ function OwnVideo({ project }: { project: Project }) {
       <PanelHead title={`Variation ${variation.name}`} />
       <div className={s.scroll}>
         <VariationDetails key={variation.id} variation={variation} project={project} />
-        <Section title="Video">
-          <StatsFields value={stats} onChange={setStats} />
-          <p className={s.note}>Every variation shares these details and the channel.</p>
-        </Section>
-        <Section title="Channel">
-          <div className={s.channel}>
-            <AvatarPicker
-              picture={channel.avatar}
-              label="Choose a channel picture"
-              onFile={(file) => void setChannelPicture(file)}
-            />
-            <Field label="Name" className={s.grow}>
+        <div className={s.group}>
+          <Section title="Video">
+            <StatsFields value={stats} onChange={setStats} />
+            <p className={s.note}>Every variation shares these details and the channel.</p>
+          </Section>
+          <Section title="Channel">
+            <div className={s.channel}>
+              <AvatarPicker
+                picture={channel.avatar}
+                label="Choose a channel picture"
+                onFile={(file) => void setChannelPicture(file)}
+              />
+              <Field label="Name" className={s.grow}>
+                {(ids) => (
+                  <TextInput
+                    {...ids}
+                    value={channel.name}
+                    maxLength={100}
+                    onChange={(event) => setChannel({ name: event.target.value })}
+                  />
+                )}
+              </Field>
+            </div>
+            {channel.avatar && (
+              <Button
+                size="small"
+                variant="ghost"
+                className={s.start}
+                onClick={() => setChannel({ avatar: null })}
+              >
+                Remove channel picture
+              </Button>
+            )}
+            <Field label="Subscribers">
               {(ids) => (
-                <TextInput
+                <ParsedInput
                   {...ids}
-                  value={channel.name}
-                  maxLength={100}
-                  onChange={(event) => setChannel({ name: event.target.value })}
+                  value={channel.subscribers}
+                  format={formatNumber}
+                  parse={parseCount}
+                  onChange={(subscribers) => setChannel({ subscribers })}
                 />
               )}
             </Field>
-          </div>
-          {channel.avatar && (
-            <Button
-              size="small"
-              variant="ghost"
-              className={s.start}
-              onClick={() => setChannel({ avatar: null })}
-            >
-              Remove channel picture
-            </Button>
-          )}
-          <Field label="Subscribers">
-            {(ids) => (
-              <ParsedInput
-                {...ids}
-                value={channel.subscribers}
-                format={formatNumber}
-                parse={parseCount}
-                onChange={(subscribers) => setChannel({ subscribers })}
-              />
-            )}
-          </Field>
-          <Switch
-            label="Verified channel"
-            checked={channel.verified}
-            onChange={(verified) => setChannel({ verified })}
-          />
-        </Section>
+            <Switch
+              label="Verified channel"
+              checked={channel.verified}
+              onChange={(verified) => setChannel({ verified })}
+            />
+          </Section>
+        </div>
       </div>
     </>
   );
@@ -231,73 +235,73 @@ function OtherVideo({ video, isUpload }: { video: ListedVideo; isUpload: boolean
         onBack={() => selectVideo(OWN_VIDEO)}
       />
       <div className={s.scroll}>
-        <div className={s.top}>
-          <div className={s.block}>
-            <ThumbnailWell
-              url={url}
-              hasImage={thumbnail !== null}
-              label={thumbnail ? 'Replace thumbnail' : 'Choose a thumbnail'}
-              onFile={(file) => void replaceListedThumbnail(id, file)}
-            />
-            {sourceUrl && (
-              <p className={s.note}>
-                Imported from{' '}
-                <a href={sourceUrl} target="_blank" rel="noreferrer">
-                  YouTube <ExternalLink size={12} />
-                </a>
-                . Views, length and upload date are not part of the import, so check them below.
-              </p>
-            )}
-          </div>
-          <div className={s.block}>
-            <Field label="Title">
-              {(ids) => (
-                <TextArea
-                  {...ids}
-                  rows={3}
-                  className={s.title}
-                  value={title}
-                  onChange={(event) =>
-                    updateListed(id, { title: event.target.value.replace(/[\r\n]+/g, ' ') })
-                  }
-                />
-              )}
-            </Field>
-          </div>
+        <div className={cx(s.group, s.block)}>
+          <ThumbnailWell
+            url={url}
+            hasImage={thumbnail !== null}
+            label={thumbnail ? 'Replace thumbnail' : 'Choose a thumbnail'}
+            onFile={(file) => void replaceListedThumbnail(id, file)}
+          />
+          {sourceUrl && (
+            <p className={s.note}>
+              Imported from{' '}
+              <a href={sourceUrl} target="_blank" rel="noreferrer">
+                YouTube <ExternalLink size={12} />
+              </a>
+              . Views, length and upload date are not part of the import, so check them below.
+            </p>
+          )}
         </div>
-        <Section title="Video">
-          <StatsFields value={video} onChange={(patch) => updateListed(id, patch)} />
-        </Section>
-        {!isUpload && (
-          <Section title="Channel">
-            <div className={s.channel}>
-              <AvatarPicker
-                picture={channel.avatar}
-                label="Choose a channel picture"
-                onFile={(file) => void replaceListedPicture(video, file)}
+        <div className={cx(s.group, s.block)}>
+          <Field label="Title">
+            {(ids) => (
+              <TextArea
+                {...ids}
+                rows={3}
+                className={s.title}
+                value={title}
+                onChange={(event) =>
+                  updateListed(id, { title: event.target.value.replace(/[\r\n]+/g, ' ') })
+                }
               />
-              <Field label="Name" className={s.grow}>
-                {(ids) => (
-                  <TextInput
-                    {...ids}
-                    value={channel.name}
-                    maxLength={100}
-                    onChange={(event) => setName({ name: event.target.value })}
-                  />
-                )}
-              </Field>
-            </div>
-            <Switch
-              label="Verified channel"
-              checked={channel.verified}
-              onChange={(verified) => setName({ verified })}
-            />
+            )}
+          </Field>
+        </div>
+        <div className={s.group}>
+          <Section title="Video">
+            <StatsFields value={video} onChange={(patch) => updateListed(id, patch)} />
           </Section>
-        )}
-        <div className={s.end}>
-          <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => removeListed(id)}>
-            Remove from feed
-          </Button>
+          {!isUpload && (
+            <Section title="Channel">
+              <div className={s.channel}>
+                <AvatarPicker
+                  picture={channel.avatar}
+                  label="Choose a channel picture"
+                  onFile={(file) => void replaceListedPicture(video, file)}
+                />
+                <Field label="Name" className={s.grow}>
+                  {(ids) => (
+                    <TextInput
+                      {...ids}
+                      value={channel.name}
+                      maxLength={100}
+                      onChange={(event) => setName({ name: event.target.value })}
+                    />
+                  )}
+                </Field>
+              </div>
+              <Switch
+                label="Verified channel"
+                checked={channel.verified}
+                onChange={(verified) => setName({ verified })}
+              />
+            </Section>
+          )}
+          <div className={s.end}>
+            <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => removeListed(id)}>
+              Remove from feed
+            </Button>
+          </div>
         </div>
       </div>
     </>

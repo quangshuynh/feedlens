@@ -116,7 +116,12 @@ function WideBody({ project, size }: { project: Project; size: LayoutSize }) {
         </div>
       )}
       <Preview project={project} />
-      {inspectorOpen && (
+      {inspectorOpen && size === 'tall' && (
+        <div className={s.below}>
+          <Inspector project={project} />
+        </div>
+      )}
+      {inspectorOpen && size !== 'tall' && (
         <div className={cx(s.side, s.right)} style={{ width: inspectorWidth }}>
           <Inspector project={project}>
             <Resizer
@@ -189,7 +194,7 @@ export function Studio({ projectId, compare }: StudioProps) {
       {ready ? (
         <>
           <Header project={ready} compare={compare} />
-          <div className={s.body}>
+          <div className={cx(s.body, size === 'tall' && s.stacked)}>
             {compare ? (
               <Compare project={ready} />
             ) : size === 'narrow' ? (

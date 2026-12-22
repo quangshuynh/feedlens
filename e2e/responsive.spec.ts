@@ -126,3 +126,22 @@ test('on a tablet the feed list opens over the preview', async ({ page, app }) =
     .click({ position: { x: 600, y: 300 } });
   await expect(app.feed).toHaveCount(0);
 });
+test('on an upright tablet the details lie below a preview of full width', async ({
+  page,
+  app,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await app.openSample();
+  const stage = await app.stage.boundingBox();
+  const details = await app.details.boundingBox();
+  expect(stage?.width).toBeGreaterThan(740);
+  expect(details?.width).toBeGreaterThan(740);
+  expect(details?.y).toBeGreaterThanOrEqual((stage?.y ?? 0) + (stage?.height ?? 0));
+  await expect(app.title).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Hide details' }).click();
+  await expect(app.details).toHaveCount(0);
+  const taller = await app.stage.boundingBox();
+  expect(taller?.height).toBeGreaterThan((stage?.height ?? 0) + 200);
+});
+

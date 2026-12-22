@@ -1,6 +1,7 @@
 import {
   CircleAlert,
   Download,
+  PanelBottom,
   PanelLeft,
   PanelRight,
   Redo2,
@@ -165,7 +166,7 @@ export function Header({ project, compare }: { project: Project; compare: boolea
         {size !== 'narrow' && !compare && (
           <IconButton
             label={inspectorOpen ? 'Hide details' : 'Show details'}
-            icon={<PanelRight size={18} />}
+            icon={size === 'tall' ? <PanelBottom size={18} /> : <PanelRight size={18} />}
             pressed={inspectorOpen}
             onClick={() => setPreferences({ inspectorOpen: !inspectorOpen })}
           />
