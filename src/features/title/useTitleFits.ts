@@ -21,23 +21,46 @@ const LABELS: Record<keyof typeof titleBoxes, string> = {
 
 const isMobile = (id: string) => id.endsWith('Mobile');
 
-/** Wraps text exactly as the simulation does, using the browser's own line breaking. */
+/**
+ * Lays the whole title out as the simulation does and reads where its last visible line ends.
+ * Browsers break the lines first. Only then do they take characters away from the last one, until
+ * the ellipsis fits as well.
+ */
 function measure(title: string, box: TitleBox, probe: HTMLElement): Omit<TitleFit, 'id' | 'label'> {
   Object.assign(probe.style, {
     width: `${box.width}px`,
     font: `${box.fontWeight} ${box.fontSize}px/${box.lineHeight}px Roboto, Arial, sans-serif`,
   });
-  const limit = box.lines * box.lineHeight + 1;
-  const fits = (text: string) => {
-    probe.textContent = text;
-    return probe.offsetHeight <= limit;
+  const range = document.createRange();
+  const write = (text: string) => {
+    const node = document.createTextNode(text);
+    probe.replaceChildren(node);
+    range.selectNodeContents(node);
+    return node;
   };
-  if (fits(title)) return { fits: true, visible: title };
-  return { fits: false, visible: longestFittingPrefix(title, (text) => fits(`${text}…`)) };
+  write('…');
+  const room = box.width - range.getBoundingClientRect().width;
+
+  const node = write(title);
+  const height = box.lines * box.lineHeight;
+  if (probe.offsetHeight <= height + 1) return { fits: true, visible: title };
+
+  const end = probe.getBoundingClientRect().top + height;
+  const visible = longestFittingPrefix(title, (part) => {
+    range.setEnd(node, part.length);
+    const lines = [...range.getClientRects()];
+    const last = lines.filter(({ top, bottom }) => (top + bottom) / 2 > end - box.lineHeight);
+    if (last.some(({ top, bottom }) => (top + bottom) / 2 > end)) return false;
+    const left = Math.min(...last.map((line) => line.left));
+    const right = Math.max(...last.map((line) => line.right));
+    return last.length === 0 || right - left <= room;
+  });
+  return { fits: false, visible: visible.trimEnd() };
 }
 
 function measureAll(title: string, desktopWidth: number, mobileWidth: number): TitleFit[] {
   const probe = document.createElement('div');
+  probe.dir = 'auto';
   probe.style.cssText =
     'position:absolute;top:0;left:0;visibility:hidden;overflow-wrap:break-word;white-space:normal';
   document.body.append(probe);

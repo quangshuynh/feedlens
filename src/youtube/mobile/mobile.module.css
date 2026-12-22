@@ -379,7 +379,7 @@
 .rowText {
   flex: 1;
   min-width: 0;
-  margin-left: 8px;
+  margin: 0 8px;
 }
 
 .rowMeta {

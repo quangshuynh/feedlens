@@ -186,8 +186,9 @@ ago". FeedLens uses the second.
 
 The bar at the top of a watch page is dark in the light theme as well.
 
-**Channel videos.** Rows are 102 pixels high. The thumbnail is 160 × 90 pixels with 8 pixel corners,
-and the text starts 180 pixels from the left edge. Titles are cut off after three lines.
+**Channel videos.** Rows are 102 pixels high. The thumbnail is 160 × 90 pixels with 8 pixel corners.
+The text starts 180 pixels from the left edge and ends 68 pixels before the right one, where the menu
+button needs its space. Titles are cut off after three lines.
 
 ## What was estimated
 

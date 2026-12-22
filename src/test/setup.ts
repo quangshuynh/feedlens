@@ -21,6 +21,8 @@ window.ResizeObserver ??= class {
 };
 
 Element.prototype.scrollIntoView ??= () => undefined;
+Range.prototype.getBoundingClientRect ??= () => document.body.getBoundingClientRect();
+Range.prototype.getClientRects ??= () => document.body.getClientRects();
 
 if (!('fonts' in document)) {
   Object.defineProperty(document, 'fonts', {
