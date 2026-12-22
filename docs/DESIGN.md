@@ -7,6 +7,7 @@ the ideas behind the interface, the references that shaped it and the rules to f
 - [References](#references)
 - [Color](#color)
 - [Type, space and shape](#type-space-and-shape)
+- [Components](#components)
 - [The workspace](#the-workspace)
 - [Two interfaces, kept apart](#two-interfaces-kept-apart)
 - [Logo](#logo)
@@ -97,6 +98,31 @@ contrast of 4.5 to 1.
 - **Icons** are from Lucide, mostly 16 to 18 pixels, with thin and even lines. Buttons that show only an icon
   have a tooltip and an accessible name.
 
+## Components
+
+The shell is built from a small set of parts in [`src/ui`](../src/ui). Use one of them before you write another
+control. They bring the look, the keyboard and the names for screen readers with them.
+
+| Component                              | Use it for                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Button`, `ButtonLink`                 | An action, or a link that looks like one. `primary` marks the main action of a view        |
+| `IconButton`                           | An action whose icon is enough. The label becomes its name and its tooltip                 |
+| `Segmented`                            | One choice out of a few that are all worth seeing, such as Desktop and Phone               |
+| `Menu`                                 | Actions, or a longer list to choose from                                                   |
+| `Switch`, `Slider`                     | Something on or off, and a value that is found by looking                                  |
+| `Field` with `TextInput` or `TextArea` | Text, with its label, a hint and an error                                                  |
+| `ParsedField`                          | Values with a notation of their own, such as `12:34` or `1.2M`                             |
+| `RenameField`                          | A name that is changed in its place. Escape keeps the old one                              |
+| `Popover`                              | Settings that belong to one button in the toolbar                                          |
+| `Dialog`, `ConfirmHost`                | A task that needs attention, and a question before something is lost                       |
+| `Drawer`                               | A side panel in windows without room for it                                                |
+| `Section`                              | Groups in the details panel. They can be closed, and stay that way                         |
+| `Resizer`                              | The edge of a panel. It can be dragged, moved with arrow keys, or reset by double-clicking |
+| `ScrollRow`                            | A toolbar that may be wider than the window. Its edge fades where it goes on               |
+| `Scaled`                               | A simulated page in a smaller size, with its layout untouched                              |
+| `Brackets`                             | The corner marks for "yours" and "selected", and nothing else                              |
+| `Tooltip`, `Kbd`, `Spinner`            | Names of icons, keys as they are called on this keyboard, and waiting                      |
+
 ## The workspace
 
 ```
@@ -119,6 +145,7 @@ contrast of 4.5 to 1.
   stage when it is needed.
 - **Tablets held upright** give the preview the full width and put the details below it.
 - **Phones** show one thing at a time, with tabs for Edit, Preview, Feed and Compare at the bottom.
+- **Low windows**, such as a phone held sideways, scroll as a whole, so the preview keeps a useful height.
 
 **Corner marks** are the signature of FeedLens. They come from the frame lines of a viewfinder and always
 mean the same: this one is yours. They appear on your video in the feed, on the selected variation, on the
@@ -174,6 +201,8 @@ and whether everything fits. These were the main findings:
 | Comparing on a tablet showed one card in each row                                            | Two cards share a row                                                                                |
 | Through a lens, the gray buttons of the simulated page kept their old brightness             | Filtered parts have an opaque background                                                             |
 | Some exported images lacked thumbnails or titles                                             | Every export is compared with the page and drawn again until it is complete                          |
+| Small thumbnails in images saved from Firefox and Safari were grainy                         | They are made smaller in steps before they go into the image                                         |
+| On a phone held sideways, toolbars left almost no room for the preview                       | The workspace scrolls as a whole, and the preview keeps its height                                   |
 | Next to screenshots of YouTube, channel tabs, the filter icon and phone menus were a bit off | They were corrected. [What still differs](YOUTUBE_LAYOUT.md#compared-with-screenshots) is documented |
 | Rounded corners in the details panel hid the corners of the thumbnail                        | Square corners                                                                                       |
 
