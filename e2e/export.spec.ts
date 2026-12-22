@@ -1,9 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
 import { download } from './support/feedlens';
-import { compareImages, inspectImage, ring, thumbnail } from './support/images';
+import { compareImages, endOfText, inspectImage, ring, thumbnail } from './support/images';
 import { expect, test } from './support/test';
 
 const KINDS = ['Feed', 'Video card', 'Side by side', 'Feedback sheet'] as const;
+
+async function boxOf(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error('The element is not visible.');
+  return box;
+}
 
 /** Downloads the image and compares it with what the dialog shows. */
 async function expectSameAsPreview(page: Page, dialog: Locator) {
@@ -28,9 +34,10 @@ for (const kind of KINDS) {
     const dialog = await app.openExport(kind);
     const preview = dialog.locator('[data-export-image]');
     await expect(preview.locator('img').first()).toBeVisible();
-    const size = await dialog.getByText(/^\d+ × \d+ pixels$/).innerText();
 
     const file = await expectSameAsPreview(page, dialog);
+    // Read last, because the dialog measures a new kind of image a moment after it was chosen.
+    const size = await dialog.getByText(/^\d+ × \d+ pixels$/).innerText();
     expect(file.name).toMatch(/^sample-project-(home|card|comparison|sheet)\.png$/);
     const { width, height } = await inspectImage(page, {
       buffer: file.buffer,
@@ -39,6 +46,27 @@ for (const kind of KINDS) {
     expect(`${width} × ${height} pixels`).toBe(size);
   });
 }
+
+test('a title that is cut off ends with the same ellipsis in the image', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await app.openSample();
+  await app.title.fill(
+    'I Restored a $12 Camera Lens From a Flea Market and It Beat My New One Twice',
+  );
+  const dialog = await app.openExport('Video card');
+  const file = await download(page, () =>
+    dialog.getByRole('button', { name: 'Download PNG' }).click(),
+  );
+  const card = await boxOf(dialog.locator('[data-export-image]'));
+  const { x, y, width, height } = await boxOf(
+    dialog.locator('[data-export-image] [data-yt-title]'),
+  );
+  const lastLine = { x, y: y + height / 2, width, height: height / 2 };
+  const shown = await endOfText(page, await page.screenshot({ clip: card }), lastLine, card);
+  const exported = await endOfText(page, file.buffer, lastLine, card);
+  expect(shown).toBeGreaterThan(0.5);
+  expect(Math.abs(exported - shown)).toBeLessThan(0.01);
+});
 
 test('a lens looks the same in the image as on the screen', async ({ page, app }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });

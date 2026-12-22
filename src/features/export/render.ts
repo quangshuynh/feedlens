@@ -27,6 +27,19 @@ function loadFrameForDefaults(): Promise<HTMLIFrameElement> {
   });
 }
 
+/** What to copy from every element. Only Chromium lists the limit on lines by itself. */
+const stylesOf = (element: Element) => [
+  ...new Set([...getComputedStyle(element), '-webkit-line-clamp']),
+];
+
+/**
+ * Text gets an ellipsis at the end of its last line only with all three of these. Browsers report
+ * another display than the one that was set, and Safari writes the limit in a form that it cannot
+ * read itself. So the copy gets them as text.
+ */
+const cutOffAfter = (lines: number) =>
+  `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ${lines};`;
+
 const isOverlay = (node: Node) => node instanceof Element && node.hasAttribute('data-feed-overlay');
 
 function toBlob(canvas: HTMLCanvasElement, format: ImageFormat): Promise<Blob> {
@@ -65,11 +78,16 @@ export async function renderImage(node: HTMLElement, options: RenderOptions): Pr
       scale,
       font: { cssText },
       filter,
+      includeStyleProperties: stylesOf(element),
       timeout: 20_000,
       // The lens is applied to the finished pixels below. Not every browser can draw it here.
       onCloneEachNode: (clone) => {
-        if (filtered && 'style' in clone) (clone as HTMLElement).style.filter = 'none';
         if (clone instanceof HTMLImageElement) clone.decoding = 'sync';
+        if (!('style' in clone)) return;
+        const copy = clone as HTMLElement;
+        if (filtered) copy.style.filter = 'none';
+        const lines = Number(copy.style.webkitLineClamp);
+        if (lines > 0) copy.setAttribute('style', `${copy.style.cssText} ${cutOffAfter(lines)}`);
       },
     });
     context.sandbox = await loadFrameForDefaults();

@@ -154,6 +154,43 @@ export function compareImages(page: Page, shown: Buffer, exported: Buffer): Prom
   );
 }
 
+type Box = Record<'x' | 'y' | 'width' | 'height', number>;
+
+/** Reads the part of a picture that shows `inner`, when the whole picture shows `outer`. */
+function redIn(
+  page: Page,
+  picture: Buffer,
+  inner: Box,
+  outer: Box,
+): Promise<{ values: number[]; columns: number }> {
+  return page.evaluate(
+    async ([data, part, whole]) => {
+      const response = await fetch(`data:image/png;base64,${data}`);
+      const image = await createImageBitmap(await response.blob());
+      const [across, down] = [image.width / whole.width, image.height / whole.height];
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(part.width * across);
+      canvas.height = Math.round(part.height * down);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No canvas');
+      const [x, y] = [(whole.x - part.x) * across, (whole.y - part.y) * down];
+      context.drawImage(image, Math.round(x), Math.round(y));
+      const { data: pixels, width } = context.getImageData(0, 0, canvas.width, canvas.height);
+      return { values: Array.from(pixels).filter((_, at) => at % 4 === 0), columns: width };
+    },
+    [picture.toString('base64'), inner, outer] as const,
+  );
+}
+
+/** Where the text in a part of a picture ends, as a share of the width of that part. */
+export async function endOfText(page: Page, picture: Buffer, inner: Box, outer: Box) {
+  const { values, columns } = await redIn(page, picture, inner, outer);
+  // The first pixel is the background.
+  const isText = (value: number) => Math.abs(value - (values[0] ?? 0)) > 80;
+  const ends = values.map((value, at) => (isText(value) ? at % columns : 0));
+  return ends.reduce((last, end) => Math.max(last, end)) / columns;
+}
+
 /** The size, average color and strongest color of a picture, or of its lowest part. */
 export function inspectImage(
   page: Page,
