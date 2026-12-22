@@ -102,6 +102,19 @@ test.describe('on a phone', () => {
     await expect(app.stage).toBeVisible();
   });
 
+  test('sizes cuts no thumbnail off that is narrower than the screen', async ({ page, app }) => {
+    await app.openSample();
+    const tabs = page.getByRole('navigation', { name: 'Workspace' });
+    await tabs.getByRole('link', { name: 'Compare' }).tap();
+    await page.getByRole('radio', { name: 'Sizes' }).tap();
+    const suggested = page.locator('main section').filter({ hasText: 'Suggested videos' });
+    await expect(suggested.locator('[data-yt-thumb]')).toHaveCount(3);
+    const ends = await suggested
+      .locator('[data-yt-thumb]')
+      .evaluateAll((thumbnails) => thumbnails.map((item) => item.getBoundingClientRect().right));
+    expect(Math.max(...ends)).toBeLessThanOrEqual(390);
+  });
+
   test('the tools people need most are in view without scrolling', async ({ page, app }) => {
     await app.openSample();
     const tools = page.getByRole('group', { name: 'Preview settings' });
