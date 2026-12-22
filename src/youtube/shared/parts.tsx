@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { formatAgeCompact, formatCompactCount, formatDuration } from '@/core/format';
 import { graphemes } from '@/core/text';
 import type { FeedItem } from '../types';
@@ -17,15 +17,22 @@ interface ThumbProps {
 }
 
 export function Thumb({ item, radius, inset = 8, hidden = false, className }: ThumbProps) {
+  const [loaded, setLoaded] = useState(false);
   const showImage = item?.thumbnailUrl && !hidden;
   return (
     <div
-      className={cx(s.thumb, !showImage && s.blank, className)}
+      className={cx(s.thumb, !(showImage && loaded) && s.blank, className)}
       style={{ borderRadius: radius }}
       data-yt-thumb
     >
       {showImage && (
-        <img className={s.image} src={item.thumbnailUrl ?? ''} alt="" draggable={false} />
+        <img
+          className={s.image}
+          src={item.thumbnailUrl ?? ''}
+          alt=""
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+        />
       )}
       {item && item.durationSeconds > 0 && !hidden && (
         <span className={s.duration} style={{ right: inset, bottom: inset }}>
