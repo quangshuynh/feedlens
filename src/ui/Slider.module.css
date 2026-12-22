@@ -1,0 +1,53 @@
+.field {
+  display: grid;
+  gap: 2px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--fl-text-2);
+}
+
+.value {
+  color: var(--fl-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  touch-action: none;
+  user-select: none;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fl-line-strong);
+}
+
+.range {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--fl-ink);
+}
+
+.thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--fl-ink);
+  box-shadow: 0 0 0 3px var(--fl-panel);
+  cursor: grab;
+}
+
+.thumb:active {
+  cursor: grabbing;
+}

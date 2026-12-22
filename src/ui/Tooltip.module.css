@@ -1,0 +1,20 @@
+.content {
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  max-width: 260px;
+  padding: 5px 8px;
+  border-radius: var(--fl-radius);
+  background: var(--fl-ink);
+  color: var(--fl-on-ink);
+  font: var(--fl-type-small);
+  font-weight: 500;
+  gap: 8px;
+  animation: appear var(--fl-quick) var(--fl-ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

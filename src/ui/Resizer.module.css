@@ -1,0 +1,42 @@
+.resizer {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer[data-edge='right'] {
+  right: -5px;
+}
+
+.resizer[data-edge='left'] {
+  left: -5px;
+}
+
+.resizer::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: transparent;
+  content: '';
+  transition: background var(--fl-quick) var(--fl-ease);
+}
+
+.resizer:hover::after,
+.resizer:active::after {
+  background: var(--fl-text-3);
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+.resizer:focus-visible::after {
+  width: 2px;
+  background: var(--fl-accent);
+}
