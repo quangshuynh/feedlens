@@ -354,7 +354,7 @@ export class Board {
   }
 
   /**
-   * Colour grade. `shadows` and `lights` are RGB offsets (-1 to 1) added to the dark and
+   * Color grade. `shadows` and `lights` are RGB offsets (-1 to 1) added to the dark and
    * bright ends, which is how the warm and cool splits of a film look are made.
    */
   grade({ contrast = 1, sat = 1, bright = 1, shadows = [0, 0, 0], lights = [0, 0, 0] } = {}) {

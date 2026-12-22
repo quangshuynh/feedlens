@@ -283,7 +283,7 @@ export const documentary = {
     },
   },
 
-  'documentary/ten-thousand-metres': {
+  'documentary/ten-thousand-meters': {
     cam: { pos: [0.3, 0.9, 7.6], at: [0.95, 1.36, 0], fov: 38, aperture: 0.02 },
     fog: 0.06,
     fogColor: [0.66, 0.9, 0.95],

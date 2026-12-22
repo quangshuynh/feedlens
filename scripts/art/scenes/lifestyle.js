@@ -73,7 +73,7 @@ export const lifestyle = {
     },
   },
 
-  'lifestyle/twenty-eight-metres': {
+  'lifestyle/twenty-eight-meters': {
     cam: {
       pos: [15, 13.5, 17],
       at: [-0.12, 0.72, 0.05],

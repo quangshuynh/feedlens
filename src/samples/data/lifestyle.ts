@@ -14,8 +14,8 @@ export const lifestyle: SampleCollection = {
       age: { value: 2, unit: 'day' },
     },
     {
-      key: 'lifestyle/twenty-eight-metres',
-      title: 'How Two People Live in 28 Square Metres',
+      key: 'lifestyle/twenty-eight-meters',
+      title: 'How Two People Live in 28 Square Meters',
       channel: 'small-floor-plans',
       durationSeconds: 12 * 60 + 13,
       views: 3_480_921,

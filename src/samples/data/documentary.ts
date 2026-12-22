@@ -30,9 +30,9 @@ export const documentary: SampleCollection = {
       age: { value: 3, unit: 'week' },
     },
     {
-      key: 'documentary/ten-thousand-metres',
+      key: 'documentary/ten-thousand-meters',
       title:
-        'What Lives at the Bottom of the Deepest Trench on Earth? We Went Down to 10,935 Metres.',
+        'What Lives at the Bottom of the Deepest Trench on Earth? We Went Down to 10,935 Meters.',
       channel: 'half-past-low-tide',
       durationSeconds: 84 * 60 + 9,
       views: 11_782_450,

@@ -31,7 +31,7 @@ export const uploads: SampleCollection = {
     },
     {
       key: 'uploads/mantel-clock',
-      title: 'The Clock My Neighbour Threw Away',
+      title: 'The Clock My Neighbor Threw Away',
       channel: 'second-shelf',
       durationSeconds: 21 * 60 + 12,
       views: 96_540,

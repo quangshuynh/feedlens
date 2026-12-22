@@ -214,7 +214,7 @@ export const automotive = {
         float rut = .1 * smoothstep(.5, .28, abs(p.z)) * smoothstep(-.2, .5, p.x + .4);
         return p.y - .09 * fbm(p * 1.6) - .035 * fbm(p * 9.) + rut - .02;
       }
-      float tyre(vec3 p) {
+      float tire(vec3 p) {
         float r = length(p.xy), a = atan(p.y, p.x);
         float d = rcyl(p.xzy, 1., .36, .13);
         float zz = abs(p.z);
@@ -232,7 +232,7 @@ export const automotive = {
         q.xz = rot(-.28) * q.xz;
         float b = length(q) - 1.15;
         if (b > .3) return U(d, vec2(b, 2.));
-        d = U(d, vec2(tyre(q) * .75, 2.));
+        d = U(d, vec2(tire(q) * .75, 2.));
         float r = length(q.xy), id;
         vec3 s = polar(q.xzy, 6., id);
         float bowl = .1 * (1. - r / .62);
