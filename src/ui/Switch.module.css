@@ -14,6 +14,7 @@
   display: block;
   color: var(--fl-text-3);
   font: var(--fl-type-small);
+  text-wrap: pretty;
 }
 
 .root {

@@ -20,6 +20,7 @@
 .note {
   color: var(--fl-text-3);
   font: var(--fl-type-small);
+  text-wrap: pretty;
 }
 
 .error {
