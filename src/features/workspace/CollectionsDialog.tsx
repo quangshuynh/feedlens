@@ -9,6 +9,7 @@ import { Button, IconButton } from '@/ui/Button';
 import { confirm } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
 import { TextInput } from '@/ui/Field';
+import { RenameField } from '@/ui/RenameField';
 import s from './CollectionsDialog.module.css';
 import { Mosaic } from './Mosaic';
 import { setSession, useSession } from './session';
@@ -31,19 +32,12 @@ function VideoSet({ name, detail, refs, videos, collection }: SetProps) {
       <Mosaic refs={refs} />
       <div className={s.head}>
         {renaming && collection ? (
-          <TextInput
-            aria-label="Collection name"
-            defaultValue={name}
+          <RenameField
+            label="Collection name"
+            name={name}
             maxLength={80}
-            ref={(input) => input?.focus()}
-            onFocus={(event) => event.target.select()}
-            onBlur={(event) => {
-              void renameCollection(collection, event.target.value);
-              setRenaming(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur();
-            }}
+            onRename={(next) => void renameCollection(collection, next)}
+            onClose={() => setRenaming(false)}
           />
         ) : (
           <h4>{name}</h4>

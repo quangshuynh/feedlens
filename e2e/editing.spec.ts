@@ -222,8 +222,10 @@ test.describe('variations', () => {
     await app.chooseFromMenu(options('A'), 'Duplicate');
     await expect(app.variations()).toHaveCount(4);
 
+    // Typed with the keyboard, because letters that miss the field change the preview instead.
     await app.chooseFromMenu(options('B'), 'Rename');
-    await app.strip.getByLabel('Variation name').fill('Split');
+    await expect(app.strip.getByLabel('Variation name')).toBeFocused();
+    await page.keyboard.type('Split');
     await page.keyboard.press('Enter');
     await expect(app.variations('Split')).toBeVisible();
 

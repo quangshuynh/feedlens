@@ -19,6 +19,7 @@ import { Brackets } from '@/ui/Brackets';
 import { IconButton } from '@/ui/Button';
 import { cx } from '@/ui/cx';
 import { Menu, MenuItem, MenuSeparator } from '@/ui/Menu';
+import { RenameField } from '@/ui/RenameField';
 import s from './Filmstrip.module.css';
 import { FileButton } from './ImagePicker';
 import { keyboardMove, sortStyle, useSortSensors } from './sorting';
@@ -80,21 +81,13 @@ function Frame({ variation, index, count, active, url }: FrameProps) {
       </button>
       <div className={s.caption}>
         {renaming ? (
-          <input
+          <RenameField
             className={s.rename}
-            aria-label="Variation name"
-            defaultValue={variation.name}
+            label="Variation name"
+            name={variation.name}
             maxLength={40}
-            ref={(input) => input?.focus()}
-            onFocus={(event) => event.target.select()}
-            onBlur={(event) => {
-              renameVariation(variation.id, event.target.value);
-              setRenaming(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur();
-              if (event.key === 'Escape') setRenaming(false);
-            }}
+            onRename={(name) => renameVariation(variation.id, name)}
+            onClose={() => setRenaming(false)}
           />
         ) : (
           <span className={s.name} onDoubleClick={() => setRenaming(true)}>
@@ -112,7 +105,7 @@ function Frame({ variation, index, count, active, url }: FrameProps) {
             />
           }
         >
-          <MenuItem icon={<PencilLine size={16} />} onSelect={() => setRenaming(true)}>
+          <MenuItem takesFocus icon={<PencilLine size={16} />} onSelect={() => setRenaming(true)}>
             Rename
           </MenuItem>
           <MenuItem icon={<Copy size={16} />} onSelect={() => copyVariation(variation.id)}>

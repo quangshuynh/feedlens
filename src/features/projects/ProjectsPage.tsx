@@ -32,8 +32,8 @@ import { Brackets } from '@/ui/Brackets';
 import { Button, IconButton } from '@/ui/Button';
 import { confirm } from '@/ui/confirm';
 import { cx } from '@/ui/cx';
-import { TextInput } from '@/ui/Field';
 import { Menu, MenuItem, MenuSeparator } from '@/ui/Menu';
+import { RenameField } from '@/ui/RenameField';
 import { Spinner } from '@/ui/Spinner';
 import { SiteFooter } from '../site/SiteFrame';
 import { openSample, startCreating } from '../site/start';
@@ -76,7 +76,7 @@ function ProjectMenu({ project, onRename }: { project: Project; onRename: () => 
         />
       }
     >
-      <MenuItem icon={<PencilLine size={16} />} onSelect={onRename}>
+      <MenuItem takesFocus icon={<PencilLine size={16} />} onSelect={onRename}>
         Rename
       </MenuItem>
       <MenuItem icon={<Copy size={16} />} onSelect={() => void copyProject(project)}>
@@ -115,21 +115,13 @@ function ProjectTile({ project, open }: { project: Project; open: boolean }) {
       <div className={s.caption}>
         <div className={s.words}>
           {renaming ? (
-            <TextInput
-              aria-label="Project name"
+            <RenameField
               className={s.rename}
-              defaultValue={project.name}
+              label="Project name"
+              name={project.name}
               maxLength={120}
-              ref={(input) => input?.focus()}
-              onFocus={(event) => event.target.select()}
-              onBlur={(event) => {
-                void renameProject(project, event.target.value);
-                setRenaming(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-                if (event.key === 'Escape') setRenaming(false);
-              }}
+              onRename={(name) => void renameProject(project, name)}
+              onClose={() => setRenaming(false)}
             />
           ) : (
             <h2>{project.name}</h2>

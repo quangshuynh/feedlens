@@ -77,7 +77,8 @@ test('projects can be renamed, copied and deleted', async ({ page, app }) => {
   expect(copy).toContain('Lens restoration');
 
   await app.chooseFromMenu(options(copy), 'Rename');
-  await page.getByLabel('Project name').fill('Second idea');
+  await expect(page.getByLabel('Project name')).toBeFocused();
+  await page.keyboard.type('Second idea');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('link', { name: 'Open Second idea' })).toBeVisible();
 

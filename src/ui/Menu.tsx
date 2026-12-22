@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import type { ReactElement, ReactNode } from 'react';
+import { createContext, use, useRef, type ReactElement, type ReactNode } from 'react';
 import { cx } from './cx';
 import { Kbd } from './Kbd';
 import s from './Menu.module.css';
@@ -12,7 +12,11 @@ interface MenuProps {
   side?: 'top' | 'right' | 'bottom' | 'left';
 }
 
+/** Runs an action once the menu is gone. */
+const AfterClosing = createContext<(action: () => void) => void>((action) => action());
+
 export function Menu({ trigger, children, align = 'start', side = 'bottom' }: MenuProps) {
+  const waiting = useRef<(() => void) | null>(null);
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
@@ -23,8 +27,16 @@ export function Menu({ trigger, children, align = 'start', side = 'bottom' }: Me
           side={side}
           sideOffset={4}
           collisionPadding={8}
+          onCloseAutoFocus={(event) => {
+            const action = waiting.current;
+            waiting.current = null;
+            if (!action) return;
+            // Otherwise the button of the menu takes the focus from what the action brings up.
+            event.preventDefault();
+            action();
+          }}
         >
-          {children}
+          <AfterClosing value={(action) => (waiting.current = action)}>{children}</AfterClosing>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -36,16 +48,27 @@ interface MenuItemProps {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
+  /** For an entry that brings up a field to type in, which would lose the focus otherwise. */
+  takesFocus?: boolean;
   onSelect: () => void;
   children: ReactNode;
 }
 
-export function MenuItem({ icon, shortcut, danger, disabled, onSelect, children }: MenuItemProps) {
+export function MenuItem({
+  icon,
+  shortcut,
+  danger,
+  disabled,
+  takesFocus,
+  onSelect,
+  children,
+}: MenuItemProps) {
+  const afterClosing = use(AfterClosing);
   return (
     <DropdownMenu.Item
       className={cx(s.item, danger && s.danger)}
       disabled={disabled}
-      onSelect={onSelect}
+      onSelect={() => (takesFocus ? afterClosing(onSelect) : onSelect())}
     >
       <span className={s.icon}>{icon}</span>
       <span className={s.label}>{children}</span>
