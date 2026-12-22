@@ -206,7 +206,7 @@ export function Features() {
       </Feature>
       <Feature
         title="Ask people a clear question"
-        text="Export a comparison sheet, the whole page or a single card, and share it wherever you ask for feedback. Images are sharp and carry no watermark."
+        text="Export a feedback sheet, the whole page or a single card, and share it wherever you ask for feedback. Images are sharp and carry no watermark."
       >
         <FeedbackSheet />
       </Feature>

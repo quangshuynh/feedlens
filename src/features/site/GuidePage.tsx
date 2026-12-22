@@ -107,9 +107,9 @@ export function GuidePage() {
 
         <Part title="Share and ask">
           <p>
-            Export saves the page, a single card, a side-by-side image or a comparison sheet with
-            your question on it. You can also copy the image and paste it straight into a post or
-            chat. Images have no watermark.
+            Export saves the page, a single card, a side-by-side image or a feedback sheet with your
+            question on it. You can also copy the image and paste it straight into a post or chat.
+            Images have no watermark.
           </p>
         </Part>
 
