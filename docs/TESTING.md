@@ -77,6 +77,13 @@ When the new look is right, CI still fails, because the Linux set shows the old 
 screenshots as an artifact called `linux-screenshots`. Look at them, copy them to `e2e/__screenshots__/linux` and
 commit them together with the change.
 
+With [Docker](https://www.docker.com/), you can also make the Linux set on your own computer. The number behind
+`playwright:v` has to be the version of `@playwright/test` in `package.json`:
+
+```sh
+docker run --rm -v "${PWD}:/repo" -v /repo/node_modules -w /repo mcr.microsoft.com/playwright:v1.65.2-noble sh -c "npm ci && npm run build && npm run test:visual:update"
+```
+
 ## Checking by hand
 
 Some things need a person:
