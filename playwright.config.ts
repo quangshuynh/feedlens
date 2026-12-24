@@ -19,7 +19,8 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : '25%',
-  timeout: 60_000,
+  // CI has no graphics card. WebKit needs almost a minute there for the longest tests.
+  timeout: isCI ? 120_000 : 60_000,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   // Text looks slightly different on every operating system, so each has its own screenshots.
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{testFileName}/{arg}{ext}',
