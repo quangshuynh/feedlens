@@ -27,9 +27,10 @@ export function PrivacyPage() {
         <Part title="When FeedLens goes online">
           <ul>
             <li>
-              <strong>To load the app.</strong> The files come from GitHub Pages. Like any web host,
-              GitHub sees your IP address when you visit. See{' '}
-              <a href={LINKS.githubPrivacy}>GitHub’s privacy statement</a>.
+              <strong>To load the app.</strong> The files come from GitHub Pages, or from Vercel at
+              addresses ending in vercel.app. Like any web host, that company sees your IP address
+              when you visit. See <a href={LINKS.githubPrivacy}>GitHub’s privacy statement</a> and{' '}
+              <a href={LINKS.vercelPrivacy}>Vercel’s privacy notice</a>.
             </li>
             <li>
               <strong>To import a video from a YouTube link.</strong> This happens only when you ask
