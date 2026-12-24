@@ -1,0 +1,147 @@
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--fl-panel);
+}
+
+/* Lines up with the content of the landing page. */
+.site > .bar,
+.site > .footer {
+  padding-inline: max(24px, (100% - 1240px) / 2);
+}
+
+.skip {
+  position: absolute;
+  z-index: 11;
+  top: 10px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: var(--fl-radius);
+  background: var(--fl-ink);
+  color: var(--fl-on-ink);
+  transform: translateY(-80px);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.bar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 56px;
+  border-bottom: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+  gap: 4px;
+}
+
+.logo {
+  display: flex;
+  margin-right: auto;
+  border-radius: var(--fl-radius-small);
+}
+
+.nav {
+  display: flex;
+  height: 100%;
+  margin-right: 8px;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--fl-text-2);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.link:hover,
+.current {
+  color: var(--fl-text);
+}
+
+.link:focus-visible {
+  outline-offset: -6px;
+}
+
+.current::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--fl-accent);
+  content: '';
+}
+
+.menu.menu {
+  display: none;
+}
+
+.main {
+  flex: 1;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.footer {
+  display: grid;
+  flex: none;
+  padding: 28px 24px 36px;
+  border-top: 1px solid var(--fl-line);
+  color: var(--fl-text-3);
+  gap: 6px;
+}
+
+.footer > nav {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  color: var(--fl-text-2);
+  gap: 6px 22px;
+}
+
+.footer a {
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--fl-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 759px) {
+  .site > .bar {
+    padding-inline: 16px 8px;
+  }
+
+  .site > .footer {
+    padding-inline: 16px;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .menu.menu {
+    display: inline-flex;
+  }
+
+  .footer {
+    padding: 24px 16px 32px;
+  }
+
+  .footer > nav {
+    gap: 14px 22px;
+  }
+}

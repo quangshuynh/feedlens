@@ -1,0 +1,45 @@
+.scrim {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: var(--fl-scrim);
+  animation: fade var(--fl-smooth) var(--fl-ease);
+}
+
+.drawer {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(320px, calc(100vw - 56px));
+  box-shadow: var(--fl-shadow);
+  animation: slide var(--fl-smooth) var(--fl-ease);
+}
+
+.drawer:focus-visible {
+  outline: none;
+}
+
+/* Only read out. The panel inside has a heading of its own. */
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,117 @@
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+.list {
+  display: grid;
+  margin: 0 -6px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  padding: 5px 6px;
+  border-radius: var(--fl-radius-small);
+  gap: 10px;
+  text-align: left;
+}
+
+.option:hover {
+  background: var(--fl-fill);
+}
+
+.option[data-state='checked'] {
+  background: var(--fl-fill-strong);
+}
+
+.detail {
+  display: block;
+  color: var(--fl-text-3);
+  font: var(--fl-type-small);
+}
+
+.option[data-state='checked'] .detail {
+  color: var(--fl-text-2);
+}
+
+/* A small color chart, seen through each lens. */
+.swatch {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #c8372d 0 20%,
+    #e0a92e 20% 40%,
+    #4d9a4a 40% 60%,
+    #3479b8 60% 80%,
+    #7d4a98 80%
+  );
+}
+
+.swatch[data-lens='grayscale'] {
+  background: linear-gradient(
+    to right,
+    #717171 0 20%,
+    #b0b0b0 20% 40%,
+    #878787 40% 60%,
+    #737373 60% 80%,
+    #626262 80%
+  );
+}
+
+.swatch[data-lens='values'] {
+  background: linear-gradient(
+    to right,
+    #000 0 20%,
+    #404040 20% 40%,
+    #808080 40% 60%,
+    #bfbfbf 60% 80%,
+    #fff 80%
+  );
+}
+
+.swatch[data-lens='twotone'] {
+  background: linear-gradient(to right, #000 0 50%, #fff 50%);
+}
+
+.swatch[data-lens='protanopia'] {
+  background: linear-gradient(
+    to right,
+    #6b5f2c 0 20%,
+    #b9a830 20% 40%,
+    #9a8c4c 40% 60%,
+    #5c78ba 60% 80%,
+    #4e5b9a 80%
+  );
+}
+
+.swatch[data-lens='deuteranopia'] {
+  background: linear-gradient(
+    to right,
+    #8f7b24 0 20%,
+    #cdb133 20% 40%,
+    #8f8250 40% 60%,
+    #5475b6 60% 80%,
+    #5c6595 80%
+  );
+}
+
+.swatch[data-lens='tritanopia'] {
+  background: linear-gradient(
+    to right,
+    #cf3034 0 20%,
+    #eca08c 20% 40%,
+    #559091 40% 60%,
+    #2a8088 60% 80%,
+    #7c5a62 80%
+  );
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

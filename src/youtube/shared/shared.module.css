@@ -1,0 +1,130 @@
+/*
+ * Everything a lens changes. YouTube uses translucent grays, which a filter sees as plain black or
+ * white with nothing behind them, so the page background is repeated below them.
+ */
+.filtered {
+  background: var(--yt-bg);
+}
+
+.thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+/* YouTube fits other shapes inside the frame and leaves black bars. */
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.blank {
+  background: var(--yt-skeleton);
+}
+
+.duration {
+  position: absolute;
+  display: block;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #fff;
+  line-height: 1;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.verified {
+  display: inline-block;
+  flex: none;
+  margin-left: 4px;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: break-word;
+  text-overflow: ellipsis;
+}
+
+.concealed {
+  visibility: hidden;
+}
+
+.counts {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.counts svg {
+  flex: none;
+  margin-right: 2px;
+}
+
+.counts span + span {
+  margin-left: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--yt-text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  line-height: 24px;
+}
+
+.chips {
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.chip {
+  flex: none;
+  height: 32px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--yt-fill);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.chipActive {
+  background: var(--yt-active);
+  color: var(--yt-on-active);
+}
+
+.line {
+  display: block;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--yt-skeleton);
+}

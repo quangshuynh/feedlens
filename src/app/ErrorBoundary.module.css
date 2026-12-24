@@ -1,0 +1,24 @@
+.failed {
+  display: grid;
+  align-content: center;
+  height: 100dvh;
+  padding: 24px;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.failed > h1 {
+  font: var(--fl-type-heading);
+}
+
+.failed > p {
+  max-width: 48ch;
+  color: var(--fl-text-2);
+}
+
+.failed > div {
+  display: flex;
+  margin-top: 12px;
+  gap: 8px;
+}

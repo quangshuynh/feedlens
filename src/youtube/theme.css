@@ -1,0 +1,78 @@
+/*
+ * YouTube's own colors and type, scoped to the simulation.
+ *
+ * `all: initial` cuts off everything the FeedLens shell could pass down, and only --yt-*
+ * variables are allowed in this folder. src/youtube/isolation.test.ts enforces both rules.
+ */
+.yt {
+  all: initial;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--yt-bg);
+  color: var(--yt-text);
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+/* These resets carry no specificity, so any rule in the page styles can override them. */
+:where(.yt) *,
+:where(.yt) *::before,
+:where(.yt) *::after {
+  box-sizing: border-box;
+}
+
+:where(.yt :is(p, ul, li)) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.yt :is(img, svg)) {
+  display: block;
+}
+
+.yt[data-yt-theme='light'] {
+  color-scheme: light;
+  --yt-bg: #fff;
+  --yt-text: #0f0f0f;
+  --yt-text-2: #606060;
+  --yt-fill: rgba(0, 0, 0, 0.05);
+  --yt-active: #0f0f0f;
+  --yt-on-active: #f1f1f1;
+  --yt-line: rgba(0, 0, 0, 0.1);
+  --yt-tab-line: rgba(0, 0, 0, 0.2);
+  --yt-search-line: #c6c6c6;
+  --yt-search-field: #fff;
+  --yt-search-shadow: #eee;
+  --yt-search-button: #f8f8f8;
+  --yt-search-button-line: #d3d3d3;
+  --yt-link: #065fd4;
+  --yt-skeleton: #e5e5e5;
+  --yt-bar: rgba(255, 255, 255, 0.9);
+}
+
+.yt[data-yt-theme='dark'] {
+  color-scheme: dark;
+  --yt-bg: #0f0f0f;
+  --yt-text: #f1f1f1;
+  --yt-text-2: #aaa;
+  --yt-fill: rgba(255, 255, 255, 0.1);
+  --yt-active: #f1f1f1;
+  --yt-on-active: #0f0f0f;
+  --yt-line: rgba(255, 255, 255, 0.2);
+  --yt-tab-line: rgba(255, 255, 255, 0.2);
+  --yt-search-line: #303030;
+  --yt-search-field: #121212;
+  --yt-search-shadow: transparent;
+  --yt-search-button: #212121;
+  --yt-search-button-line: #303030;
+  --yt-link: #3ea6ff;
+  --yt-skeleton: #272727;
+  --yt-bar: rgba(15, 15, 15, 0.9);
+}

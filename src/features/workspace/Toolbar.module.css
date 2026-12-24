@@ -1,0 +1,78 @@
+.toolbar {
+  container: toolbar / inline-size;
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+}
+
+.row {
+  min-height: 48px;
+  padding: 0 8px;
+  gap: 6px;
+}
+
+/* Between two open panels on a laptop, the icons have to be enough. */
+@container toolbar (max-width: 700px) {
+  .optional {
+    display: none;
+  }
+}
+
+.surface {
+  color: var(--fl-text);
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin-right: 4px;
+  background: var(--fl-line);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.width {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lens {
+  display: flex;
+  flex: none;
+}
+
+.presets {
+  display: grid;
+  margin: -4px -6px 12px;
+}
+
+.preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: var(--fl-radius-small);
+}
+
+.preset span {
+  color: var(--fl-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.preset:hover {
+  background: var(--fl-fill);
+}
+
+.preset[aria-pressed='true'] {
+  background: var(--fl-fill-strong);
+}
+
+.preset[aria-pressed='true'] span {
+  color: var(--fl-text-2);
+}

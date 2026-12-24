@@ -1,0 +1,43 @@
+.toolbar {
+  container: toolbar / inline-size;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+  gap: 6px 16px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compare {
+  color: var(--fl-text);
+}
+
+.shared {
+  color: var(--fl-text-3);
+}
+
+/* On a phone, the groups form one row that scrolls. */
+.row {
+  padding: 7px 8px;
+  gap: 16px;
+}
+
+@media (max-width: 759px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    padding: 0;
+  }
+
+  .group {
+    flex: none;
+  }
+}

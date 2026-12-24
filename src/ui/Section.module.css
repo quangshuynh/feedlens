@@ -1,0 +1,45 @@
+.section {
+  padding: 8px 16px 0;
+  border-bottom: 1px solid var(--fl-line);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  margin-left: -4px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--fl-radius-small);
+  font: var(--fl-type-strong);
+  gap: 4px;
+}
+
+.chevron {
+  color: var(--fl-text-3);
+  transition: transform var(--fl-quick) var(--fl-ease);
+}
+
+.closed {
+  transform: rotate(-90deg);
+}
+
+.body {
+  display: grid;
+  padding-bottom: 16px;
+  gap: 14px;
+}
+
+.body[hidden] {
+  display: none;
+}

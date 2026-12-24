@@ -1,0 +1,24 @@
+.content {
+  z-index: 50;
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-popover-content-available-height);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--fl-line);
+  border-radius: var(--fl-radius-large);
+  background: var(--fl-float);
+  box-shadow: var(--fl-shadow);
+  animation: appear var(--fl-quick) var(--fl-ease);
+}
+
+.content:focus-visible {
+  outline: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

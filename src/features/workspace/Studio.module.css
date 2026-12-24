@@ -1,0 +1,130 @@
+.studio {
+  display: grid;
+  height: 100dvh;
+  grid-template:
+    'rail header' 48px
+    'rail body' minmax(0, 1fr)
+    / 56px minmax(0, 1fr);
+}
+
+.narrow {
+  grid-template:
+    'header' 48px
+    'body' minmax(0, 1fr)
+    'tabs' auto
+    / minmax(0, 1fr);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  grid-area: body;
+}
+
+.stacked {
+  flex-direction: column;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side {
+  position: relative;
+  flex: none;
+}
+
+.left {
+  border-right: 1px solid var(--fl-line);
+}
+
+.right {
+  border-left: 1px solid var(--fl-line);
+}
+
+.below {
+  flex: none;
+  height: clamp(270px, 30dvh, 380px);
+  border-top: 1px solid var(--fl-line);
+}
+
+.tabs {
+  display: flex;
+  grid-area: tabs;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+}
+
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  color: var(--fl-text-3);
+  font: var(--fl-type-caption);
+  gap: 3px;
+  text-decoration: none;
+}
+
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.current {
+  color: var(--fl-text);
+}
+
+.message {
+  display: grid;
+  grid-area: header / header / body / body;
+  align-content: center;
+  padding: 24px;
+  background: var(--fl-panel);
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.message h1 {
+  font: var(--fl-type-heading);
+}
+
+.message p {
+  max-width: 46ch;
+  color: var(--fl-text-2);
+}
+
+.message > div {
+  display: flex;
+  margin-top: 12px;
+  gap: 8px;
+}
+
+/*
+ * In a low window, such as a phone held sideways, the parts keep their height and the main area
+ * scrolls. The stage has a rule for the same height.
+ */
+@media (max-height: 520px) {
+  .main {
+    overflow: hidden auto;
+  }
+
+  .main > * {
+    flex-shrink: 0;
+  }
+
+  .tab {
+    flex-direction: row;
+    height: 40px;
+    gap: 8px;
+  }
+}

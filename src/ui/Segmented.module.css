@@ -1,0 +1,47 @@
+.group {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--fl-well);
+  gap: 1px;
+}
+
+.fill {
+  display: flex;
+}
+
+.fill .item {
+  flex: 1;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--fl-control) - 4px);
+  padding: 0 10px;
+  border-radius: 5px;
+  color: var(--fl-text-2);
+  font-weight: 500;
+  gap: 6px;
+  transition:
+    background var(--fl-quick) var(--fl-ease),
+    color var(--fl-quick) var(--fl-ease);
+  white-space: nowrap;
+}
+
+.item:hover {
+  color: var(--fl-text);
+}
+
+/* Not data-state: a tooltip around the item writes its own value there. */
+.item[aria-checked='true'] {
+  background: var(--fl-raised);
+  color: var(--fl-text);
+}
+
+.compact {
+  width: calc(var(--fl-control) - 2px);
+  padding: 0;
+}

@@ -1,0 +1,31 @@
+.scroller {
+  --before: 0px;
+  --after: 0px;
+
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--before),
+    #000 calc(100% - var(--after)),
+    transparent
+  );
+  scrollbar-width: none;
+}
+
+.before {
+  --before: 36px;
+}
+
+.after {
+  --after: 36px;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+}

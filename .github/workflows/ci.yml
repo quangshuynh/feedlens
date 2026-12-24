@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
+  # deploy.yml runs the same checks before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      # Checks the types as well.
+      - run: npm run build
+      - name: Keep the build for publishing
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  browsers:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every browser when a pull request is opened and before publishing. Later pushes to the
+        # pull request repeat only the quickest one, which saves minutes.
+        browser: ${{ fromJSON(github.event.action == 'synchronize' && '["chromium"]' || '["chromium", "firefox", "webkit"]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }} ${{ matrix.browser == 'chromium' && '--project=visual' || '' }}
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-${{ matrix.browser }}
+          path: playwright-report
+          retention-days: 7
+      # New or changed looks have to be seen and committed by a person. See docs/TESTING.md.
+      - name: Keep new screenshots
+        if: failure() && matrix.browser == 'chromium'
+        run: npx playwright test --project=visual --update-snapshots
+      - if: failure() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-screenshots
+          path: e2e/__screenshots__/linux
+          retention-days: 7

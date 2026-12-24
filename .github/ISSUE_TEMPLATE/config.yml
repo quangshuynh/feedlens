@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/quangshuynh/feedlens/blob/main/docs/USER_GUIDE.md
+    about: Answers to common questions, such as failed imports and projects that do not save

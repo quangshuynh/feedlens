@@ -1,0 +1,18 @@
+.overlay {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--fl-accent);
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay p {
+  padding: 12px 18px;
+  border-radius: var(--fl-radius-large);
+  background: var(--fl-float);
+  box-shadow: var(--fl-shadow);
+  font: var(--fl-type-title);
+}

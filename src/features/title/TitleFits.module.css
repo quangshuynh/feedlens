@@ -1,0 +1,38 @@
+.empty {
+  color: var(--fl-text-3);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  gap: 2px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fl-text-3);
+  font-variant-numeric: tabular-nums;
+  gap: 3px;
+}
+
+.text {
+  color: var(--fl-text-2);
+  font: var(--fl-type-small);
+  overflow-wrap: anywhere;
+}
+
+.lost {
+  color: var(--fl-text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--fl-line-strong);
+}

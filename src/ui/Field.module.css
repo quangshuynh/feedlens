@@ -1,0 +1,96 @@
+.field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--fl-text-2);
+  gap: 8px;
+}
+
+.aside {
+  color: var(--fl-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.pair > input {
+  width: 64px;
+  flex: none;
+}
+
+.note {
+  color: var(--fl-text-3);
+  font: var(--fl-type-small);
+  text-wrap: pretty;
+}
+
+.error {
+  color: var(--fl-danger-text);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--fl-control);
+  padding: 0 10px;
+  border: 1px solid var(--fl-line-strong);
+  border-radius: var(--fl-radius);
+  background-color: var(--fl-field);
+  color: var(--fl-text);
+  transition: border-color var(--fl-quick) var(--fl-ease);
+}
+
+.input::placeholder {
+  color: var(--fl-text-3);
+  opacity: 1;
+}
+
+.input:hover {
+  border-color: var(--fl-text-3);
+}
+
+.input:focus-visible {
+  border-color: var(--fl-accent);
+  outline: 1px solid var(--fl-accent);
+  outline-offset: 0;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--fl-danger);
+}
+
+.area {
+  height: auto;
+  min-height: 72px;
+  padding: 7px 10px;
+  resize: vertical;
+}
+
+.select {
+  padding-right: 26px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fl-text-2) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--fl-text-2) 50%);
+  background-position:
+    right 14px center,
+    right 10px center;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+}
+
+/* iOS zooms the page into any field with text smaller than this. */
+@media (pointer: coarse) {
+  .input {
+    font-size: 16px;
+  }
+}

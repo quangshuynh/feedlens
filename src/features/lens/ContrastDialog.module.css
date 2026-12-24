@@ -1,0 +1,113 @@
+.variations {
+  display: flex;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.picture img {
+  display: block;
+  max-width: 100%;
+  max-height: min(48dvh, 420px);
+}
+
+/* Two rings, one light and one dark, so a point is visible on any picture. */
+.handle {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 1.5px #111,
+    inset 0 0 0 1.5px #111;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle span {
+  position: absolute;
+  right: -13px;
+  bottom: -13px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font: 600 11px/18px var(--fl-font);
+  text-align: center;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  margin-top: 16px;
+  gap: 24px;
+}
+
+.colors {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+}
+
+.colors li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 32px;
+  height: 20px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--fl-line-strong);
+}
+
+.number {
+  color: var(--fl-text-3);
+}
+
+.result p {
+  color: var(--fl-text-2);
+}
+
+.result strong {
+  display: block;
+  color: var(--fl-text);
+  font: var(--fl-type-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-top: 16px;
+  color: var(--fl-text-3);
+  font: var(--fl-type-small);
+  text-wrap: pretty;
+}
+
+@media (max-width: 519px) {
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .colors {
+    display: flex;
+    gap: 20px;
+  }
+}

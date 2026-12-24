@@ -1,0 +1,93 @@
+.fileButton {
+  position: relative;
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fileButton:has(.input:focus-visible) {
+  outline: 2px solid var(--fl-accent);
+  outline-offset: 2px;
+}
+
+.well {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--fl-radius);
+  background: var(--fl-well);
+}
+
+/* An image keeps its own corners, so nothing of it is hidden while it is judged. */
+.well:has(img) {
+  border-radius: 0;
+}
+
+.wellButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.wellButton:has(.input:focus-visible) {
+  border-radius: var(--fl-radius);
+  outline-offset: -2px;
+}
+
+.well img {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+
+.invite {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  border: 1px dashed var(--fl-line-strong);
+  border-radius: inherit;
+  color: var(--fl-text-3);
+  font: var(--fl-type-small);
+  gap: 3px;
+  justify-items: center;
+  text-align: center;
+  transition:
+    background var(--fl-quick) var(--fl-ease),
+    border-color var(--fl-quick) var(--fl-ease);
+}
+
+.wellButton:hover .invite {
+  border-color: var(--fl-text-3);
+  background: var(--fl-fill);
+}
+
+.invite svg {
+  margin-bottom: 5px;
+}
+
+.invite strong {
+  color: var(--fl-text);
+  font: var(--fl-type-strong);
+}
+
+.over::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--fl-accent);
+  border-radius: inherit;
+  background: var(--fl-accent-fill);
+  content: '';
+  pointer-events: none;
+}

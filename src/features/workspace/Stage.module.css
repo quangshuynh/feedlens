@@ -1,0 +1,86 @@
+.wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--fl-stage);
+  color: var(--fl-stage-text);
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  padding: 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--fl-stage-line) transparent;
+}
+
+.stage:focus-visible {
+  outline-offset: -3px;
+}
+
+.flush {
+  padding: 0;
+}
+
+.frame {
+  position: relative;
+  margin: 0 auto;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow: var(--fl-sheet-shadow);
+  transform-origin: 0 0;
+}
+
+.flush .sheet {
+  box-shadow: none;
+}
+
+.phone {
+  overflow: hidden;
+  border-radius: 30px;
+}
+
+.caption {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 7px 16px;
+  border-top: 1px solid var(--fl-stage-line);
+  color: var(--fl-stage-text-2);
+  font: var(--fl-type-small);
+  gap: 2px 24px;
+}
+
+.caption p:first-child {
+  color: var(--fl-stage-text);
+}
+
+.disclaimer a {
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 759px) {
+  .caption {
+    padding: 6px 12px;
+  }
+}
+
+/* Leaves a part of what follows in view, so that there is something to scroll by. */
+@media (max-height: 520px) {
+  .wrap,
+  .stage {
+    flex: none;
+  }
+
+  .stage {
+    height: max(220px, 100dvh - 210px);
+    overscroll-behavior: auto;
+  }
+}

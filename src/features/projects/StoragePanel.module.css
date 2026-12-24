@@ -1,0 +1,33 @@
+.panel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 20px;
+  margin-top: 48px;
+  border-top: 1px solid var(--fl-line);
+  gap: 24px 48px;
+}
+
+.panel p {
+  max-width: 68ch;
+  margin-top: 4px;
+  color: var(--fl-text-2);
+  text-wrap: pretty;
+}
+
+.panel .facts {
+  color: var(--fl-text-3);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1000px) {
+  .panel {
+    flex-direction: column;
+  }
+}

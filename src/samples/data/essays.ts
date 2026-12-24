@@ -1,0 +1,73 @@
+import type { SampleCollection } from '../types';
+
+export const essays: SampleCollection = {
+  id: 'essays',
+  name: 'Video essays',
+  summary: 'Film, design and culture, with quiet frames and understated type.',
+  videos: [
+    {
+      key: 'essays/empty-pool',
+      title: 'Why Empty Places Feel Wrong',
+      channel: 'negative-space',
+      durationSeconds: 26 * 60 + 14,
+      views: 6_703_118,
+      age: { value: 2, unit: 'year' },
+    },
+    {
+      key: 'essays/empty-chair',
+      title: 'The Best Scene in the Movie Has Nobody in It',
+      channel: 'negative-space',
+      durationSeconds: 19 * 60 + 48,
+      views: 1_217_640,
+      age: { value: 4, unit: 'week' },
+    },
+    {
+      key: 'essays/bad-screens',
+      title: 'We Miss Bad Screens',
+      channel: 'rewind-theory',
+      durationSeconds: 33 * 60 + 5,
+      views: 893_447,
+      age: { value: 7, unit: 'month' },
+    },
+    {
+      key: 'essays/performing',
+      title: "We're All Performing Now",
+      channel: 'the-understudy',
+      durationSeconds: 41 * 60 + 39,
+      views: 2_455_901,
+      age: { value: 1, unit: 'year' },
+    },
+    {
+      key: 'essays/the-letter-everywhere',
+      title: 'The Typeface You Have Already Read Today, Probably Before You Even Got Out of Bed',
+      channel: 'kern-and-glyph',
+      durationSeconds: 15 * 60 + 11,
+      views: 308_226,
+      age: { value: 3, unit: 'week' },
+    },
+    {
+      key: 'essays/down-the-stairs',
+      title: 'Every Horror Movie Goes Down the Stairs',
+      channel: 'third-act-problems',
+      durationSeconds: 22 * 60 + 27,
+      views: 1_870_555,
+      age: { value: 2, unit: 'month' },
+    },
+    {
+      key: 'essays/last-phone-booth',
+      title: 'The Last Phone Booth',
+      channel: 'rewind-theory',
+      durationSeconds: 18 * 60 + 8,
+      views: 9310,
+      age: { value: 3, unit: 'hour' },
+    },
+    {
+      key: 'essays/all-the-same',
+      title: 'Everything Looks the Same Now',
+      channel: 'ordinary-buildings',
+      durationSeconds: 29 * 60 + 16,
+      views: 3_992_084,
+      age: { value: 1, unit: 'year' },
+    },
+  ],
+};
