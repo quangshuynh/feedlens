@@ -213,10 +213,10 @@ gives it back there when it closes.
 
 ## Build and deployment
 
-`npm run build` checks types and writes `dist/`, with every path below `/feedlens/`. A small Vite plugin adds a
-Content Security Policy to the page, because GitHub Pages cannot send headers. It allows two other hosts, both only
-for importing: `www.youtube.com` and `i.ytimg.com`. The build also writes `licenses.txt` with the licenses of
-everything that is bundled.
+`npm run build` checks types and writes `dist/`, with every path below `/feedlens/`. Only on Vercel, which serves the
+app from the root of its address, do the paths start at `/`. A small Vite plugin adds a Content Security Policy to the
+page, because GitHub Pages cannot send headers. It allows two other hosts, both only for importing: `www.youtube.com`
+and `i.ytimg.com`. The build also writes `licenses.txt` with the licenses of everything that is bundled.
 
 Two workflows run on GitHub Actions:
 
