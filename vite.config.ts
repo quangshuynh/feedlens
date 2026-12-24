@@ -51,7 +51,8 @@ function contentSecurityPolicy(): Plugin {
 
 export default defineConfig({
   // The production site is served from https://quangshuynh.github.io/feedlens/
-  base: '/feedlens/',
+  // Vercel sets VERCEL while it builds, and serves the app from the root of its own address.
+  base: process.env.VERCEL ? '/' : '/feedlens/',
   plugins: [react(), contentSecurityPolicy()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

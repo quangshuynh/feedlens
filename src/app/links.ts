@@ -12,4 +12,5 @@ export const LINKS = {
   suggestFeature: `${REPOSITORY}/issues/new?template=feature_request.yml`,
   youtubeTesting: 'https://support.google.com/youtube/answer/13861714',
   githubPrivacy: 'https://docs.github.com/site-policy/privacy-policies/github-privacy-statement',
+  vercelPrivacy: 'https://vercel.com/legal/privacy-notice',
 } as const;

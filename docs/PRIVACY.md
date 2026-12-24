@@ -18,9 +18,10 @@ Anyone who uses the same browser profile on the same device can open your projec
 
 ## When FeedLens goes online
 
-**Loading the app.** The files come from GitHub Pages. Like any web host, GitHub sees your IP address when
-you visit. See the
-[GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
+**Loading the app.** The files come from GitHub Pages, or from Vercel at addresses ending in `vercel.app`. Like
+any web host, that company sees your IP address when you visit. See the
+[GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) and the
+[Vercel privacy notice](https://vercel.com/legal/privacy-notice).
 
 **Importing a video from a YouTube link.** This happens only when you ask for it. Your browser requests the
 public details from `www.youtube.com/oembed` and the thumbnail from `i.ytimg.com`. The requests carry no
